@@ -20,3 +20,5 @@ Thumbs.db
 # private planning notes
 SPEC.md
 
+.vercel
+.env*
