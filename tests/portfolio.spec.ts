@@ -66,7 +66,7 @@ test.describe('Accessibility', () => {
   });
 
   test('every page has exactly one h1', async ({ page }) => {
-    for (const path of ['/', '/en/', '/datenschutz/', '/en/privacy/']) {
+    for (const path of ['/', '/en/', '/datenschutz/', '/en/privacy/', '/notizen/layout-shift/', '/en/notes/layout-shift/']) {
       await page.goto(path);
       await expect(page.locator('h1'), `${path} must have one h1`).toHaveCount(1);
     }
@@ -113,7 +113,7 @@ test.describe('SEO and indexing', () => {
 
   test('indexable pages declare a canonical URL and a unique description', async ({ page }) => {
     const seen = new Set<string>();
-    for (const path of ['/', '/en/', '/datenschutz/', '/en/privacy/']) {
+    for (const path of ['/', '/en/', '/datenschutz/', '/en/privacy/', '/notizen/layout-shift/', '/en/notes/layout-shift/']) {
       await page.goto(path);
       await expect(page.locator('link[rel="canonical"]')).toHaveCount(1);
       const desc = await page.locator('meta[name="description"]').getAttribute('content');
@@ -136,7 +136,7 @@ test.describe('Privacy', () => {
 
   test('no private or third-party personal data is published', async ({ page }) => {
     test.skip(forbidden.length === 0, 'PRIVATE_STRINGS not configured – nothing to check against');
-    for (const path of ['/', '/en/', '/datenschutz/', '/en/privacy/']) {
+    for (const path of ['/', '/en/', '/datenschutz/', '/en/privacy/', '/notizen/layout-shift/', '/en/notes/layout-shift/']) {
       await page.goto(path);
       const html = await page.content();
       for (const needle of forbidden) {

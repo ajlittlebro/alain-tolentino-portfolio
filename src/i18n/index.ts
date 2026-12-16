@@ -13,6 +13,7 @@ export const getDict = (lang: Lang): Dict => dicts[lang];
 export const ROUTES = {
   home: { de: '/', en: '/en/' },
   privacy: { de: '/datenschutz/', en: '/en/privacy/' },
+  note: { de: '/notizen/layout-shift/', en: '/en/notes/layout-shift/' },
 } as const;
 
 export type RouteKey = keyof typeof ROUTES;

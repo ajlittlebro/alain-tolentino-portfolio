@@ -190,7 +190,10 @@ export const en: Dict = {
         outcome:
           'More test code than implementation: 107 lines of tests against 81 lines of production code, a ratio of roughly 1.3 to 1. Static analysis and coverage run as part of the build itself, not as an afterthought. For the mobile application, the deliverables included a technical manual and a user manual alongside the test cases.',
         stack: ['Java', 'Maven', 'JUnit Jupiter', 'AssertJ', 'JaCoCo', 'SpotBugs', 'Playwright', 'Postman', 'REST API', 'Android'],
-        links: [{ kind: 'repo', label: 'Test suite of this site', href: REPOS.portfolioTests }],
+        links: [
+          { kind: 'repo', label: 'Test suite of this site', href: REPOS.portfolioTests },
+          { kind: 'demo', label: 'Engineering note: CLS 0.502 → 0', href: '/en/notes/layout-shift/' },
+        ],
         specsTitle: 'Verification techniques applied',
         specs: [
           'Unit tests covering edge cases and failure paths (JUnit Jupiter, AssertJ)',
@@ -295,6 +298,9 @@ export const en: Dict = {
         facts: ['Requirements specification and design written in German', 'Category-based content navigation with media integration', 'XML processing into structured HTML output'],
         stack: ['HTML5', 'CSS3', 'SVG', 'JavaScript (ES6+)', 'XML'],
         links: [],
+        shot: 'wme',
+        shotAlt:
+          'Screenshot of the infographic “Europe’s hidden natural wonders”: tourism density index as a bar chart and a geographic overview map with seven locations.',
       },
     ],
   },
@@ -492,6 +498,79 @@ export const en: Dict = {
     top: 'Back to top',
     tagline: 'Code & Curiosity',
     coordinates: 'From Monterrey (25.68° N) to Dresden (51.05° N).',
+  },
+  note: {
+    eyebrow: 'Engineering note',
+    title: 'A Cumulative Layout Shift of 0.502: diagnosis and fix on this site',
+    metaDescription:
+      'How I brought this site’s Cumulative Layout Shift from 0.502 down to 0: diagnosis through the Lighthouse audit, a failed preload attempt, and hand-written @font-face rules with font-display: optional.',
+    lead:
+      'This site loaded fast and still scored only 79 on performance. The cause was not load time but font metrics. A debugging session in three steps.',
+    back: 'Back to home',
+    meta: [
+      { term: 'Stack', value: 'Astro 7 · Tailwind 4 · TypeScript' },
+      { term: 'Measured with', value: 'Lighthouse 13' },
+      { term: 'Updated', value: 'December 2026' },
+    ],
+    sections: [
+      {
+        heading: 'Starting point and measurements',
+        paragraphs: [
+          'This portfolio is a static site built with Astro 7 and Tailwind 4. For GDPR reasons it uses no external font services; all three typefaces – Plus Jakarta Sans, Inter Variable and JetBrains Mono – are self-hosted.',
+          'A Lighthouse run on the desktop profile exposed a clear problem despite consistently short load times. FCP and LCP were both 0.5 s and TBT was 0 ms. Even so the page scored only 79 on performance, caused by a Cumulative Layout Shift of 0.502. The mobile profile told a different story: a CLS of 0.059 and a performance score of 98.',
+          'To rule out a one-off measurement outlier I repeated the desktop run three times. At 0.502, 0.503 and 0.499 the finding reproduced reliably.',
+        ],
+      },
+      {
+        heading: 'Diagnosis',
+        paragraphs: [
+          'The Lighthouse “layout-shifts” audit attributed the shift unambiguously to a single entry: “Web font loaded”. Looking at the CSS showed why: the site shipped 13 @font-face declarations, every one of them with font-display: swap and without any preloading.',
+          'The effect was strongest on the main heading. It uses Plus Jakarta Sans at font-weight 800 with a font-size that grows via clamp() up to 4.4 rem. As soon as the web font loaded and replaced the system fallback, the heading’s footprint changed and moved the layout substantially. On the desktop, where the heading reaches its full size, that jump was severe; on mobile the shift stayed correspondingly small.',
+        ],
+      },
+      {
+        heading: 'First attempt: preloading had no effect',
+        paragraphs: [
+          'My first approach targeted arrival time: I preloaded the three WOFF2 files visible on initial render so they would be available earlier.',
+          'It changed the measurement almost not at all – desktop CLS stayed at 0.498. That narrowed the cause considerably. What mattered was not when the font files arrive but the difference in font metrics between the system fallback and the loaded web font. As long as font-display: swap schedules a later exchange, that metric difference inevitably propagates into the layout.',
+        ],
+      },
+      {
+        heading: 'Hand-written @font-face rules with font-display: optional',
+        paragraphs: [
+          'The actual fix was to stop importing the ready-made @fontsource stylesheets and declare the @font-face rules by hand. That exposed two levers: unicode-range now limits every rule to the latin subset, and font-display is set to optional instead of swap. The preloading of the three visible WOFF2 files was kept.',
+        ],
+        code: `@font-face {
+  font-family: 'Plus Jakarta Sans';
+  font-style: normal;
+  font-display: optional;
+  font-weight: 800;
+  src: url('…/plus-jakarta-sans-latin-800-normal.woff2') format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC,
+    U+2000-206F, U+2074, U+20AC, U+2122, U+2212, U+FEFF, U+FFFD;
+}`,
+        codeCaption: 'The final declaration for the main heading typeface.',
+      },
+      {
+        heading: 'Result and a deliberate trade-off',
+        paragraphs: [
+          'Restricting the rules to the latin subset reduced the payload from 13 subsets to 7 files. In the follow-up measurements against production, CLS dropped to 0 on both desktop and mobile, and the performance score reached 100 in both profiles.',
+          'font-display: optional comes with a clear limitation: on very slow connections the system font stays in place for that visit and no later exchange happens. I accept that trade-off in favour of a stable layout. Thanks to preloading, the case almost never occurs.',
+        ],
+      },
+    ],
+    table: {
+      caption: 'Measurements before and after (Lighthouse, desktop profile)',
+      head: ['Metric', 'Before', 'After'],
+      rows: [
+        ['Performance', '79', '100'],
+        ['Cumulative Layout Shift', '0.502', '0'],
+        ['Font files served', '13', '7'],
+        ['First Contentful Paint', '0.5 s', '0.5 s'],
+      ],
+    },
+    footnote:
+      'All figures come from my own Lighthouse runs against the published site, not against the development server. The desktop measurement was repeated three times.',
   },
   privacy: {
     title: 'Privacy policy',

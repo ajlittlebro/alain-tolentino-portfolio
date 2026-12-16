@@ -190,7 +190,10 @@ export const de: Dict = {
         outcome:
           'Mehr Testcode als Implementierung: 107 Zeilen Tests auf 81 Zeilen Produktivcode, also ein Verhältnis von rund 1,3 zu 1. Statische Analyse und Coverage laufen als fester Bestandteil des Builds mit, nicht als nachgelagerter Schritt. Für die mobile Anwendung entstanden neben den Testfällen ein Technisches Handbuch und ein Benutzerhandbuch.',
         stack: ['Java', 'Maven', 'JUnit Jupiter', 'AssertJ', 'JaCoCo', 'SpotBugs', 'Playwright', 'Postman', 'REST-API', 'Android'],
-        links: [{ kind: 'repo', label: 'Testsuite dieser Website', href: REPOS.portfolioTests }],
+        links: [
+          { kind: 'repo', label: 'Testsuite dieser Website', href: REPOS.portfolioTests },
+          { kind: 'demo', label: 'Engineering-Notiz: CLS 0,502 → 0', href: '/notizen/layout-shift/' },
+        ],
         specsTitle: 'Eingesetzte Prüfverfahren',
         specs: [
           'Unit-Tests mit Grenzfall- und Fehlerpfadabdeckung (JUnit Jupiter, AssertJ)',
@@ -295,6 +298,9 @@ export const de: Dict = {
         facts: ['Anforderungsspezifikation und Entwurf auf Deutsch verfasst', 'Kategorienbasierte Inhaltsnavigation mit Medienintegration', 'XML-Verarbeitung zu strukturierter HTML-Ausgabe'],
         stack: ['HTML5', 'CSS3', 'SVG', 'JavaScript (ES6+)', 'XML'],
         links: [],
+        shot: 'wme',
+        shotAlt:
+          'Screenshot der Infografik „Verborgene Naturwunder Europas“: Tourismus-Dichte-Index als Balkendiagramm und geografische Übersichtskarte mit sieben Standorten.',
       },
     ],
   },
@@ -495,6 +501,79 @@ export const de: Dict = {
     top: 'Nach oben',
     tagline: 'Code & Curiosity',
     coordinates: 'Von Monterrey (25,68° N) nach Dresden (51,05° N).',
+  },
+  note: {
+    eyebrow: 'Engineering-Notiz',
+    title: 'Cumulative Layout Shift von 0,502: Diagnose und Behebung auf dieser Seite',
+    metaDescription:
+      'Wie ich den Cumulative Layout Shift dieser Website von 0,502 auf 0 gesenkt habe: Diagnose über das Lighthouse-Audit, ein gescheiterter Preload-Versuch und manuelle @font-face-Regeln mit font-display: optional.',
+    lead:
+      'Diese Seite lud schnell und erreichte trotzdem nur einen Performance-Wert von 79. Die Ursache lag nicht in der Ladezeit, sondern in den Schriftmetriken. Eine Fehlersuche in drei Schritten.',
+    back: 'Zurück zur Startseite',
+    meta: [
+      { term: 'Stack', value: 'Astro 7 · Tailwind 4 · TypeScript' },
+      { term: 'Messwerkzeug', value: 'Lighthouse 13' },
+      { term: 'Stand', value: 'Dezember 2026' },
+    ],
+    sections: [
+      {
+        heading: 'Ausgangslage und Messwerte',
+        paragraphs: [
+          'Dieses Portfolio ist als statische Website mit Astro 7 und Tailwind 4 umgesetzt. Aus DSGVO-Gründen verzichtet die Seite auf externe Schriftdienste; alle drei eingesetzten Webfonts – Plus Jakarta Sans, Inter Variable und JetBrains Mono – hoste ich selbst.',
+          'Bei einer Lighthouse-Prüfung auf dem Desktop fiel trotz durchweg kurzer Ladezeiten ein deutliches Problem auf. FCP und LCP lagen jeweils bei 0,5 s, TBT bei 0 ms. Dennoch erreichte die Seite nur einen Performance-Wert von 79 – verursacht durch einen Cumulative Layout Shift von 0,502. In der mobilen Messung zeigte sich ein anderes Bild: dort lagen der CLS bei 0,059 und der Performance-Wert bei 98.',
+          'Um einen einmaligen Messausreißer auszuschließen, habe ich den Desktop-Durchlauf dreimal wiederholt. Mit 0,502, 0,503 und 0,499 ließ sich der Befund zuverlässig reproduzieren.',
+        ],
+      },
+      {
+        heading: 'Diagnose',
+        paragraphs: [
+          'Das Lighthouse-Audit „layout-shifts“ führte die Verschiebung eindeutig auf den Eintrag „Web font loaded“ zurück. Ein Blick in das CSS zeigte den Ausgangszustand: die Seite enthielt 13 @font-face-Deklarationen, allesamt mit font-display: swap und ohne jegliches Preloading.',
+          'Besonders stark wirkte sich das auf die Hauptüberschrift aus. Sie nutzt Plus Jakarta Sans mit font-weight 800 und einer font-size, die über clamp() bis auf 4,4 rem anwächst. Sobald die Webfont geladen war und die zuvor angezeigte Systemschrift ablöste, veränderte sich der Platzbedarf der Überschrift und verschob das Layout erheblich. Auf dem Desktop, wo die Überschrift ihre volle Größe erreicht, fiel dieser Sprung gravierend aus; mobil blieb die Verschiebung entsprechend gering.',
+        ],
+      },
+      {
+        heading: 'Erster Versuch: Preload ohne Wirkung',
+        paragraphs: [
+          'Mein erster Lösungsansatz zielte auf den Ladezeitpunkt ab: ich habe die drei beim initialen Laden sichtbaren WOFF2-Dateien per Preload vorab angefordert, damit sie früher zur Verfügung stehen.',
+          'Am Messwert änderte das jedoch praktisch nichts – der CLS blieb auf dem Desktop bei 0,498. Damit ließ sich die Ursache klarer eingrenzen. Entscheidend war nicht, wann die Schriftdateien eintreffen, sondern der Unterschied in den Schriftmetriken zwischen Systemschrift und geladener Webfont. Solange font-display: swap einen nachträglichen Tausch vorsieht, schlägt diese Metrikdifferenz zwangsläufig auf das Layout durch.',
+        ],
+      },
+      {
+        heading: 'Manuelle @font-face-Regeln mit font-display: optional',
+        paragraphs: [
+          'Die eigentliche Lösung bestand darin, die fertigen CSS-Dateien von @fontsource nicht mehr direkt zu importieren, sondern die @font-face-Regeln manuell zu deklarieren. Dadurch konnte ich zwei Stellschrauben gezielt anpassen: über unicode-range deckt jede Regel nur noch den lateinischen Zeichensatz ab, und font-display steht nun auf optional statt auf swap. Das Preloading der drei sichtbaren WOFF2-Dateien habe ich beibehalten.',
+        ],
+        code: `@font-face {
+  font-family: 'Plus Jakarta Sans';
+  font-style: normal;
+  font-display: optional;
+  font-weight: 800;
+  src: url('…/plus-jakarta-sans-latin-800-normal.woff2') format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC,
+    U+2000-206F, U+2074, U+20AC, U+2122, U+2212, U+FEFF, U+FFFD;
+}`,
+        codeCaption: 'Die finale Deklaration für die Schrift der Hauptüberschrift.',
+      },
+      {
+        heading: 'Ergebnis und bewusster Kompromiss',
+        paragraphs: [
+          'Durch die Beschränkung auf den lateinischen Zeichensatz reduzierte sich der Umfang von 13 Subsets auf 7 Dateien. In den anschließenden Messungen in Produktion fiel der CLS sowohl auf dem Desktop als auch mobil auf 0; der Performance-Wert erreichte in beiden Profilen 100.',
+          'Gleichzeitig ist font-display: optional mit einer klaren Einschränkung verbunden: bei sehr langsamen Verbindungen bleibt für diesen Besuch die Systemschrift aktiv, ein nachträglicher Austausch findet nicht statt. Diesen Kompromiss nehme ich zugunsten eines stabilen Layouts bewusst in Kauf. Dank des Preloadings tritt dieser Fall allerdings fast nie ein.',
+        ],
+      },
+    ],
+    table: {
+      caption: 'Messwerte vorher und nachher (Lighthouse, Desktop-Profil)',
+      head: ['Messwert', 'Vorher', 'Nachher'],
+      rows: [
+        ['Performance', '79', '100'],
+        ['Cumulative Layout Shift', '0,502', '0'],
+        ['Ausgelieferte Schriftdateien', '13', '7'],
+        ['First Contentful Paint', '0,5 s', '0,5 s'],
+      ],
+    },
+    footnote:
+      'Alle Werte stammen aus eigenen Lighthouse-Messungen gegen die veröffentlichte Seite, nicht aus dem Entwicklungsserver. Die Desktop-Messung wurde dreimal wiederholt.',
   },
   privacy: {
     title: 'Datenschutzerklärung',

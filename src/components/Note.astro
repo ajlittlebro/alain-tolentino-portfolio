@@ -1,0 +1,79 @@
+---
+/** Engineering note: a single long-form technical article. */
+import Base from '../layouts/Base.astro';
+import Icon from './Icon.astro';
+import { getDict, ROUTES, type Lang } from '../i18n';
+
+interface Props {
+  lang: Lang;
+}
+const { lang } = Astro.props;
+const dict = getDict(lang);
+const t = dict.note;
+---
+
+<Base lang={lang} route="note" title={`${t.title} – Alain Tolentino`} description={t.metaDescription}>
+  <article class="container-page py-16 md:py-24">
+    <div class="mx-auto max-w-[68ch]">
+      <a href={ROUTES.home[lang]} class="group inline-flex items-center gap-2 text-sm text-ink-2 hover:text-ink">
+        <Icon name="arrow-right" class="rotate-180 transition-transform group-hover:-translate-x-0.5" />
+        {t.back}
+      </a>
+
+      <p class="eyebrow mt-10">{t.eyebrow}</p>
+      <h1 class="display-lg mt-4 text-balance text-brand">{t.title}</h1>
+      <p class="mt-5 text-lg leading-8 text-ink-2">{t.lead}</p>
+
+      <dl class="mt-8 flex flex-wrap gap-x-8 gap-y-3 border-y border-hairline py-4 font-mono text-[11px] tracking-wide text-ink-3 uppercase">
+        {
+          t.meta.map((m) => (
+            <div class="flex items-baseline gap-2">
+              <dt>{m.term}</dt>
+              <dd class="text-ink">{m.value}</dd>
+            </div>
+          ))
+        }
+      </dl>
+
+      {
+        t.sections.map((s) => (
+          <section class="mt-12">
+            <h2 class="font-display text-xl font-bold text-ink sm:text-2xl">{s.heading}</h2>
+            {s.paragraphs.map((p) => <p class="mt-4 text-[15px] leading-7 text-ink-2">{p}</p>)}
+            {s.code && (
+              <figure class="mt-6">
+                <pre class="overflow-x-auto rounded-xl border border-hairline bg-surface p-5 font-mono text-[12px] leading-6 text-ink-2"><code>{s.code}</code></pre>
+                {s.codeCaption && <figcaption class="mt-2 font-mono text-[11px] text-ink-3">{s.codeCaption}</figcaption>}
+              </figure>
+            )}
+          </section>
+        ))
+      }
+
+      <table class="mt-12 w-full border-collapse text-sm">
+        <caption class="mb-3 text-left font-mono text-[11px] tracking-wide text-ink-3 uppercase">{t.table.caption}</caption>
+        <thead>
+          <tr class="border-b border-strong text-left">
+            {t.table.head.map((h) => <th scope="col" class="py-2 pr-4 font-mono text-[11px] tracking-wide text-ink-3 uppercase">{h}</th>)}
+          </tr>
+        </thead>
+        <tbody>
+          {
+            t.table.rows.map((r) => (
+              <tr class="border-b border-hairline">
+                {r.map((cell, i) => (
+                  <td class={`py-2.5 pr-4 ${i === 0 ? 'text-ink-2' : 'font-mono text-ink'}`}>{cell}</td>
+                ))}
+              </tr>
+            ))
+          }
+        </tbody>
+      </table>
+
+      <p class="mt-10 flex items-start gap-2 text-xs leading-5 text-ink-3">
+        <Icon name="lock" size={13} class="mt-1 shrink-0" />
+        {t.footnote}
+      </p>
+    </div>
+  </article>
+</Base>
