@@ -15,7 +15,7 @@ const parts = (text: string) =>
   text.split(/(https?:\/\/\S+)/g).filter(Boolean).map((p) => ({ url: /^https?:\/\//.test(p), value: p }));
 ---
 
-<Base lang={lang} route="privacy" title={`${t.title} – Alain Tolentino`} description={t.title}>
+<Base lang={lang} route="privacy" title={`${t.title} – Alain Tolentino`} description={t.metaDescription}>
   <article class="container-page py-16 md:py-24">
     <div class="mx-auto max-w-3xl">
       <a href={ROUTES.home[lang]} class="group inline-flex items-center gap-2 text-sm text-ink-2 hover:text-ink">

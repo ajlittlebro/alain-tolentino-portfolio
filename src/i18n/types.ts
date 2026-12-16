@@ -71,6 +71,7 @@ export interface Dict {
     themeToDark: string;
     home: string;
     primary: string;
+    primaryMobile: string;
   };
   hero: {
     eyebrow: string;
@@ -136,10 +137,14 @@ export interface Dict {
     cvNote: string;
     cvCards: { lang: string; title: string; href: string; file: string; open: string; download: string }[];
     profilesLabel: string;
+    factsTitle: string;
+    facts: { term: string; value: string }[];
+    factsNote: string;
   };
-  footer: { rights: string; built: string; privacy: string; top: string; tagline: string };
+  footer: { rights: string; built: string; privacy: string; top: string; tagline: string; coordinates: string };
   privacy: {
     title: string;
+    metaDescription: string;
     updated: string;
     back: string;
     sections: { heading: string; paragraphs: string[] }[];

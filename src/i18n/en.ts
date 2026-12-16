@@ -21,6 +21,7 @@ export const en: Dict = {
     themeToDark: 'Switch to dark theme',
     home: 'Home',
     primary: 'Main navigation',
+    primaryMobile: 'Main navigation (mobile menu)',
   },
   hero: {
     eyebrow: 'Dresden, Germany · Computer Science (TU Dresden) & Software Technology Engineering (B.Sc.)',
@@ -373,6 +374,31 @@ export const en: Dict = {
       { lang: 'Deutsch · PDF', title: 'Lebenslauf', href: CV.de.href, file: CV.de.file, open: 'Open', download: 'Download' },
     ],
     profilesLabel: 'Profiles',
+    factsTitle: 'Key facts for HR',
+    facts: [
+      {
+        term: 'Period & scope',
+        value:
+          'Late March / early April to July/August 2027 – five to six months full-time (40 hrs/week), with no parallel coursework.',
+      },
+      {
+        term: 'Minimum wage',
+        value:
+          'Exempt from the statutory minimum wage under § 22 (1) sentence 2 no. 1 MiLoG: UANL officially certifies a six-month internship prescribed by the study regulations, which I have not yet completed.',
+      },
+      {
+        term: 'Work permit',
+        value:
+          'German national visa under § 16b AufenthG with supplementary sheet: up to 140 full working days per calendar year, with no additional approval from the Federal Employment Agency.',
+      },
+      {
+        term: 'Funding & insurance',
+        value:
+          'DAAD-KOSPIE scholarship from 1 October 2026 to 31 July 2027, including health, long-term care, accident and liability insurance.',
+      },
+    ],
+    factsNote:
+      'I am happy to provide the supporting documents on request: the UANL MiLoG confirmation, the supplementary sheet to my visa and the DAAD funding confirmation.',
   },
   footer: {
     rights: 'Alain Josué Tolentino Ibarra',
@@ -380,9 +406,12 @@ export const en: Dict = {
     privacy: 'Privacy',
     top: 'Back to top',
     tagline: 'Code & Curiosity',
+    coordinates: 'From Monterrey (25.68° N) to Dresden (51.05° N).',
   },
   privacy: {
     title: 'Privacy policy',
+    metaDescription:
+      'Privacy policy for Alain Tolentino’s application portfolio: no cookies, no tracking, no analytics – hosted on Vercel, contact by e-mail only.',
     updated: 'Last updated: November 2026',
     back: 'Back to home',
     sections: [
