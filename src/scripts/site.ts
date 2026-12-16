@@ -78,6 +78,9 @@ $$<HTMLButtonElement>('[data-copy-email]').forEach((btn) => {
 });
 
 // ---- Reveal on scroll + active nav item ----
+// Signals to the inline failsafe in Base.astro that this module is running.
+document.documentElement.classList.add('reveal-active');
+
 if ('IntersectionObserver' in window) {
   const io = new IntersectionObserver(
     (es) =>

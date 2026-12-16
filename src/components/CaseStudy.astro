@@ -110,10 +110,10 @@ const blocks = [
       <div class="blueprint flex-1 p-4 sm:p-6">
         <div class="lg:sticky lg:top-28">
         {c.diagram === 'shop' && <ShopDiagram title={c.diagramTitle} desc={c.diagramDesc} />}
-        {c.diagram === 'ajschool' && <AjSchoolDiagram title={c.diagramTitle} desc={c.diagramDesc} metric={c.metric?.value ?? '+15 %'} />}
+        {c.diagram === 'ajschool' && <AjSchoolDiagram title={c.diagramTitle} desc={c.diagramDesc} metric={c.metric?.value ?? ''} />}
         {c.diagram === 'tud' && <TudDiagram title={c.diagramTitle} desc={c.diagramDesc} />}
-        {c.diagram === 'soc' && <SocDiagram title={c.diagramTitle} desc={c.diagramDesc} />}
-        {c.diagram === 'qa' && <QaDiagram title={c.diagramTitle} desc={c.diagramDesc} />}
+        {c.diagram === 'soc' && <SocDiagram title={c.diagramTitle} desc={c.diagramDesc} labels={c.diagramLabels ?? {}} />}
+        {c.diagram === 'qa' && <QaDiagram title={c.diagramTitle} desc={c.diagramDesc} labels={c.diagramLabels ?? {}} />}
         </div>
       </div>
       <figcaption class="border-t border-hairline px-4 py-2.5 font-mono text-[10.5px] tracking-wide text-ink-3 uppercase">
