@@ -382,7 +382,7 @@ export const de: Dict = {
       {
         term: 'Zeitraum & Umfang',
         value:
-          'Ende März / Anfang April bis Juli/August 2027 – 5 bis 6 Monate in Vollzeit (40 Std./Woche), ohne parallele Lehrveranstaltungen.',
+          'Ende März / Anfang April bis August/September 2027 – 5 bis 6 Monate in Vollzeit (40 Std./Woche), ohne parallele Lehrveranstaltungen. Der genaue Beginn richtet sich nach Ihrer Ausschreibung.',
       },
       {
         term: 'Mindestlohn',

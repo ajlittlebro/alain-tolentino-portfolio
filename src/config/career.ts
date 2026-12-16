@@ -15,7 +15,7 @@ export const CAREER_STATUS: Record<Lang, CareerStatus> = {
     available: true,
     label: 'Verfügbarkeit',
     items: [
-      '5–6 Monate ab Ende März bis Juli/August 2027',
+      '5–6 Monate ab Ende März bis August/September 2027',
       'Pflichtpraktikum in Vollzeit (40 Std./Woche)',
       'Arbeitserlaubnis nach § 16b AufenthG · DAAD-KOSPIE-Stipendiat',
     ],
@@ -24,7 +24,7 @@ export const CAREER_STATUS: Record<Lang, CareerStatus> = {
     available: true,
     label: 'Availability',
     items: [
-      '5–6 months from late March to July/August 2027',
+      '5–6 months from late March to August/September 2027',
       'Full-time mandatory internship (40 hrs/week)',
       'Work permit under § 16b AufenthG · DAAD-KOSPIE scholarship holder',
     ],
