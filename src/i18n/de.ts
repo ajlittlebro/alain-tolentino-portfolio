@@ -21,6 +21,7 @@ export const de: Dict = {
     themeToDark: 'Zum dunklen Design wechseln',
     home: 'Startseite',
     primary: 'Hauptnavigation',
+    primaryMobile: 'Hauptnavigation (mobiles Menü)',
   },
   hero: {
     eyebrow: 'Dresden, Deutschland · Informatik (TU Dresden) & Software Technology Engineering (B.Sc.)',
@@ -376,6 +377,31 @@ export const de: Dict = {
       { lang: 'English · PDF', title: 'CV / Resume', href: CV.en.href, file: CV.en.file, open: 'Öffnen', download: 'Herunterladen' },
     ],
     profilesLabel: 'Profile',
+    factsTitle: 'Eckdaten für die Personalabteilung',
+    facts: [
+      {
+        term: 'Zeitraum & Umfang',
+        value:
+          'Ende März / Anfang April bis Juli/August 2027 – 5 bis 6 Monate in Vollzeit (40 Std./Woche), ohne parallele Lehrveranstaltungen.',
+      },
+      {
+        term: 'Mindestlohn',
+        value:
+          'Vom Mindestlohn ausgenommen nach § 22 Abs. 1 Satz 2 Nr. 1 MiLoG: Die UANL bescheinigt offiziell ein in der Studienordnung vorgeschriebenes Pflichtpraktikum von sechs Monaten, das ich bisher noch nicht absolviert habe.',
+      },
+      {
+        term: 'Arbeitserlaubnis',
+        value:
+          'Nationales Visum nach § 16b AufenthG mit Zusatzblatt: bis zu 140 volle Arbeitstage pro Kalenderjahr, ohne zusätzliche Zustimmung der Bundesagentur für Arbeit.',
+      },
+      {
+        term: 'Förderung & Versicherung',
+        value:
+          'DAAD-KOSPIE-Stipendium vom 01.10.2026 bis 31.07.2027, inklusive Kranken-, Pflege-, Unfall- und Haftpflichtversicherung.',
+      },
+    ],
+    factsNote:
+      'Die entsprechenden Nachweise – MiLoG-Bestätigung der UANL, Zusatzblatt zum Visum und DAAD-Förderzusage – reiche ich auf Anfrage gerne ein.',
   },
   footer: {
     rights: 'Alain Josué Tolentino Ibarra',
@@ -383,9 +409,12 @@ export const de: Dict = {
     privacy: 'Datenschutz',
     top: 'Nach oben',
     tagline: 'Code & Curiosity',
+    coordinates: 'Von Monterrey (25,68° N) nach Dresden (51,05° N).',
   },
   privacy: {
     title: 'Datenschutzerklärung',
+    metaDescription:
+      'Datenschutzerklärung: keine Cookies, kein Tracking, keine Analyse-Dienste – Hosting über Vercel, Kontakt ausschließlich per E-Mail.',
     updated: 'Stand: November 2026',
     back: 'Zurück zur Startseite',
     sections: [

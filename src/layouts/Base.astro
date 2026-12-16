@@ -63,18 +63,25 @@ const personJsonLd = {
     <title>{pageTitle}</title>
     <meta name="description" content={pageDescription} />
     <meta name="author" content="Alain Josué Tolentino Ibarra" />
-    {noindex && <meta name="robots" content="noindex" />}
-    <link rel="canonical" href={canonical} />
-    <link rel="alternate" hreflang="de" href={alternateDe} />
-    <link rel="alternate" hreflang="en" href={alternateEn} />
-    <link rel="alternate" hreflang="x-default" href={alternateDe} />
+    {noindex && <meta name="robots" content="noindex, follow" />}
+    {
+      /* Keine kanonische URL oder hreflang auf nicht indexierbaren Seiten (z. B. 404). */
+      !noindex && (
+        <>
+          <link rel="canonical" href={canonical} />
+          <link rel="alternate" hreflang="de" href={alternateDe} />
+          <link rel="alternate" hreflang="en" href={alternateEn} />
+          <link rel="alternate" hreflang="x-default" href={alternateDe} />
+        </>
+      )
+    }
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <link rel="sitemap" href="/sitemap-index.xml" />
 
     <meta property="og:type" content="profile" />
     <meta property="og:title" content={pageTitle} />
     <meta property="og:description" content={pageDescription} />
-    <meta property="og:url" content={canonical} />
+    {!noindex && <meta property="og:url" content={canonical} />}
     <meta property="og:image" content={ogImageUrl} />
     <meta property="og:image:type" content="image/png" />
     <meta property="og:image:width" content="1200" />
@@ -89,7 +96,8 @@ const personJsonLd = {
 
     <meta name="theme-color" content="#f8fafc" media="(prefers-color-scheme: light)" />
     <meta name="theme-color" content="#0b1120" media="(prefers-color-scheme: dark)" />
-    <script type="application/ld+json" set:html={JSON.stringify(personJsonLd)} />
+    {/* Person-Daten nur auf indexierbaren Seiten (nicht auf 404). */}
+    {!noindex && <script type="application/ld+json" set:html={JSON.stringify(personJsonLd)} />}
 
     <!-- Apply theme before first paint to avoid a flash -->
     <script is:inline>
@@ -106,13 +114,13 @@ const personJsonLd = {
     </script>
   </head>
   <body class="min-h-dvh">
-    <CareerStatusBanner lang={lang} />
     <a
       href="#main"
       class="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-[100] focus:rounded-md focus:bg-brand focus:px-4 focus:py-2 focus:text-sm focus:text-on-brand"
     >
       {t.nav.skip}
     </a>
+    <CareerStatusBanner lang={lang} />
     <Header lang={lang} route={route} />
     <main id="main" tabindex="-1" class="outline-none">
       <slot />

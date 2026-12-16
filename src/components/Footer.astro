@@ -13,12 +13,13 @@ const year = new Date().getFullYear();
 <footer class="border-t border-hairline bg-surface">
   <div class="container-page py-10">
     <!-- Coordinates rule: Monterrey ─── Dresden -->
-    <p class="flex items-center gap-3 font-mono text-[11px] tracking-[0.12em] text-ink-3 uppercase" aria-label="Monterrey 25.68° N – Dresden 51.05° N">
-      <span class="shrink-0">MTY 25.68° N</span>
+    <p class="flex items-center gap-3 font-mono text-[11px] tracking-[0.12em] text-ink-3 uppercase">
+      <span class="sr-only">{t.coordinates}</span>
+      <span class="shrink-0" aria-hidden="true">MTY 25.68° N</span>
       <span class="h-px flex-1 bg-strong" aria-hidden="true"></span>
       <span class="hidden shrink-0 text-workbench-ink sm:inline">{t.tagline}</span>
       <span class="hidden h-px flex-1 bg-strong sm:block" aria-hidden="true"></span>
-      <span class="shrink-0">DRS 51.05° N</span>
+      <span class="shrink-0" aria-hidden="true">DRS 51.05° N</span>
     </p>
 
     <div class="mt-8 flex flex-col gap-6 md:flex-row md:items-end md:justify-between">
