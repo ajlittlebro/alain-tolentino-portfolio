@@ -3,7 +3,7 @@
 import { Image } from 'astro:assets';
 import ProjectLinks from './ProjectLinks.astro';
 import type { ArchiveItem } from '../i18n';
-import event from '../assets/demos/event.webp';
+import wme from '../assets/demos/wme.webp';
 import boardgame from '../assets/demos/boardgame.webp';
 import sustainability from '../assets/demos/sustainability.webp';
 
@@ -11,7 +11,7 @@ interface Props {
   item: ArchiveItem;
 }
 const { item: a } = Astro.props;
-const shots = { event, boardgame, sustainability };
+const shots = { wme, boardgame, sustainability };
 const shot = a.shot ? shots[a.shot] : undefined;
 ---
 

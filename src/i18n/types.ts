@@ -47,7 +47,7 @@ export interface ArchiveItem {
   stack: string[];
   links: ProjectLink[];
   /** Optional screenshot key in src/assets/demos */
-  shot?: 'event' | 'boardgame' | 'sustainability';
+  shot?: 'wme' | 'boardgame' | 'sustainability';
   shotAlt?: string;
 }
 
@@ -144,6 +144,17 @@ export interface Dict {
     factsNote: string;
   };
   footer: { rights: string; built: string; privacy: string; top: string; tagline: string; coordinates: string };
+  note: {
+    eyebrow: string;
+    title: string;
+    metaDescription: string;
+    lead: string;
+    back: string;
+    meta: { term: string; value: string }[];
+    sections: { heading: string; paragraphs: string[]; code?: string; codeCaption?: string }[];
+    table: { caption: string; head: string[]; rows: string[][] };
+    footnote: string;
+  };
   privacy: {
     title: string;
     metaDescription: string;
