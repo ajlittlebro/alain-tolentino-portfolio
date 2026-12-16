@@ -379,7 +379,7 @@ export const en: Dict = {
       {
         term: 'Period & scope',
         value:
-          'Late March / early April to July/August 2027 – five to six months full-time (40 hrs/week), with no parallel coursework.',
+          'Late March / early April to August/September 2027 – five to six months full-time (40 hrs/week), with no parallel coursework. The exact start date follows your job posting.',
       },
       {
         term: 'Minimum wage',
