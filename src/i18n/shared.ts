@@ -14,9 +14,11 @@ export const REPOS = {
   boardGameDemo: 'https://pensamiento-fimenio.netlify.app/',
   sustainability: 'https://github.com/ajlittlebro/Ambiente-Proyecto',
   sustainabilityDemo: 'https://af1-ambiente-y-sustentabilidad.netlify.app/',
-  event: 'https://github.com/ajlittlebro/Alina-and-Gilbran-Wedding-Landing-Page',
+  /* Repository intentionally not linked: its name contains the real names of two
+     private individuals. Only the anonymised demo is published (DSGVO). */
   eventDemo: 'https://event-landing-demo.vercel.app/',
   sisdon: 'https://github.com/ajlittlebro/Sistema-SISDON-Proyecto-TPOO',
+  portfolioTests: 'https://github.com/ajlittlebro/alain-tolentino-portfolio/blob/main/tests/portfolio.spec.ts',
 } as const;
 
 /** Public CV files (generated WITHOUT street, room, phone or date/place of birth). */

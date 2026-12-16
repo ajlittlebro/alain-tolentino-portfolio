@@ -26,3 +26,15 @@ CLAUDE.md
 
 .vercel
 .env*
+
+# Playwright
+/test-results/
+/playwright-report/
+/blob-report/
+/playwright/.cache/
+
+# briefings internos (datos de estrategia de busqueda)
+CONTEXTO-PARA-IA.md
+
+# lista de cadenas privadas usada por las pruebas
+tests/private-strings.local.json

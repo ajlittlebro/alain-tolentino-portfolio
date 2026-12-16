@@ -162,6 +162,16 @@ export const de: Dict = {
         ],
         note: 'Akademisches Projekt mit fiktivem Unternehmen; der Projektbericht enthält Daten Dritter und wird daher nicht veröffentlicht.',
         diagram: 'soc',
+        diagramLabels: {
+          chain: 'DETEKTIONS- & REAKTIONSKETTE',
+          sysmon: 'Endpoint-Sensoren',
+          wazuh: 'SIEM · Regeln',
+          shuffle: 'SOAR · Workflow',
+          thehive: 'Case Management',
+          ioc: 'IoC-Anreicherung',
+          rule: 'BEISPIELREGEL',
+          frameworks: 'RAHMENWERKE',
+        },
         diagramTitle: 'Detektions- und Reaktionskette des SOC',
         diagramDesc:
           'Ablaufdiagramm von Sysmon über Wazuh und Shuffle zu TheHive, mit VirusTotal als seitlichem Anreicherungsschritt, einer Beispielregel für mimikatz.exe sowie den Rahmenwerken MITRE ATT&CK, NIST und IDS/IPS.',
@@ -179,16 +189,30 @@ export const de: Dict = {
           'An der TU Dresden (Softwaretechnologie II) eine verkettete Liste in Java mit Maven-Build und vierstufiger Qualitätskette: JUnit Jupiter für Unit-Tests, AssertJ für lesbare Assertions, JaCoCo für Code-Coverage und SpotBugs für statische Fehleranalyse. An der UANL (Verifikation und Validierung von Software) Testentwurf und -durchführung für eine Android-Anwendung mit eigener REST-API, verifiziert mit Postman.',
         outcome:
           'Mehr Testcode als Implementierung: 107 Zeilen Tests auf 81 Zeilen Produktivcode, also ein Verhältnis von rund 1,3 zu 1. Statische Analyse und Coverage laufen als fester Bestandteil des Builds mit, nicht als nachgelagerter Schritt. Für die mobile Anwendung entstanden neben den Testfällen ein Technisches Handbuch und ein Benutzerhandbuch.',
-        stack: ['Java', 'Maven', 'JUnit Jupiter', 'AssertJ', 'JaCoCo', 'SpotBugs', 'Postman', 'REST-API', 'Android'],
-        links: [],
+        stack: ['Java', 'Maven', 'JUnit Jupiter', 'AssertJ', 'JaCoCo', 'SpotBugs', 'Playwright', 'Postman', 'REST-API', 'Android'],
+        links: [{ kind: 'repo', label: 'Testsuite dieser Website', href: REPOS.portfolioTests }],
         specsTitle: 'Eingesetzte Prüfverfahren',
         specs: [
           'Unit-Tests mit Grenzfall- und Fehlerpfadabdeckung (JUnit Jupiter, AssertJ)',
           'Coverage-Messung im Maven-Build (JaCoCo) und statische Analyse (SpotBugs)',
           'Funktions-, Last- und Kompatibilitätstests sowie API-Verifikation mit Postman',
+          'Diese Website: 24 End-to-End-Tests (Playwright) für Sprachparität, Tastaturbedienung, Theme, SEO, Datenschutz und Betrieb ohne JavaScript – in der CI bei jedem Push ausgeführt',
         ],
         note: 'Der UANL-Projektbericht enthält personenbezogene Daten von Teammitgliedern und wird daher nicht veröffentlicht.',
         diagram: 'qa',
+        diagramLabels: {
+          pipeline: 'A · MAVEN-PIPELINE',
+          volume: 'B · TESTUMFANG',
+          unit: 'Unit-Tests',
+          assert: 'Fluent Assertions',
+          coverage: 'Code-Coverage',
+          static: 'Statische Analyse',
+          tests: 'Tests',
+          impl: 'Implementierung',
+          ratioNote: 'Zeilen Testcode je Zeile Implementierung: 1,3',
+          api: 'API-VERIFIKATION',
+          testTypes: 'Funktions-, Last- und Kompatibilitätstests',
+        },
         diagramTitle: 'Qualitätskette im Maven-Build und Testumfang',
         diagramDesc:
           'Links die vierstufige Maven-Pipeline von JUnit Jupiter über AssertJ und JaCoCo zu SpotBugs; rechts das Verhältnis von 107 Zeilen Testcode zu 81 Zeilen Implementierung sowie die API-Verifikation mit Postman gegen die REST-API.',
@@ -198,25 +222,8 @@ export const de: Dict = {
       'Sicherheits- & Datenschutzhinweis (DSGVO): Die öffentlichen Demos und Repositories wurden im November 2026 geprüft – Zugangsdaten in Umgebungsvariablen ausgelagert, personenbezogene Daten Dritter entfernt und eine anonymisierte Showcase-Demo veröffentlicht.',
     archive: [
       {
-        id: 'event',
-        index: 'A-01',
-        title: 'Event-Landingpage & eigene Packery.js-Masonry-Engine',
-        period: '2026',
-        place: 'Privates Projekt · Demo mit fiktiven Daten',
-        summary:
-          'Von Grund auf entworfene Event-Landingpage mit eigenem JavaScript-Algorithmus (equalizeColumnHeights) auf Packery.js und imagesLoaded, der die Unterkante einer Masonry-Galerie in 4, 3 und 2 Spalten dynamisch angleicht, ohne AVIF-Fotos abzuschneiden.',
-        facts: ['Lightbox mit Tastatursteuerung', 'Live-Countdown', 'Google-Calendar-Eventgenerator', 'RSVP-Dialog mit Gästezähler', 'GPU-beschleunigter Hintergrund (translateZ(0))'],
-        stack: ['HTML5', 'CSS3', 'Vanilla JS', 'Packery.js', 'imagesLoaded', 'AVIF'],
-        links: [
-          { kind: 'demo', label: 'Live-Demo', href: REPOS.eventDemo },
-          { kind: 'repo', label: 'GitHub', href: REPOS.event },
-        ],
-        shot: 'event',
-        shotAlt: 'Screenshot der anonymisierten Event-Landingpage mit Countdown',
-      },
-      {
         id: 'boardgame',
-        index: 'A-02',
+        index: 'A-01',
         title: 'Agile Lern-Brettspiel-Webanwendung & Software-Qualitätssicherung',
         period: '10/2024 – 08/2025',
         place: 'UANL, Mexiko · Scrum-Team',
@@ -233,7 +240,7 @@ export const de: Dict = {
       },
       {
         id: 'sisdon',
-        index: 'A-03',
+        index: 'A-02',
         title: 'SISDON — Datenbankgestütztes Verkaufs-, Bestands- und POS-System',
         period: '02/2024 – 08/2024',
         place: 'UANL, Mexiko',
@@ -250,7 +257,7 @@ export const de: Dict = {
       },
       {
         id: 'sustainability',
-        index: 'A-04',
+        index: 'A-03',
         title: 'Modulare Nachhaltigkeits-Webplattform & 1. Platz Hackathon „TigreHacks 2023“',
         period: '10/2023 · 03/2024',
         place: 'Monterrey, Mexiko',
@@ -267,7 +274,7 @@ export const de: Dict = {
       },
       {
         id: 'lstm',
-        index: 'A-05',
+        index: 'A-04',
         title: 'Spam-Erkennung mit einem LSTM-Netz',
         period: '2025',
         place: 'UANL, Mexiko · Künstliche Neuronale Netze',
@@ -279,7 +286,7 @@ export const de: Dict = {
       },
       {
         id: 'wme',
-        index: 'A-06',
+        index: 'A-05',
         title: 'Interaktive Web-Infografik „Verborgene Naturwunder Europas“',
         period: '10/2026 – 12/2026',
         place: 'TU Dresden · Web- und Multimedia-Engineering',

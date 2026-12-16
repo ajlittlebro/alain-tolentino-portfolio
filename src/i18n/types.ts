@@ -30,6 +30,8 @@ export interface CaseStudy {
   specsTitle: string;
   specs: string[];
   diagram: DiagramId;
+  /** Localised labels rendered inside the SVG artifact. */
+  diagramLabels?: Record<string, string>;
   diagramTitle: string;
   diagramDesc: string;
 }
