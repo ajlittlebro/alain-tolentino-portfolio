@@ -1,0 +1,68 @@
+---
+/** CASE 04 – SOC/SOAR pipeline: Sysmon → Wazuh → Shuffle → TheHive, enriched by VirusTotal. */
+interface Props {
+  title: string;
+  desc: string;
+}
+const { title, desc } = Astro.props;
+const uid = 'dg-soc';
+
+const stages = [
+  { x: 22, label: 'SYSMON', sub: 'Endpoint-Sensoren' },
+  { x: 150, label: 'WAZUH', sub: 'SIEM · Regeln' },
+  { x: 278, label: 'SHUFFLE', sub: 'SOAR · Workflow' },
+  { x: 406, label: 'THEHIVE', sub: 'Case Management' },
+];
+---
+
+<svg viewBox="0 0 540 340" role="img" aria-labelledby={`${uid}-t ${uid}-d`} class="h-auto w-full font-mono">
+  <title id={`${uid}-t`}>{title}</title>
+  <desc id={`${uid}-d`}>{desc}</desc>
+  <defs>
+    <marker id={`${uid}-a`} viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path d="M0 0 10 5 0 10z" class="fill-brand"></path>
+    </marker>
+  </defs>
+
+  <!-- header rule -->
+  <text x="22" y="26" font-size="10" letter-spacing="1" class="fill-ink-3">DETEKTIONS- &amp; REAKTIONSKETTE</text>
+  <line x1="22" y1="36" x2="518" y2="36" class="stroke-hairline"></line>
+
+  <!-- four pipeline stages -->
+  {
+    stages.map((s, i) => (
+      <g>
+        <rect x={s.x} y="62" width="112" height="72" rx="8" class={i === 2 ? 'fill-accent-soft stroke-accent' : 'fill-surface stroke-strong'} />
+        <text x={s.x + 14} y="90" font-size="12" class={i === 2 ? 'fill-accent' : 'fill-ink'} font-weight="600">
+          {s.label}
+        </text>
+        <text x={s.x + 14} y="110" font-size="9" class="fill-ink-3">
+          {s.sub}
+        </text>
+        {i < 3 && <line x1={s.x + 112} y1="98" x2={s.x + 126} y2="98" class="stroke-brand" marker-end={`url(#${uid}-a)`} />}
+      </g>
+    ))
+  }
+
+  <!-- VirusTotal enrichment branch -->
+  <line x1="334" y1="134" x2="334" y2="176" class="stroke-brand" stroke-dasharray="4 4" marker-end={`url(#${uid}-a)`}></line>
+  <rect x="266" y="176" width="136" height="54" rx="8" class="fill-surface stroke-strong"></rect>
+  <text x="280" y="200" font-size="11" class="fill-ink" font-weight="600">VIRUSTOTAL</text>
+  <text x="280" y="217" font-size="9" class="fill-ink-3">IoC-Anreicherung</text>
+
+  <!-- detection rule sample -->
+  <rect x="22" y="176" width="220" height="54" rx="8" class="fill-surface stroke-hairline"></rect>
+  <text x="36" y="197" font-size="9" letter-spacing="1" class="fill-ink-3">BEISPIELREGEL</text>
+  <text x="36" y="216" font-size="10" class="fill-brand">if proc == mimikatz.exe → alert</text>
+
+  <!-- frameworks footer -->
+  <line x1="22" y1="258" x2="518" y2="258" class="stroke-hairline"></line>
+  <text x="22" y="282" font-size="10" letter-spacing="1" class="fill-ink-3">RAHMENWERKE</text>
+  <rect x="22" y="294" width="118" height="28" rx="6" class="fill-surface stroke-strong"></rect>
+  <text x="36" y="313" font-size="11" class="fill-ink" font-weight="600">MITRE ATT&amp;CK</text>
+  <rect x="152" y="294" width="70" height="28" rx="6" class="fill-surface stroke-strong"></rect>
+  <text x="166" y="313" font-size="11" class="fill-ink" font-weight="600">NIST</text>
+  <rect x="234" y="294" width="92" height="28" rx="6" class="fill-surface stroke-strong"></rect>
+  <text x="248" y="313" font-size="11" class="fill-ink" font-weight="600">IDS/IPS</text>
+  <text x="340" y="313" font-size="9" class="fill-ink-3">Snort · Suricata</text>
+</svg>

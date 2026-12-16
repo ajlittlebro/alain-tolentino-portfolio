@@ -5,6 +5,8 @@ import ProjectLinks from './ProjectLinks.astro';
 import ShopDiagram from './diagrams/ShopDiagram.astro';
 import AjSchoolDiagram from './diagrams/AjSchoolDiagram.astro';
 import TudDiagram from './diagrams/TudDiagram.astro';
+import SocDiagram from './diagrams/SocDiagram.astro';
+import QaDiagram from './diagrams/QaDiagram.astro';
 import type { CaseStudy as CaseStudyT, Dict } from '../i18n';
 
 interface Props {
@@ -110,6 +112,8 @@ const blocks = [
         {c.diagram === 'shop' && <ShopDiagram title={c.diagramTitle} desc={c.diagramDesc} />}
         {c.diagram === 'ajschool' && <AjSchoolDiagram title={c.diagramTitle} desc={c.diagramDesc} metric={c.metric?.value ?? '+15 %'} />}
         {c.diagram === 'tud' && <TudDiagram title={c.diagramTitle} desc={c.diagramDesc} />}
+        {c.diagram === 'soc' && <SocDiagram title={c.diagramTitle} desc={c.diagramDesc} />}
+        {c.diagram === 'qa' && <QaDiagram title={c.diagramTitle} desc={c.diagramDesc} />}
         </div>
       </div>
       <figcaption class="border-t border-hairline px-4 py-2.5 font-mono text-[10.5px] tracking-wide text-ink-3 uppercase">
