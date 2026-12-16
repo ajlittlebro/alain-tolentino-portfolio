@@ -7,7 +7,7 @@ export interface ProjectLink {
 }
 
 /** Which inline SVG architecture diagram a case study shows. */
-export type DiagramId = 'shop' | 'ajschool' | 'tud';
+export type DiagramId = 'shop' | 'ajschool' | 'tud' | 'soc' | 'qa';
 
 /** Section anchors – language specific, mapped 1:1 for the language switch. */
 export type SectionKey = 'projects' | 'about' | 'journey' | 'stack' | 'contact';

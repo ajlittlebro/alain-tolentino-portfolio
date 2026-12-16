@@ -43,9 +43,9 @@ export const de: Dict = {
   copyEmail: { copy: 'E-Mail kopieren', copied: 'Kopiert!', srCopied: 'E-Mail-Adresse kopiert!' },
   projects: {
     eyebrow: '01 // Ausgewählte Projekte',
-    title: 'Drei Fallstudien, vier Live-Demos.',
+    title: 'Fünf Fallstudien, vier Live-Demos.',
     intro:
-      'Nach Relevanz sortiert. Jede Fallstudie trennt Kontext, Architektur und Ergebnis; die Diagramme sind vereinfachte Architekturschemata des tatsächlichen Codes.',
+      'Nach Relevanz sortiert – von Full-Stack-Entwicklung über Qualitätssicherung bis Cybersicherheit. Jede Fallstudie trennt Kontext, Architektur und Ergebnis; die Diagramme sind vereinfachte Architekturschemata des tatsächlichen Codes.',
     tier1: 'Ebene 1 · Fallstudien',
     tier2: 'Ebene 2 · Live-Demos & Engineering-Archiv',
     labels: {
@@ -139,6 +139,60 @@ export const de: Dict = {
         diagramDesc:
           'Links ein interaktives SVG-Balkendiagramm aus XML-Daten (WME, 60 Stunden); rechts ein gefärbtes Petri-Netz mit den Stellen P1 und P2, den Transitionen T1 und T2, gerichteten Kanten und Marken (Softwaretechnologie II).',
       },
+      {
+        id: 'soc',
+        index: 'Case 04',
+        title: 'Automatisiertes Security Operations Center (SOC) für eine Medizin-SaaS',
+        period: '08/2025 – 11/2025',
+        place: 'UANL, Mexiko · Teamprojekt',
+        badge: 'Studienprojekt',
+        badgeTone: 'study',
+        role: 'Entwurf einer durchgängigen Netzwerksicherheitsarchitektur für MedCare, ein fiktives Unternehmen für medizinische SaaS-Lösungen, kurz vor dem öffentlichen Start seiner Webanwendung für Ferndiagnose und Rezeptausstellung. Schutzziel: Vertraulichkeit, Integrität und Verfügbarkeit klinischer und administrativer Daten.',
+        architecture:
+          'Detektions- und Reaktionskette aus fünf Komponenten: Sysmon als Endpoint-Sensorik, Wazuh als SIEM mit Agenten und eigenen Erkennungsregeln, Shuffle als SOAR-Schicht für automatisierte Workflows, TheHive für strukturiertes Case Management und VirusTotal zur Anreicherung von Indicators of Compromise. Ergänzt um netzbasierte Intrusion Detection mit Snort und Suricata.',
+        outcome:
+          'Von der Alarmierung bis zur dokumentierten Fallakte ohne manuelle Zwischenschritte: Eine Wazuh-Regel (Beispiel: Ausführung von mimikatz.exe) löst einen Shuffle-Workflow aus, der den Indikator bei VirusTotal prüft und automatisch einen angereicherten Fall in TheHive anlegt. Erkennungslogik und Gegenmaßnahmen sind an MITRE ATT&CK und NIST ausgerichtet.',
+        stack: ['Wazuh (SIEM)', 'Shuffle (SOAR)', 'TheHive', 'VirusTotal', 'Sysmon', 'Snort', 'Suricata', 'MITRE ATT&CK', 'NIST', 'SQL Server'],
+        links: [],
+        specsTitle: 'Bestandteile der Dokumentation',
+        specs: [
+          'Technische SOC-Dokumentation: Rolle, Funktionsweise und Zusammenspiel aller Komponenten',
+          'Implementierungsplan für die Unternehmensumgebung inklusive Schutzzielen',
+          'Erkennungsregeln und automatisierte Reaktions-Workflows',
+        ],
+        note: 'Akademisches Projekt mit fiktivem Unternehmen; der Projektbericht enthält Daten Dritter und wird daher nicht veröffentlicht.',
+        diagram: 'soc',
+        diagramTitle: 'Detektions- und Reaktionskette des SOC',
+        diagramDesc:
+          'Ablaufdiagramm von Sysmon über Wazuh und Shuffle zu TheHive, mit VirusTotal als seitlichem Anreicherungsschritt, einer Beispielregel für mimikatz.exe sowie den Rahmenwerken MITRE ATT&CK, NIST und IDS/IPS.',
+      },
+      {
+        id: 'qa',
+        index: 'Case 05',
+        title: 'Qualitätssicherung: Unit-Tests, Coverage, statische Analyse & API-Verifikation',
+        period: '2025 – 2026',
+        place: 'TU Dresden & UANL',
+        badge: 'Studienprojekt',
+        badgeTone: 'study',
+        role: 'Zwei aufeinander aufbauende Arbeiten zur Softwarequalität: eine testgetriebene Datenstruktur-Implementierung an der TU Dresden und die systematische Verifikation einer mobilen Anwendung samt eigener REST-API an der UANL.',
+        architecture:
+          'An der TU Dresden (Softwaretechnologie II) eine verkettete Liste in Java mit Maven-Build und vierstufiger Qualitätskette: JUnit Jupiter für Unit-Tests, AssertJ für lesbare Assertions, JaCoCo für Code-Coverage und SpotBugs für statische Fehleranalyse. An der UANL (Verifikation und Validierung von Software) Testentwurf und -durchführung für eine Android-Anwendung mit eigener REST-API, verifiziert mit Postman.',
+        outcome:
+          'Mehr Testcode als Implementierung: 107 Zeilen Tests auf 81 Zeilen Produktivcode, also ein Verhältnis von rund 1,3 zu 1. Statische Analyse und Coverage laufen als fester Bestandteil des Builds mit, nicht als nachgelagerter Schritt. Für die mobile Anwendung entstanden neben den Testfällen ein Technisches Handbuch und ein Benutzerhandbuch.',
+        stack: ['Java', 'Maven', 'JUnit Jupiter', 'AssertJ', 'JaCoCo', 'SpotBugs', 'Postman', 'REST-API', 'Android'],
+        links: [],
+        specsTitle: 'Eingesetzte Prüfverfahren',
+        specs: [
+          'Unit-Tests mit Grenzfall- und Fehlerpfadabdeckung (JUnit Jupiter, AssertJ)',
+          'Coverage-Messung im Maven-Build (JaCoCo) und statische Analyse (SpotBugs)',
+          'Funktions-, Last- und Kompatibilitätstests sowie API-Verifikation mit Postman',
+        ],
+        note: 'Der UANL-Projektbericht enthält personenbezogene Daten von Teammitgliedern und wird daher nicht veröffentlicht.',
+        diagram: 'qa',
+        diagramTitle: 'Qualitätskette im Maven-Build und Testumfang',
+        diagramDesc:
+          'Links die vierstufige Maven-Pipeline von JUnit Jupiter über AssertJ und JaCoCo zu SpotBugs; rechts das Verhältnis von 107 Zeilen Testcode zu 81 Zeilen Implementierung sowie die API-Verifikation mit Postman gegen die REST-API.',
+      },
     ],
     privacyNote:
       'Sicherheits- & Datenschutzhinweis (DSGVO): Die öffentlichen Demos und Repositories wurden im November 2026 geprüft – Zugangsdaten in Umgebungsvariablen ausgelagert, personenbezogene Daten Dritter entfernt und eine anonymisierte Showcase-Demo veröffentlicht.',
@@ -201,7 +255,7 @@ export const de: Dict = {
         period: '10/2023 · 03/2024',
         place: 'Monterrey, Mexiko',
         summary:
-          'Mehrseitige Lernplattform zu nachhaltiger Entwicklung mit 8 Kapiteln, dynamischen Dropdown-Menüs und durchgängiger Navigation. Dazu der 1. Platz beim Hackathon TigreHacks 2023 für die gemeinsame Ausarbeitung von Systemkonzept, Steuerungslogik und Präsentation eines Prototyps zur dynamischen Ampelphasen-Optimierung.',
+          'Mehrseitige Lernplattform zu nachhaltiger Entwicklung mit 8 Kapiteln, dynamischen Dropdown-Menüs und durchgängiger Navigation. Dazu der 1. Platz beim Hackathon TigreHacks 2023: ein lauffähiger Prototyp zur dynamischen Ampelphasen-Optimierung mit kamerabasierter Objekterkennung in Python und OpenCV (Haar-Kaskaden) samt Weboberfläche – mein Beitrag lag in Systemkonzept, Steuerungslogik und Abschlusspräsentation.',
         facts: ['10/2023: TigreHacks 2023 – 1. Platz (Teamprojekt)', '03/2024: Plattform mit 8 Kapiteln in 2 Einheiten'],
         stack: ['HTML5', 'Tailwind CSS', 'JavaScript (DOM)', 'Systemkonzeption & Prototyping'],
         links: [
@@ -210,6 +264,30 @@ export const de: Dict = {
         ],
         shot: 'sustainability',
         shotAlt: 'Screenshot der Lernplattform Ambiente y Sustentabilidad',
+      },
+      {
+        id: 'lstm',
+        index: 'A-05',
+        title: 'Spam-Erkennung mit einem LSTM-Netz',
+        period: '2025',
+        place: 'UANL, Mexiko · Künstliche Neuronale Netze',
+        summary:
+          'Rekurrentes neuronales Netz (LSTM) zur Klassifikation von Spam-Nachrichten, umgesetzt in einem dokumentierten Jupyter-Notebook: Tokenisierung und Padding der Texte, Embedding-Schicht, Training mit dem Adam-Optimierer sowie Auswertung über einen Classification Report und Trainingskurven. Modell und Tokenizer werden persistiert und für die Inferenz wieder geladen.',
+        facts: ['Sequenzielles Keras-Modell mit Embedding- und LSTM-Schicht', 'Auswertung mit Precision, Recall und F1 (scikit-learn)', 'Persistenz von Modell (.h5) und Tokenizer (.pkl)'],
+        stack: ['Python', 'TensorFlow / Keras', 'scikit-learn', 'NumPy', 'Matplotlib', 'Jupyter'],
+        links: [],
+      },
+      {
+        id: 'wme',
+        index: 'A-06',
+        title: 'Interaktive Web-Infografik „Verborgene Naturwunder Europas“',
+        period: '10/2026 – 12/2026',
+        place: 'TU Dresden · Web- und Multimedia-Engineering',
+        summary:
+          'Laufendes 60-Stunden-Praxisportfolio an der Fakultät Informatik: von der Anforderungsanalyse über den Layout-Entwurf bis zur handgeschriebenen Umsetzung einer datengestützten Infografik mit nativen Webstandards – ohne Framework. Dazu Übungen zu SVG-Layouts, DOM-Skripting und der Transformation von XML-Nutzerdaten in HTML-Ausgaben.',
+        facts: ['Anforderungsspezifikation und Entwurf auf Deutsch verfasst', 'Kategorienbasierte Inhaltsnavigation mit Medienintegration', 'XML-Verarbeitung zu strukturierter HTML-Ausgabe'],
+        stack: ['HTML5', 'CSS3', 'SVG', 'JavaScript (ES6+)', 'XML'],
+        links: [],
       },
     ],
   },

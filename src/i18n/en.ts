@@ -43,9 +43,9 @@ export const en: Dict = {
   copyEmail: { copy: 'Copy email', copied: 'Copied!', srCopied: 'Email address copied!' },
   projects: {
     eyebrow: '01 // Selected work',
-    title: 'Three case studies, four live demos.',
+    title: 'Five case studies, four live demos.',
     intro:
-      'Ordered by relevance. Each case study separates context, architecture and outcome; the diagrams are simplified architecture schematics of the actual code.',
+      'Ordered by relevance – from full-stack development to quality assurance and cybersecurity. Each case study separates context, architecture and outcome; the diagrams are simplified architecture schematics of the actual code.',
     tier1: 'Level 1 · Case studies',
     tier2: 'Level 2 · Live demos & engineering archive',
     labels: {
@@ -139,6 +139,60 @@ export const en: Dict = {
         diagramDesc:
           'Left: an interactive SVG bar chart driven by XML data (WME, 60 hours); right: a Colored Petri Net with places P1 and P2, transitions T1 and T2, directed arcs and tokens (Softwaretechnologie II).',
       },
+      {
+        id: 'soc',
+        index: 'Case 04',
+        title: 'Automated Security Operations Center (SOC) for a medical SaaS',
+        period: '08/2025 – 11/2025',
+        place: 'UANL, Mexico · Team project',
+        badge: 'Academic project',
+        badgeTone: 'study',
+        role: 'Design of an end-to-end network security architecture for MedCare, a fictitious medical SaaS company about to launch its web application for remote consultation, diagnosis and prescription. Protection goals: confidentiality, integrity and availability of clinical and administrative data.',
+        architecture:
+          'A five-component detection and response chain: Sysmon for endpoint telemetry, Wazuh as the SIEM with agents and custom detection rules, Shuffle as the SOAR layer for automated workflows, TheHive for structured case management, and VirusTotal to enrich indicators of compromise. Complemented by network intrusion detection with Snort and Suricata.',
+        outcome:
+          'From alert to documented case file with no manual steps in between: a Wazuh rule (for example, execution of mimikatz.exe) triggers a Shuffle workflow that checks the indicator against VirusTotal and automatically opens an enriched case in TheHive. Detection logic and countermeasures are mapped to MITRE ATT&CK and NIST.',
+        stack: ['Wazuh (SIEM)', 'Shuffle (SOAR)', 'TheHive', 'VirusTotal', 'Sysmon', 'Snort', 'Suricata', 'MITRE ATT&CK', 'NIST', 'SQL Server'],
+        links: [],
+        specsTitle: 'Documentation produced',
+        specs: [
+          'Technical SOC documentation: role, behaviour and interaction of every component',
+          'Implementation plan for the corporate environment, including protection goals',
+          'Detection rules and automated response workflows',
+        ],
+        note: 'Academic project with a fictitious company; the report contains third-party data and is therefore not published.',
+        diagram: 'soc',
+        diagramTitle: 'SOC detection and response chain',
+        diagramDesc:
+          'Flow diagram from Sysmon through Wazuh and Shuffle to TheHive, with VirusTotal as a side enrichment step, a sample rule for mimikatz.exe, and the MITRE ATT&CK, NIST and IDS/IPS frameworks.',
+      },
+      {
+        id: 'qa',
+        index: 'Case 05',
+        title: 'Quality assurance: unit testing, coverage, static analysis & API verification',
+        period: '2025 – 2026',
+        place: 'TU Dresden & UANL',
+        badge: 'Academic project',
+        badgeTone: 'study',
+        role: 'Two complementary pieces of work on software quality: a test-driven data structure implementation at TU Dresden, and the systematic verification of a mobile application with its own REST API at UANL.',
+        architecture:
+          'At TU Dresden (Softwaretechnologie II), a linked list in Java built with Maven and a four-stage quality chain: JUnit Jupiter for unit tests, AssertJ for readable assertions, JaCoCo for code coverage and SpotBugs for static defect analysis. At UANL (Software Verification and Validation), test design and execution for an Android application with its own REST API, verified with Postman.',
+        outcome:
+          'More test code than implementation: 107 lines of tests against 81 lines of production code, a ratio of roughly 1.3 to 1. Static analysis and coverage run as part of the build itself, not as an afterthought. For the mobile application, the deliverables included a technical manual and a user manual alongside the test cases.',
+        stack: ['Java', 'Maven', 'JUnit Jupiter', 'AssertJ', 'JaCoCo', 'SpotBugs', 'Postman', 'REST API', 'Android'],
+        links: [],
+        specsTitle: 'Verification techniques applied',
+        specs: [
+          'Unit tests covering edge cases and failure paths (JUnit Jupiter, AssertJ)',
+          'Coverage measured inside the Maven build (JaCoCo) and static analysis (SpotBugs)',
+          'Functional, load and compatibility testing, plus API verification with Postman',
+        ],
+        note: 'The UANL project report contains personal data of team members and is therefore not published.',
+        diagram: 'qa',
+        diagramTitle: 'Quality chain in the Maven build and test volume',
+        diagramDesc:
+          'On the left, the four-stage Maven pipeline from JUnit Jupiter through AssertJ and JaCoCo to SpotBugs; on the right, the ratio of 107 lines of test code to 81 lines of implementation, and API verification with Postman against the REST API.',
+      },
     ],
     privacyNote:
       'Security & privacy note (GDPR): the public demos and repositories were audited in November 2026 – credentials moved to environment variables, third-party personal data removed and an anonymized showcase demo published.',
@@ -201,7 +255,7 @@ export const en: Dict = {
         period: '10/2023 · 03/2024',
         place: 'Monterrey, Mexico',
         summary:
-          'Multi-page study platform on sustainable development with 8 chapters, dynamic dropdown menus and consistent navigation. Plus 1st place at the TigreHacks 2023 hackathon for jointly developing the system concept, control logic and pitch of a prototype for dynamic traffic-light phase optimization.',
+          'Multi-page study platform on sustainable development with 8 chapters, dynamic dropdown menus and consistent navigation. Plus 1st place at the TigreHacks 2023 hackathon: a working prototype for dynamic traffic-light phase optimisation using camera-based object detection in Python with OpenCV (Haar cascades) and a web interface – I contributed to the system concept, the control logic and the final pitch.',
         facts: ['10/2023: TigreHacks 2023 – 1st place (team project)', '03/2024: platform with 8 chapters in 2 units'],
         stack: ['HTML5', 'Tailwind CSS', 'JavaScript (DOM)', 'System concept & prototyping'],
         links: [
@@ -210,6 +264,30 @@ export const en: Dict = {
         ],
         shot: 'sustainability',
         shotAlt: 'Screenshot of the study platform Ambiente y Sustentabilidad',
+      },
+      {
+        id: 'lstm',
+        index: 'A-05',
+        title: 'Spam detection with an LSTM network',
+        period: '2025',
+        place: 'UANL, Mexico · Artificial Neural Networks',
+        summary:
+          'A recurrent neural network (LSTM) for spam message classification, built in a documented Jupyter notebook: text tokenisation and padding, an embedding layer, training with the Adam optimiser, and evaluation through a classification report and training curves. Model and tokenizer are persisted and reloaded for inference.',
+        facts: ['Sequential Keras model with embedding and LSTM layers', 'Evaluation with precision, recall and F1 (scikit-learn)', 'Persistence of model (.h5) and tokenizer (.pkl)'],
+        stack: ['Python', 'TensorFlow / Keras', 'scikit-learn', 'NumPy', 'Matplotlib', 'Jupyter'],
+        links: [],
+      },
+      {
+        id: 'wme',
+        index: 'A-06',
+        title: 'Interactive web infographic "Europe\u2019s hidden natural wonders"',
+        period: '10/2026 – 12/2026',
+        place: 'TU Dresden · Web and Multimedia Engineering',
+        summary:
+          'Ongoing 60-hour practical portfolio at the Faculty of Computer Science: from requirements analysis and layout design to a hand-written, data-driven infographic built on native web standards, with no framework. Alongside it, exercises on SVG layouts, DOM scripting and transforming XML user data into HTML output.',
+        facts: ['Requirements specification and design written in German', 'Category-based content navigation with media integration', 'XML processing into structured HTML output'],
+        stack: ['HTML5', 'CSS3', 'SVG', 'JavaScript (ES6+)', 'XML'],
+        links: [],
       },
     ],
   },
