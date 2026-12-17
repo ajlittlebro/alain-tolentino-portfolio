@@ -28,11 +28,12 @@ const langs: { code: Lang; href: string }[] = [
 
 <header class="theme-transition sticky top-0 z-50 border-b border-hairline bg-canvas/85 backdrop-blur-md">
   <div class="container-page flex h-16 items-center justify-between gap-4">
-    <a href={home} class="group flex flex-col rounded-md leading-tight" aria-label={`Alain Tolentino – ${t.nav.home}`}>
+    <a href={home} class="group flex flex-col rounded-md leading-tight">
       <span class="font-mono text-sm font-semibold tracking-tight text-brand">
         AT <span class="text-workbench-ink" aria-hidden="true">//</span> Alain Tolentino
       </span>
       <span class="font-mono text-[10px] tracking-wider text-ink-3 uppercase">{t.nav.brandSub}</span>
+      <span class="sr-only"> – {t.nav.home}</span>
     </a>
 
     <nav aria-label={t.nav.primary} class="hidden lg:block">
