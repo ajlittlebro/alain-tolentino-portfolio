@@ -19,7 +19,7 @@ export default defineConfig({
     { name: 'mobile', use: { ...devices['Pixel 7'] } },
   ],
   webServer: {
-    command: 'npm run preview -- --port 4321',
+    command: 'npm run preview -- --port 4321 --ignore-lock', // --ignore-lock: servidor en primer plano aunque lo lance un agente (Astro 7 lo pasaría a segundo plano y quedaría huérfano)
     url: 'http://localhost:4321',
     reuseExistingServer: !process.env.CI,
     timeout: 120_000,

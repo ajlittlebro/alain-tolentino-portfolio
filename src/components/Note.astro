@@ -42,7 +42,7 @@ const t = dict.note;
             {s.paragraphs.map((p) => <p class="mt-4 text-[15px] leading-7 text-ink-2">{p}</p>)}
             {s.code && (
               <figure class="mt-6">
-                <pre class="overflow-x-auto rounded-xl border border-hairline bg-surface p-5 font-mono text-[12px] leading-6 text-ink-2"><code>{s.code}</code></pre>
+                <pre tabindex="0" class="overflow-x-auto rounded-xl border border-hairline bg-surface p-5 font-mono text-[12px] leading-6 text-ink-2"><code>{s.code}</code></pre>
                 {s.codeCaption && <figcaption class="mt-2 font-mono text-[11px] text-ink-3">{s.codeCaption}</figcaption>}
               </figure>
             )}
