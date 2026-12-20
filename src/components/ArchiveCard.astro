@@ -31,9 +31,7 @@ const shot = a.shot ? shots[a.shot] : undefined;
     ) : (
       <div class="blueprint flex aspect-[16/10] flex-col justify-end border-b border-hairline bg-subtle p-5" aria-hidden="true">
         <p class="font-mono text-[11px] leading-5 text-ink-3">
-          &gt; SISDON.exe — WinForms · OleDb · MS Access
-          <br />
-          &gt; POS · Inventario · Clientes · Usuarios
+          {(a.terminal ?? []).map((line) => <span class="block">&gt; {line}</span>)}
         </p>
       </div>
     )

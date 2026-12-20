@@ -33,17 +33,17 @@ export const en: Dict = {
     cvEn: 'CV / Resume (EN · PDF)',
     photoAlt: 'Portrait photo of Alain Josué Tolentino Ibarra',
     photoCaption: 'Fig. 00 — Portrait',
-    telemetryTitle: 'Key figures · verified',
+    telemetryTitle: 'Key figures',
     metrics: [
       { value: '1.3', label: 'German grade equivalent', sub: '94.9 / 100 points at UANL · 9th semester' },
       { value: 'DE B2 · EN C1 · ES', label: 'Language skills', sub: 'German B2 (interDaF Leipzig, certified) · English C1 · Spanish native' },
-      { value: '+15%', label: 'Production impact', sub: 'More online course inquiries through the web portal for The AJ School' },
+      { value: '+15%', label: 'Production impact', sub: 'Estimated growth in online course inquiries and enrollments through the web portal for The AJ School' },
     ],
   },
   copyEmail: { copy: 'Copy email', copied: 'Copied!', srCopied: 'Email address copied!' },
   projects: {
     eyebrow: '01 // Selected work',
-    title: 'Five case studies, four live demos.',
+    title: 'Five case studies, three live demos.',
     intro:
       'Ordered by relevance – from full-stack development to quality assurance and cybersecurity. Each case study separates context, architecture and outcome; the diagrams are simplified architecture schematics of the actual code.',
     tier1: 'Level 1 · Case studies',
@@ -96,8 +96,8 @@ export const en: Dict = {
         architecture:
           'Evolved from an earlier WordPress version to a statically generated, instant-loading Astro architecture with Tailwind CSS; mobile-first information hierarchy for courses and levels, persistence via Firebase (NoSQL) and form capture via Formspree.',
         outcome:
-          'Less friction when checking course schedules and levels on a phone: online course inquiries and projected enrollments increased by 15%.',
-        metric: { value: '+15%', label: 'course inquiries & projected enrollments' },
+          'Less friction when checking course schedules and levels on a phone: online course inquiries and projected enrollments increased by an estimated 15%.',
+        metric: { value: '+15%', label: 'course inquiries & projected enrollments (estimate)' },
         stack: ['Astro', 'Tailwind CSS', 'HTML5', 'CSS3', 'JavaScript', 'Firebase (NoSQL)', 'Formspree', 'Mobile-first UI/UX'],
         links: [{ kind: 'site', label: 'Live website', href: REPOS.ajschool }],
         note: 'Private repository – production portal of a real institute',
@@ -111,7 +111,7 @@ export const en: Dict = {
         diagram: 'ajschool',
         diagramTitle: 'Architecture and conversion flow of The AJ School web portal',
         diagramDesc:
-          'Astro static generation with Tailwind CSS (mobile-first) leads to course-level routing and lead capture, connected to Formspree and Firebase (NoSQL); outcome: plus 15 percent online course inquiries and projected enrollments.',
+          'Astro static generation with Tailwind CSS (mobile-first) leads to course-level routing and lead capture, connected to Formspree and Firebase (NoSQL); outcome: an estimated plus 15 percent online course inquiries and projected enrollments.',
       },
       {
         id: 'tud',
@@ -257,6 +257,7 @@ export const en: Dict = {
         ],
         stack: ['C# (.NET Framework 4.7.2)', 'Windows Forms', 'ADO.NET (OleDb)', 'SQL / MS Access', 'PrintDocument'],
         links: [{ kind: 'repo', label: 'GitHub', href: REPOS.sisdon }],
+        terminal: ['SISDON.exe — WinForms · OleDb · MS Access', 'POS · Inventario · Clientes · Usuarios'],
       },
       {
         id: 'sustainability',
@@ -286,6 +287,7 @@ export const en: Dict = {
         facts: ['Sequential Keras model with embedding and LSTM layers', 'Evaluation with precision, recall and F1 (scikit-learn)', 'Persistence of model (.h5) and tokenizer (.pkl)'],
         stack: ['Python', 'TensorFlow / Keras', 'scikit-learn', 'NumPy', 'Matplotlib', 'Jupyter'],
         links: [],
+        terminal: ['LSTM — Tokenizer · Embedding · Keras', 'Precision · Recall · F1'],
       },
       {
         id: 'wme',

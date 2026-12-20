@@ -1,0 +1,40 @@
+import { test, expect } from '@playwright/test';
+
+/**
+ * Content consistency: claims on the page must match what a visitor can check.
+ * Each test guards a defect that was published once.
+ */
+const PAGES = [
+  { path: '/', demos: 'drei Live-Demos', estimate: 'Geschätzter Zuwachs', verified: /verifiziert/i },
+  { path: '/en/', demos: 'three live demos', estimate: 'Estimated growth', verified: /\bverified\b/i },
+];
+
+for (const { path, demos, estimate, verified } of PAGES) {
+  test.describe(`Content consistency ${path}`, () => {
+    test('archive cards only show their own project in the placeholder', async ({ page }) => {
+      await page.goto(path);
+      await expect(page.locator('article[aria-labelledby="arch-sisdon"]')).toContainText('SISDON.exe');
+      const spamCard = page.locator('article[aria-labelledby="arch-lstm"]');
+      await expect(spamCard).toContainText('> LSTM');
+      await expect(spamCard).not.toContainText('SISDON');
+    });
+
+    test('the announced number of live demos matches the linked ones', async ({ page }) => {
+      await page.goto(path);
+      await expect(page.locator('main')).toContainText(demos);
+      const hrefs = await page
+        .locator('main a')
+        .filter({ hasText: /Live[- ](Demo|Website)/i })
+        .evaluateAll((links) => links.map((a) => (a as HTMLAnchorElement).href));
+      expect(new Set(hrefs).size).toBe(3);
+    });
+
+    test('the +15 % figure is labelled as an estimate, not as verified', async ({ page }) => {
+      await page.goto(path);
+      // Scoped to the key figures: "verified" is correct elsewhere (API tests).
+      const figures = page.locator('main section').first();
+      await expect(figures).toContainText(estimate);
+      await expect(figures).not.toContainText(verified);
+    });
+  });
+}

@@ -33,17 +33,17 @@ export const de: Dict = {
     cvEn: 'CV / Resume (EN · PDF)',
     photoAlt: 'Porträtfoto von Alain Josué Tolentino Ibarra',
     photoCaption: 'Abb. 00 — Porträt',
-    telemetryTitle: 'Kennzahlen · verifiziert',
+    telemetryTitle: 'Kennzahlen',
     metrics: [
       { value: '1,3', label: 'Deutscher Notenschnitt', sub: '94,9 / 100 Punkte an der UANL · 9. Fachsemester' },
       { value: 'DE B2 · EN C1 · ES', label: 'Sprachkompetenz', sub: 'Deutsch B2 (interDaF Leipzig, zertifiziert) · Englisch C1 · Spanisch Muttersprache' },
-      { value: '+15 %', label: 'Produktiv-Impact', sub: 'Mehr digitale Kursanfragen durch das Webportal für The AJ School' },
+      { value: '+15 %', label: 'Produktiv-Impact', sub: 'Geschätzter Zuwachs an digitalen Kursanfragen und Einschreibungen durch das Webportal für The AJ School' },
     ],
   },
   copyEmail: { copy: 'E-Mail kopieren', copied: 'Kopiert!', srCopied: 'E-Mail-Adresse kopiert!' },
   projects: {
     eyebrow: '01 // Ausgewählte Projekte',
-    title: 'Fünf Fallstudien, vier Live-Demos.',
+    title: 'Fünf Fallstudien, drei Live-Demos.',
     intro:
       'Nach Relevanz sortiert – von Full-Stack-Entwicklung über Qualitätssicherung bis Cybersicherheit. Jede Fallstudie trennt Kontext, Architektur und Ergebnis; die Diagramme sind vereinfachte Architekturschemata des tatsächlichen Codes.',
     tier1: 'Ebene 1 · Fallstudien',
@@ -96,8 +96,8 @@ export const de: Dict = {
         architecture:
           'Weiterentwicklung von einer früheren WordPress-Version zu einer statisch generierten, sofort ladenden Astro-Architektur mit Tailwind CSS; mobile-first optimierte Informationshierarchie für Kurse und Niveaustufen, Persistenz über Firebase (NoSQL) und Formularerfassung über Formspree.',
         outcome:
-          'Weniger Reibung bei der Abfrage von Kurszeiten und Niveaustufen am Smartphone: Steigerung der digitalen Kursanfragen und prognostizierten Einschreibungen um 15 %.',
-        metric: { value: '+15 %', label: 'Kursanfragen & prognostizierte Einschreibungen' },
+          'Weniger Reibung bei der Abfrage von Kurszeiten und Niveaustufen am Smartphone: Steigerung der digitalen Kursanfragen und prognostizierten Einschreibungen um geschätzt 15 %.',
+        metric: { value: '+15 %', label: 'Kursanfragen & prognostizierte Einschreibungen (Schätzung)' },
         stack: ['Astro', 'Tailwind CSS', 'HTML5', 'CSS3', 'JavaScript', 'Firebase (NoSQL)', 'Formspree', 'Mobile-First UI/UX'],
         links: [{ kind: 'site', label: 'Live-Website', href: REPOS.ajschool }],
         note: 'Repository privat – produktives Portal eines realen Instituts',
@@ -111,7 +111,7 @@ export const de: Dict = {
         diagram: 'ajschool',
         diagramTitle: 'Architektur und Conversion-Fluss des Webportals The AJ School',
         diagramDesc:
-          'Astro Static Generation mit Tailwind CSS (mobile-first) führt zu Kursniveau-Routing und Lead-Erfassung, angebunden an Formspree und Firebase (NoSQL); Ergebnis: plus 15 Prozent digitale Kursanfragen und prognostizierte Einschreibungen.',
+          'Astro Static Generation mit Tailwind CSS (mobile-first) führt zu Kursniveau-Routing und Lead-Erfassung, angebunden an Formspree und Firebase (NoSQL); Ergebnis: geschätzt plus 15 Prozent digitale Kursanfragen und prognostizierte Einschreibungen.',
       },
       {
         id: 'tud',
@@ -257,6 +257,7 @@ export const de: Dict = {
         ],
         stack: ['C# (.NET Framework 4.7.2)', 'Windows Forms', 'ADO.NET (OleDb)', 'SQL / MS Access', 'PrintDocument'],
         links: [{ kind: 'repo', label: 'GitHub', href: REPOS.sisdon }],
+        terminal: ['SISDON.exe — WinForms · OleDb · MS Access', 'POS · Inventario · Clientes · Usuarios'],
       },
       {
         id: 'sustainability',
@@ -286,6 +287,7 @@ export const de: Dict = {
         facts: ['Sequenzielles Keras-Modell mit Embedding- und LSTM-Schicht', 'Auswertung mit Precision, Recall und F1 (scikit-learn)', 'Persistenz von Modell (.h5) und Tokenizer (.pkl)'],
         stack: ['Python', 'TensorFlow / Keras', 'scikit-learn', 'NumPy', 'Matplotlib', 'Jupyter'],
         links: [],
+        terminal: ['LSTM — Tokenizer · Embedding · Keras', 'Precision · Recall · F1'],
       },
       {
         id: 'wme',

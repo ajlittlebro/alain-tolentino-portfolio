@@ -49,6 +49,8 @@ export interface ArchiveItem {
   /** Optional screenshot key in src/assets/demos */
   shot?: 'wme' | 'boardgame' | 'sustainability';
   shotAlt?: string;
+  /** Decorative terminal lines shown instead of a screenshot */
+  terminal?: string[];
 }
 
 export interface TimelineItem {
