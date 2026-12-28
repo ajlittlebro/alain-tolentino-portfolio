@@ -1,78 +1,48 @@
 ---
-/** CASE 05 – QA stack: unit tests + coverage (JaCoCo) + static analysis (SpotBugs) + API tests (Postman). */
+import Arrow from './Arrow.astro';
 interface Props {
   title: string;
   desc: string;
   labels: Record<string, string>;
 }
-const { title, desc, labels: L } = Astro.props;
-const uid = 'dg-qa';
+const { title, desc, labels: l } = Astro.props;
 
-/** Test-to-implementation ratio measured in the repository: 107 vs 81 lines. */
-const ratio = [
-  { label: L.tests, lines: 107, w: 196 },
-  { label: L.impl, lines: 81, w: 148 },
+const TESTS = 107;
+const CODE = 81;
+const steps = [
+  { name: 'JUnit', sub: l.unit, end: 48 },
+  { name: 'AssertJ', sub: l.assert, end: 66 },
+  { name: 'JaCoCo', sub: l.coverage, end: 66 },
+  { name: 'SpotBugs', sub: l.static, end: 0 },
 ];
 ---
 
-<svg viewBox="0 0 540 340" role="img" aria-labelledby={`${uid}-t ${uid}-d`} class="h-auto w-full font-mono">
-  <title id={`${uid}-t`}>{title}</title>
-  <desc id={`${uid}-d`}>{desc}</desc>
-  <defs>
-    <marker id={`${uid}-a`} viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
-      <path d="M0 0 10 5 0 10z" class="fill-brand"></path>
-    </marker>
-  </defs>
-
-  <!-- Panel A: build pipeline -->
-  <rect x="10" y="14" width="252" height="312" rx="10" class="fill-surface stroke-strong"></rect>
-  <text x="24" y="38" font-size="10" letter-spacing="1" class="fill-ink-3">{L.pipeline}</text>
-
+<svg class="dg wide" viewBox="0 0 744 196" role="img" aria-label={`${title}. ${desc}`}>
+  <rect class="hot" width="744" height="50"></rect>
+  <text class="on-yellow" x="16" y="31">{l.tests}</text>
+  <rect class="box" x="1" y="63" width={(744 * CODE) / TESTS - 2} height="48"></rect>
+  <text x="16" y="93">{l.impl}</text>
   {
-    [
-      { y: 62, label: 'JUnit Jupiter', sub: L.unit },
-      { y: 124, label: 'AssertJ', sub: L.assert },
-      { y: 186, label: 'JaCoCo', sub: L.coverage },
-      { y: 248, label: 'SpotBugs', sub: L.static },
-    ].map((s, i) => (
+    steps.map((s, i) => (
       <g>
-        <rect x="28" y={s.y} width="216" height="46" rx="7" class={i === 3 ? 'fill-accent-soft stroke-accent' : 'fill-canvas stroke-hairline'} />
-        <text x="42" y={s.y + 22} font-size="12" class={i === 3 ? 'fill-accent' : 'fill-ink'} font-weight="600">
-          {s.label}
-        </text>
-        <text x="42" y={s.y + 37} font-size="9" class="fill-ink-3">
-          {s.sub}
-        </text>
-        {i < 3 && <line x1="136" y1={s.y + 46} x2="136" y2={s.y + 60} class="stroke-brand" marker-end={`url(#${uid}-a)`} />}
+        <text x={i * 200} y="166">{s.name}</text>
+        <text class="sub" x={i * 200} y="189">{s.sub}</text>
+        {s.end > 0 && <Arrow x1={i * 200 + s.end + 14} y1={160} x2={i * 200 + 186} y2={160} />}
       </g>
     ))
   }
-
-  <!-- Panel B: ratio + API tests -->
-  <rect x="278" y="14" width="252" height="312" rx="10" class="fill-surface stroke-strong"></rect>
-  <text x="292" y="38" font-size="10" letter-spacing="1" class="fill-ink-3">{L.volume}</text>
-
+</svg>
+<svg class="dg narrow" viewBox="0 0 335 278" role="img" aria-label={`${title}. ${desc}`}>
+  <rect class="hot" width="335" height="46"></rect>
+  <text class="on-yellow" x="12" y="29">{l.tests}</text>
+  <rect class="box" x="1" y="57" width={(335 * CODE) / TESTS - 2} height="44"></rect>
+  <text x="12" y="85">{l.impl}</text>
   {
-    ratio.map((r, i) => (
+    steps.map((s, i) => (
       <g>
-        <text x="292" y={72 + i * 56} font-size="10" class="fill-ink-3">
-          {r.label}
-        </text>
-        <rect x="292" y={80 + i * 56} width={r.w} height="20" rx="4" class={i === 0 ? 'fill-brand' : 'fill-brand'} fill-opacity={i === 0 ? 1 : 0.3} />
-        <text x={298 + r.w} y={95 + i * 56} font-size="10" class="fill-ink-2">
-          {r.lines}
-        </text>
+        <text x="0" y={148 + i * 42}>{s.name}</text>
+        <text class="sub" x="110" y={148 + i * 42}>{s.sub}</text>
       </g>
     ))
   }
-  <text x="292" y="196" font-size="9" class="fill-ink-3">{L.ratioNote}</text>
-
-  <line x1="292" y1="214" x2="516" y2="214" class="stroke-hairline"></line>
-  <text x="292" y="240" font-size="10" letter-spacing="1" class="fill-ink-3">{L.api}</text>
-  <rect x="292" y="252" width="104" height="30" rx="6" class="fill-canvas stroke-strong"></rect>
-  <text x="306" y="272" font-size="11" class="fill-ink" font-weight="600">POSTMAN</text>
-  <line x1="396" y1="267" x2="410" y2="267" class="stroke-brand" marker-end={`url(#${uid}-a)`}></line>
-  <rect x="418" y="252" width="98" height="30" rx="6" class="fill-canvas stroke-strong"></rect>
-  <text x="432" y="272" font-size="11" class="fill-ink" font-weight="600">REST-API</text>
-  <text x="292" y="306" font-size="9" class="fill-ink-3">{L.testTypes}</text>
 </svg>

@@ -1,0 +1,65 @@
+---
+/** The dry facts of a project: when, where, with what, and where to look at it. */
+import type { Dict, ProjectLink } from '../i18n';
+
+interface Props {
+  item: { period: string; place: string; type?: string; stack: string[]; links: ProjectLink[]; note?: string };
+  labels: Dict['projects']['labels'];
+}
+const { item, labels } = Astro.props;
+---
+
+<dl class="small">
+  <div><dt>{labels.period}</dt><dd>{item.period}</dd></div>
+  <div><dt>{labels.place}</dt><dd>{item.place}</dd></div>
+  {item.type && <div><dt>{labels.type}</dt><dd>{item.type}</dd></div>}
+  <div><dt>{labels.stack}</dt><dd>{item.stack.join(', ')}</dd></div>
+  {
+    (item.links.length > 0 || item.note) && (
+      <div>
+        <dt>{item.links.length > 0 ? labels.links : labels.note}</dt>
+        <dd>
+          {item.links.map((l) => (
+            <a href={l.href}>{l.label}</a>
+          ))}
+          {item.note && <span>{item.note}</span>}
+        </dd>
+      </div>
+    )
+  }
+</dl>
+
+<style>
+  dl > div {
+    display: grid;
+    grid-template-columns: 5.5rem minmax(0, 1fr);
+    column-gap: 1rem;
+  }
+
+  dl > div + div {
+    margin-top: 0.4rem;
+  }
+
+  dt {
+    font-weight: 400;
+  }
+
+  dd {
+    color: var(--text);
+  }
+
+  a,
+  span {
+    display: block;
+    width: fit-content;
+    padding-block: 0.15rem;
+  }
+
+  a {
+    font-weight: 600;
+  }
+
+  a:first-child {
+    padding-top: 0;
+  }
+</style>

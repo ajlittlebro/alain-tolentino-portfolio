@@ -11,11 +11,15 @@ const PAGES = [
 
 for (const { path, demos, estimate, verified } of PAGES) {
   test.describe(`Content consistency ${path}`, () => {
-    test('archive cards only show their own project in the placeholder', async ({ page }) => {
+    test('archive entries only describe their own project', async ({ page }) => {
       await page.goto(path);
-      await expect(page.locator('article[aria-labelledby="arch-sisdon"]')).toContainText('SISDON.exe');
+      const salesCard = page.locator('article[aria-labelledby="arch-sisdon"]');
+      await expect(salesCard).toContainText('SISDON');
+      await expect(salesCard).toContainText('Windows Forms');
+      await expect(salesCard).not.toContainText('LSTM');
       const spamCard = page.locator('article[aria-labelledby="arch-lstm"]');
-      await expect(spamCard).toContainText('> LSTM');
+      await expect(spamCard).toContainText('LSTM');
+      await expect(spamCard).toContainText('TensorFlow / Keras');
       await expect(spamCard).not.toContainText('SISDON');
     });
 
@@ -31,10 +35,15 @@ for (const { path, demos, estimate, verified } of PAGES) {
 
     test('the +15 % figure is labelled as an estimate, not as verified', async ({ page }) => {
       await page.goto(path);
-      // Scoped to the key figures: "verified" is correct elsewhere (API tests).
-      const figures = page.locator('main section').first();
+      // Scoped to the school's case study: "verified" is correct elsewhere (API tests).
+      const figures = page.locator('article[aria-labelledby="case-ajschool"]');
       await expect(figures).toContainText(estimate);
       await expect(figures).not.toContainText(verified);
+
+      // Every sentence on the page that quotes the figure has to say so itself.
+      const quotes = await page.locator('main p').filter({ hasText: /15\s?%/ }).allTextContents();
+      expect(quotes.length).toBeGreaterThanOrEqual(3);
+      for (const quote of quotes) expect(quote).toMatch(/geschätzt|estimated/i);
     });
   });
 }

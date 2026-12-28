@@ -1,0 +1,62 @@
+---
+import { getDict, type Lang } from '../i18n';
+
+interface Props {
+  lang: Lang;
+}
+const d = getDict(Astro.props.lang);
+const t = d.stack;
+---
+
+<section id={d.sections.stack} class="wrap section" aria-labelledby="skills-title">
+  <h2 id="skills-title">{t.title}</h2>
+  <dl class="rows two">
+    {
+      t.blocks.map((b) => (
+        <div>
+          <dt>{b.title}<span class="small">{b.note}</span></dt>
+          <dd>{b.items.join(', ')}</dd>
+        </div>
+      ))
+    }
+    <div>
+      <dt>{t.languagesTitle}</dt>
+      <dd>
+        <ul>{t.languages.map((l) => <li><b>{l.name}, {l.level}</b>{l.detail && `: ${l.detail}`}</li>)}</ul>
+      </dd>
+    </div>
+    <div>
+      <dt>{t.certsTitle}</dt>
+      <dd>
+        <ul class="stack">{t.certs.map((c) => <li><b>{c.name}</b><span class="small">{c.date}, {c.issuer}</span></li>)}</ul>
+      </dd>
+    </div>
+    <div>
+      <dt>{t.awardsTitle}</dt>
+      <dd>
+        <ul>{t.awards.map((a) => <li>{a}</li>)}</ul>
+      </dd>
+    </div>
+    <div>
+      <dt>{t.pillarsTitle}</dt>
+      <dd>
+        <ul class="stack">{t.pillars.map((p) => <li><b>{p.title}</b><span class="small">{p.text}</span></li>)}</ul>
+      </dd>
+    </div>
+  </dl>
+</section>
+
+<style>
+  .small {
+    display: block;
+    font-weight: 400;
+  }
+
+  dd {
+    max-width: 44em;
+  }
+
+  .stack > * + * {
+    margin-top: 0.7rem;
+  }
+</style>

@@ -1,0 +1,104 @@
+---
+import CopyEmail from './CopyEmail.astro';
+import { CAREER_FACTS } from '../config/career';
+import { CV, getDict, PROFILE, type Lang } from '../i18n';
+
+interface Props {
+  lang: Lang;
+}
+const { lang } = Astro.props;
+const t = getDict(lang).hero;
+---
+
+<div class="wrap facts">
+  <dl>
+    {
+      CAREER_FACTS[lang].map((f) => (
+        <div>
+          <dt>{f.term}</dt>
+          <dd>{f.value}</dd>
+        </div>
+      ))
+    }
+  </dl>
+  <ul class="links">
+    <li><a href={CV.de.href} hreflang="de">{t.cvDe}</a></li>
+    <li><a href={CV.en.href} hreflang="en">{t.cvEn}</a></li>
+    <li><a href={PROFILE.github}>GitHub</a></li>
+    <li><a href={PROFILE.linkedin}>LinkedIn</a></li>
+  </ul>
+  <p class="mail">
+    <a href={`mailto:${PROFILE.email}`}>{PROFILE.email}</a>
+    <CopyEmail lang={lang} />
+  </p>
+</div>
+
+<style>
+  .facts {
+    padding-block: 1.75rem 6.25rem;
+  }
+
+  dl {
+    display: flex;
+    gap: 3rem;
+    max-width: 55rem;
+    padding-bottom: 1rem;
+  }
+
+  dt {
+    color: var(--muted);
+    font-size: 1rem;
+  }
+
+  dd {
+    font-size: 1.25rem;
+    font-stretch: 90%;
+    font-weight: 650;
+    line-height: 1.3;
+  }
+
+  .links,
+  .mail {
+    font-weight: 600;
+  }
+
+  .mail {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 1.5rem;
+    padding-top: 0.25rem;
+  }
+
+  .mail a {
+    padding-block: 0.25rem;
+  }
+
+  @media (max-width: 56.24rem) {
+    .facts {
+      padding-block: 1.25rem 3.75rem;
+    }
+
+    dl {
+      display: grid;
+      grid-template-columns: auto 1fr;
+      gap: 0.75rem 2rem;
+    }
+
+    dl > :first-child {
+      grid-column: 1 / 3;
+    }
+
+    dd {
+      font-size: 1.1875rem;
+    }
+
+    .links {
+      column-gap: 1.1rem;
+    }
+
+    .links a,
+    .mail a {
+      padding-block: 0.45rem;
+    }
+  }
+</style>

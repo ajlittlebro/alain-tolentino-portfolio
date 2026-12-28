@@ -1,0 +1,122 @@
+---
+import Meta from './Meta.astro';
+import Shot from './Shot.astro';
+import { getDict, type Lang } from '../i18n';
+
+interface Props {
+  lang: Lang;
+}
+const t = getDict(Astro.props.lang).projects;
+const pictured = t.archive.filter((a) => a.shot);
+const listed = t.archive.filter((a) => !a.shot);
+---
+
+<section class="wrap section" aria-labelledby="archive-title">
+  <h2 id="archive-title">{t.archiveTitle}</h2>
+
+  <div class="pictured">
+    {
+      pictured.map((a, i) => (
+        <article aria-labelledby={`arch-${a.id}`}>
+          <figure>
+            <Shot
+              id={a.shot!}
+              alt={a.shotAlt ?? ''}
+              sizes={i === 0 ? '(min-width: 1240px) 744px, (min-width: 900px) 62vw, 92vw' : '(min-width: 1240px) 572px, (min-width: 900px) 46vw, 92vw'}
+            />
+          </figure>
+          <div class="stack">
+            <h3 id={`arch-${a.id}`}>{a.title}</h3>
+            <p>{a.summary}</p>
+            <ul class="bullets">{a.facts?.map((f) => <li>{f}</li>)}</ul>
+            <Meta item={a} labels={t.labels} />
+          </div>
+        </article>
+      ))
+    }
+  </div>
+
+  <h3 class="list-title">{t.listTitle}</h3>
+  <div class="rows">
+    {
+      listed.map((a) => (
+        <article class="split" aria-labelledby={`arch-${a.id}`}>
+          <div class="stack">
+            <h4 id={`arch-${a.id}`}>{a.title}</h4>
+            <p>{a.summary}</p>
+            <ul class="bullets">{a.facts?.map((f) => <li>{f}</li>)}</ul>
+          </div>
+          <Meta item={a} labels={t.labels} />
+        </article>
+      ))
+    }
+  </div>
+
+  <p class="small privacy">{t.privacyNote}</p>
+</section>
+
+<style>
+  .pictured {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 4.5rem 3.5rem;
+  }
+
+  .pictured h3 {
+    font-size: 1.75rem;
+  }
+
+  .pictured figure {
+    margin-bottom: 1rem;
+  }
+
+  .pictured :global(img) {
+    border: 1px solid var(--hair);
+  }
+
+  /* The board game gets the full width: figure left, text in the margin. */
+  .pictured > :first-child {
+    display: grid;
+    grid-column: 1 / -1;
+    grid-template-columns: minmax(0, 1.86fr) minmax(0, 1fr);
+    column-gap: 3.5rem;
+  }
+
+  .list-title {
+    margin-block: 4.5rem 0.9rem;
+    font-size: 1.75rem;
+  }
+
+  .rows > article {
+    padding-block: 1.4rem 1.6rem;
+  }
+
+  .privacy {
+    max-width: 46em;
+    margin-top: 1.5rem;
+  }
+
+  @media (max-width: 56.24rem) {
+    .pictured,
+    .pictured > :first-child {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    .pictured {
+      row-gap: 3.5rem;
+    }
+
+    .pictured h3,
+    .list-title {
+      font-size: 1.5rem;
+    }
+
+    .list-title {
+      margin-top: 3.5rem;
+    }
+
+    .rows > article {
+      row-gap: 1rem;
+    }
+  }
+</style>

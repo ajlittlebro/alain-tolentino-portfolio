@@ -1,6 +1,5 @@
 // @ts-check
 import { defineConfig } from 'astro/config';
-import tailwindcss from '@tailwindcss/vite';
 import sitemap from '@astrojs/sitemap';
 
 // Public URL of the site. Adjust before deploying (or set SITE_URL in .env).
@@ -19,5 +18,4 @@ export default defineConfig({
       i18n: { defaultLocale: 'de', locales: { de: 'de-DE', en: 'en-US' } },
     }),
   ],
-  vite: { plugins: [tailwindcss()] },
 });

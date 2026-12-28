@@ -1,0 +1,19 @@
+---
+/** Screenshot of real work, looked up by the key used in the texts. */
+import { Picture } from 'astro:assets';
+import ajschool from '../assets/demos/ajschool.webp';
+import boardgame from '../assets/demos/boardgame.webp';
+import sustainability from '../assets/demos/sustainability.webp';
+import wme from '../assets/demos/wme.webp';
+import type { ShotId } from '../i18n';
+
+interface Props {
+  id: ShotId;
+  alt: string;
+  sizes: string;
+}
+const { id, alt, sizes } = Astro.props;
+const image = { ajschool, boardgame, sustainability, wme }[id];
+---
+
+<Picture fallbackFormat="webp" src={image} alt={alt} formats={['avif', 'webp']} widths={[400, 750, 960, 1440].filter((w) => w <= image.width)} sizes={sizes} />

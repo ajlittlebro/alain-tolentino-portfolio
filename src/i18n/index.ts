@@ -2,7 +2,7 @@ import { de } from './de';
 import { en } from './en';
 import type { Dict, Lang, SectionKey } from './types';
 
-export type { ArchiveItem, CaseStudy, DiagramId, Dict, Lang, ProjectLink, SectionKey, TimelineItem } from './types';
+export type { ArchiveItem, CaseStudy, DiagramId, Dict, Lang, ProjectLink, SectionKey, ShotId, TimelineItem } from './types';
 export { PROFILE, REPOS, CV } from './shared';
 
 const dicts: Record<Lang, Dict> = { de, en };

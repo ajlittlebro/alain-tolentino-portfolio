@@ -1,5 +1,5 @@
 import type { Dict } from './types';
-import { CV, REPOS } from './shared';
+import { REPOS } from './shared';
 
 export const en: Dict = {
   meta: {
@@ -12,58 +12,67 @@ export const en: Dict = {
   sections: { projects: 'projects', about: 'about', journey: 'journey', stack: 'skills', contact: 'contact' },
   nav: {
     skip: 'Skip to content',
-    labels: { projects: 'Work', about: 'Workbench', journey: 'Journey', stack: 'Stack', contact: 'Contact' },
-    brandSub: 'TU Dresden · DAAD-KOSPIE',
-    openMenu: 'Open menu',
-    closeMenu: 'Close menu',
-    lang: 'Choose language',
-    themeToLight: 'Switch to light theme',
-    themeToDark: 'Switch to dark theme',
+    labels: { projects: 'Projects', about: 'About', journey: 'Background', stack: 'Skills', contact: 'Contact' },
+    toDark: 'Dark',
+    toLight: 'Light',
+    themeHint: 'switch theme',
+    switchTo: 'Deutsch',
     home: 'Home',
     primary: 'Main navigation',
-    primaryMobile: 'Main navigation (mobile menu)',
   },
   hero: {
-    eyebrow: 'Dresden, Germany · Computer Science (TU Dresden) & Software Technology Engineering (B.Sc.)',
-    name: 'Alain Josué Tolentino Ibarra',
+    name: ['Alain Josué', 'Tolentino Ibarra'],
     lead:
-      'Software Technology Engineering student at UANL (GPA 94.9 / 100 – German grade 1.3) and DAAD-KOSPIE scholar at the Faculty of Computer Science, TU Dresden. I build modern web applications, turning functional requirements into clean, responsive interfaces (React, Astro, JavaScript ES6+, Tailwind CSS, HTML5/CSS3, SVG) connected to structured backend services (Node.js, Express.js, REST APIs, MySQL, Firebase).',
-    ctaProjects: 'Explore selected work',
-    cvDe: 'Lebenslauf (DE · PDF)',
-    cvEn: 'CV / Resume (EN · PDF)',
+      'I study Software Technology Engineering at UANL in Monterrey (GPA 94.9 / 100, German grade 1.3) and am a DAAD-KOSPIE scholar at the Faculty of Computer Science, TU Dresden.',
+    cvDe: 'Lebenslauf (DE, PDF)',
+    cvEn: 'Resume (EN, PDF)',
     photoAlt: 'Portrait photo of Alain Josué Tolentino Ibarra',
-    photoCaption: 'Fig. 00 — Portrait',
-    telemetryTitle: 'Key figures',
-    metrics: [
-      { value: '1.3', label: 'German grade equivalent', sub: '94.9 / 100 points at UANL · 9th semester' },
-      { value: 'DE B2 · EN C1 · ES', label: 'Language skills', sub: 'German B2 (interDaF Leipzig, certified) · English C1 · Spanish native' },
-      { value: '+15%', label: 'Production impact', sub: 'Estimated growth in online course inquiries and enrollments through the web portal for The AJ School' },
-    ],
   },
   copyEmail: { copy: 'Copy email', copied: 'Copied!', srCopied: 'Email address copied!' },
   projects: {
-    eyebrow: '01 // Selected work',
-    title: 'Five case studies, three live demos.',
+    title: 'Projects',
     intro:
-      'Ordered by relevance – from full-stack development to quality assurance and cybersecurity. Each case study separates context, architecture and outcome; the diagrams are simplified architecture schematics of the actual code.',
-    tier1: 'Level 1 · Case studies',
-    tier2: 'Level 2 · Live demos & engineering archive',
-    labels: {
-      role: 'Problem & role',
-      architecture: 'System architecture & decisions',
-      outcome: 'Challenge & outcome',
-      stack: 'Technologies',
-      artifact: 'Artifact · architecture schematic',
-    },
+      'Five case studies, three live demos: from full-stack development to quality assurance and cybersecurity. The diagrams are simplified architecture schematics of the actual code.',
+    archiveTitle: 'More work',
+    listTitle: 'Other university projects',
+    figure: 'Fig.',
+    labels: { period: 'Period', place: 'Place', type: 'Type', stack: 'Built with', links: 'See it', architecture: 'Architecture and technical details', note: 'Note' },
     cases: [
       {
+        id: 'ajschool',
+        title: 'The AJ School: Commercial School Web Portal in Production',
+        period: '04/2021 – 06/2026, Web release 2026',
+        place: 'Reynosa, Mexico',
+        badge: 'Client project, in production',
+        margin: 'I taught English at this school myself, at B2 and C1 level.',
+        caption: 'Home page of The AJ School in December 2026.',
+        role: 'Sole developer: responsible for concept, UI/UX design, development and production deployment of the language institute’s commercial web portal – alongside my role as English instructor (B2/C1).',
+        architecture:
+          'Evolved from an earlier WordPress version to a statically generated, instant-loading Astro architecture with Tailwind CSS; mobile-first information hierarchy for courses and levels, persistence via Firebase (NoSQL) and form capture via Formspree.',
+        outcome:
+          'Less friction when checking course schedules and levels on a phone: online course inquiries and projected enrollments increased by an estimated 15%.',
+        metric: 'Estimated growth in online course inquiries and projected enrollments: +15%.',
+        stack: ['Astro', 'Tailwind CSS', 'HTML5', 'CSS3', 'JavaScript', 'Firebase (NoSQL)', 'Formspree', 'Mobile-first UI/UX'],
+        links: [{ kind: 'site', label: 'Live website', href: REPOS.ajschool }],
+        note: 'Private repository – production portal of a real institute',
+        specsTitle: 'Technical details (publicly visible)',
+        specs: [
+          'Page structure: Home, About, Courses, Contact, Privacy',
+          'Astro with View Transitions (ClientRouter) and bundled /_astro assets',
+          'Slider, gallery and event images served from Firebase Storage',
+          'Inquiry forms via Formspree – no own server required',
+        ],
+        shot: 'ajschool',
+        shotAlt: 'Home page of The AJ School website with its navigation and a banner announcing open enrolment.',
+      },
+      {
         id: 'shop',
-        index: 'Case 01',
         title: 'Full-Stack E-Commerce Web Application & Admin CRUD Dashboard',
         period: '11/2024 – 08/2025',
         place: 'UANL, Mexico',
         badge: 'University project',
-        badgeTone: 'study',
+        margin: 'Input passes two stages: Zod validates it in the API, 18 triggers clean it before it is stored in MySQL.',
+        caption: 'Three layers: client, REST API and persistence.',
         role: 'Designed and built a multi-tier web application for an online videogame store that clearly separates the public storefront from a protected admin CRUD dashboard.',
         architecture:
           'React 18 frontend with 13 independent state providers (Context API, e.g. for authentication, cart, wishlist and catalog), combined multi-criteria filtering (min/max price, platform, genre, search) and admin tables built with @tanstack/react-table v8 (column sorting, global filter, pagination) and react-hook-form. RESTful backend in Node.js/Express.js connected to MySQL through a connection pool, JWT authentication in HTTP cookies, bcryptjs password hashing, server-side schema validation with Zod and image storage in Cloudinary.',
@@ -74,53 +83,25 @@ export const en: Dict = {
         specsTitle: 'Technical details from the code',
         specs: [
           'client/src/context/: 13 providers (AuthContext, CarritoContext, WishlistContext, ProductosContext …)',
-          'Tablas.jsx: getSortedRowModel · getFilteredRowModel · getPaginationRowModel · globalFilter',
+          'Tablas.jsx: getSortedRowModel, getFilteredRowModel, getPaginationRowModel, globalFilter',
           'server/middlewares/validateToken.js: authRequired guards private routes; role (id_rol) in the JWT payload',
           'server/sql/BDD.sql: 15 tables, 18 “BEFORE INSERT … TRIM()” triggers',
           'Secrets via environment variables (.env.example), never in the repository',
         ],
         diagram: 'shop',
+        diagramLabels: { store: 'Storefront', storeSub: 'filters, cart, wishlist', admin: 'Admin dashboard', adminSub: 'CRUD, protected', api: 'REST API', apiSub: 'JWT, Zod, bcryptjs', db: 'MySQL', dbSub: '15 tables, 18 triggers', img: 'Cloudinary', imgSub: 'product images' },
         diagramTitle: 'Architecture: React client, Express REST API, MySQL and Cloudinary',
         diagramDesc:
           'Three layers: React 18 client with storefront, multi-filter and admin CRUD (TanStack Table, 13 contexts); Express REST API with JWT cookie auth, Zod validation and bcryptjs; persistence in MySQL (15 tables, 18 triggers) and media in Cloudinary.',
       },
       {
-        id: 'ajschool',
-        index: 'Case 02',
-        title: 'The AJ School — Commercial School Web Portal in Production',
-        period: '04/2021 – 06/2026 · Web release 2026',
-        place: 'Reynosa, Mexico',
-        badge: 'Client project · in production',
-        badgeTone: 'client',
-        role: 'Sole developer: responsible for concept, UI/UX design, development and production deployment of the language institute’s commercial web portal – alongside my role as English instructor (B2/C1).',
-        architecture:
-          'Evolved from an earlier WordPress version to a statically generated, instant-loading Astro architecture with Tailwind CSS; mobile-first information hierarchy for courses and levels, persistence via Firebase (NoSQL) and form capture via Formspree.',
-        outcome:
-          'Less friction when checking course schedules and levels on a phone: online course inquiries and projected enrollments increased by an estimated 15%.',
-        metric: { value: '+15%', label: 'course inquiries & projected enrollments (estimate)' },
-        stack: ['Astro', 'Tailwind CSS', 'HTML5', 'CSS3', 'JavaScript', 'Firebase (NoSQL)', 'Formspree', 'Mobile-first UI/UX'],
-        links: [{ kind: 'site', label: 'Live website', href: REPOS.ajschool }],
-        note: 'Private repository – production portal of a real institute',
-        specsTitle: 'Technical details (publicly visible)',
-        specs: [
-          'Page structure: Home · About · Courses · Contact · Privacy',
-          'Astro with View Transitions (ClientRouter) and bundled /_astro assets',
-          'Slider, gallery and event images served from Firebase Storage',
-          'Inquiry forms via Formspree – no own server required',
-        ],
-        diagram: 'ajschool',
-        diagramTitle: 'Architecture and conversion flow of The AJ School web portal',
-        diagramDesc:
-          'Astro static generation with Tailwind CSS (mobile-first) leads to course-level routing and lead capture, connected to Formspree and Firebase (NoSQL); outcome: an estimated plus 15 percent online course inquiries and projected enrollments.',
-      },
-      {
         id: 'tud',
-        index: 'Case 03',
         title: 'Interactive Web Data Visualization & System Modeling',
         period: 'since 10/2026',
         place: 'Technische Universität Dresden',
-        badge: 'University project · in progress',
-        badgeTone: 'ongoing',
+        badge: 'University project, in progress',
+        margin: 'How a coloured Petri net works: tokens move through transitions from place to place, and their colour carries the data.',
+        caption: 'Coloured Petri net with two places and two transitions, simplified.',
         role: 'Hands-on engineering work across my three specialization modules in the winter semester 2026/2027 as a DAAD-KOSPIE scholar at the Faculty of Computer Science, TU Dresden.',
         architecture:
           '(1) UI/UX design and frontend implementation of an interactive, data-driven web infographic in the 60-hour practical portfolio of Web and Multimedia Engineering (INF-25-Ba-PMI-WME); (2) formal modeling and behavioral analysis of concurrent queue systems with Colored Petri Nets (CPN IDE) in Softwaretechnologie II; (3) practical exercises on lexical and syntactic analysis (NFA/DFA, LL/LR parsers, AST) in Compiler Construction.',
@@ -135,18 +116,19 @@ export const en: Dict = {
           'Compiler Construction – scanner/parser: NFA → DFA, LL/LR, abstract syntax trees',
         ],
         diagram: 'tud',
+        diagramLabels: { queue: 'queue', a: 'colour A', b: 'colour B' },
         diagramTitle: 'Dual panel: interactive SVG data visualization and a Colored Petri Net',
         diagramDesc:
           'Left: an interactive SVG bar chart driven by XML data (WME, 60 hours); right: a Colored Petri Net with places P1 and P2, transitions T1 and T2, directed arcs and tokens (Softwaretechnologie II).',
       },
       {
         id: 'soc',
-        index: 'Case 04',
         title: 'Automated Security Operations Center (SOC) for a medical SaaS',
         period: '08/2025 – 11/2025',
-        place: 'UANL, Mexico · Team project',
+        place: 'UANL, Mexico, Team project',
         badge: 'Academic project',
-        badgeTone: 'study',
+        margin: 'Example: running mimikatz.exe ends in a case file with no manual steps in between.',
+        caption: 'Detection and response chain. The company is fictitious.',
         role: 'Design of an end-to-end network security architecture for MedCare, a fictitious medical SaaS company about to launch its web application for remote consultation, diagnosis and prescription. Protection goals: confidentiality, integrity and availability of clinical and administrative data.',
         architecture:
           'A five-component detection and response chain: Sysmon for endpoint telemetry, Wazuh as the SIEM with agents and custom detection rules, Shuffle as the SOAR layer for automated workflows, TheHive for structured case management, and VirusTotal to enrich indicators of compromise. Complemented by network intrusion detection with Snort and Suricata.',
@@ -162,28 +144,19 @@ export const en: Dict = {
         ],
         note: 'Academic project with a fictitious company; the report contains third-party data and is therefore not published.',
         diagram: 'soc',
-        diagramLabels: {
-          chain: 'DETECTION & RESPONSE CHAIN',
-          sysmon: 'Endpoint telemetry',
-          wazuh: 'SIEM · rules',
-          shuffle: 'SOAR · workflow',
-          thehive: 'Case management',
-          ioc: 'IoC enrichment',
-          rule: 'SAMPLE RULE',
-          frameworks: 'FRAMEWORKS',
-        },
+        diagramLabels: { sysmon: 'endpoint telemetry', wazuh: 'SIEM, custom rules', shuffle: 'workflow', thehive: 'documented case', ioc: 'indicator is checked' },
         diagramTitle: 'SOC detection and response chain',
         diagramDesc:
           'Flow diagram from Sysmon through Wazuh and Shuffle to TheHive, with VirusTotal as a side enrichment step, a sample rule for mimikatz.exe, and the MITRE ATT&CK, NIST and IDS/IPS frameworks.',
       },
       {
         id: 'qa',
-        index: 'Case 05',
         title: 'Quality assurance: unit testing, coverage, static analysis & API verification',
         period: '2025 – 2026',
         place: 'TU Dresden & UANL',
         badge: 'Academic project',
-        badgeTone: 'study',
+        margin: 'Static analysis and coverage run as part of the build, not as an afterthought.',
+        caption: 'Test volume, drawn to scale, and the quality chain in the Maven build.',
         role: 'Two complementary pieces of work on software quality: a test-driven data structure implementation at TU Dresden, and the systematic verification of a mobile application with its own REST API at UANL.',
         architecture:
           'At TU Dresden (Softwaretechnologie II), a linked list in Java built with Maven and a four-stage quality chain: JUnit Jupiter for unit tests, AssertJ for readable assertions, JaCoCo for code coverage and SpotBugs for static defect analysis. At UANL (Software Verification and Validation), test design and execution for an Android application with its own REST API, verified with Postman.',
@@ -192,30 +165,18 @@ export const en: Dict = {
         stack: ['Java', 'Maven', 'JUnit Jupiter', 'AssertJ', 'JaCoCo', 'SpotBugs', 'Playwright', 'Postman', 'REST API', 'Android'],
         links: [
           { kind: 'repo', label: 'Test suite of this site', href: REPOS.portfolioTests },
-          { kind: 'demo', label: 'Engineering note: CLS 0.502 → 0', href: '/en/notes/layout-shift/' },
+          { kind: 'demo', label: 'Engineering note: CLS 0.502 → 0', href: '/en/notes/layout-shift/' },
         ],
         specsTitle: 'Verification techniques applied',
         specs: [
           'Unit tests covering edge cases and failure paths (JUnit Jupiter, AssertJ)',
           'Coverage measured inside the Maven build (JaCoCo) and static analysis (SpotBugs)',
           'Functional, load and compatibility testing, plus API verification with Postman',
-          'This site: 24 end-to-end tests (Playwright) covering language parity, keyboard access, theming, SEO, privacy and no-JavaScript operation – executed in CI on every push',
+          'This site: 42 end-to-end tests (Playwright) covering language parity, keyboard access, theming, SEO, privacy and no-JavaScript operation – executed in CI on every push',
         ],
         note: 'The UANL project report contains personal data of team members and is therefore not published.',
         diagram: 'qa',
-        diagramLabels: {
-          pipeline: 'A · MAVEN PIPELINE',
-          volume: 'B · TEST VOLUME',
-          unit: 'Unit tests',
-          assert: 'Fluent assertions',
-          coverage: 'Code coverage',
-          static: 'Static analysis',
-          tests: 'Tests',
-          impl: 'Implementation',
-          ratioNote: 'Lines of test code per line of implementation: 1.3',
-          api: 'API VERIFICATION',
-          testTypes: 'Functional, load and compatibility testing',
-        },
+        diagramLabels: { tests: '107 lines of tests', impl: '81 lines of implementation', unit: 'unit tests', assert: 'assertions', coverage: 'coverage', static: 'static analysis' },
         diagramTitle: 'Quality chain in the Maven build and test volume',
         diagramDesc:
           'On the left, the four-stage Maven pipeline from JUnit Jupiter through AssertJ and JaCoCo to SpotBugs; on the right, the ratio of 107 lines of test code to 81 lines of implementation, and API verification with Postman against the REST API.',
@@ -226,10 +187,9 @@ export const en: Dict = {
     archive: [
       {
         id: 'boardgame',
-        index: 'A-01',
         title: 'Agile Educational Board Game Web App & Software Quality Assurance',
         period: '10/2024 – 08/2025',
-        place: 'UANL, Mexico · Scrum team',
+        place: 'UANL, Mexico, Scrum team',
         summary:
           'Frontend architecture and responsive UI/UX design of an interactive educational board game web app built in agile sprints (Scrum). In a team project for a 3D virtual campus tour my role was Software QA: functional, performance and hardware compatibility testing, including bug documentation.',
         facts: ['Dice, player tokens and quiz questions', 'Board drawn with Canvas 2D', 'Sound effects via the Web Audio API', 'Game state in localStorage'],
@@ -243,8 +203,7 @@ export const en: Dict = {
       },
       {
         id: 'sisdon',
-        index: 'A-02',
-        title: 'SISDON — Database-Backed Sales, Inventory & POS System',
+        title: 'SISDON: Database-Backed Sales, Inventory & POS System',
         period: '02/2024 – 08/2024',
         place: 'UANL, Mexico',
         summary:
@@ -257,13 +216,11 @@ export const en: Dict = {
         ],
         stack: ['C# (.NET Framework 4.7.2)', 'Windows Forms', 'ADO.NET (OleDb)', 'SQL / MS Access', 'PrintDocument'],
         links: [{ kind: 'repo', label: 'GitHub', href: REPOS.sisdon }],
-        terminal: ['SISDON.exe — WinForms · OleDb · MS Access', 'POS · Inventario · Clientes · Usuarios'],
       },
       {
         id: 'sustainability',
-        index: 'A-03',
         title: 'Modular Sustainability Web Platform & 1st Place “TigreHacks 2023” Hackathon',
-        period: '10/2023 · 03/2024',
+        period: '10/2023, 03/2024',
         place: 'Monterrey, Mexico',
         summary:
           'Multi-page study platform on sustainable development with 8 chapters, dynamic dropdown menus and consistent navigation. Plus 1st place at the TigreHacks 2023 hackathon: a working prototype for dynamic traffic-light phase optimisation using camera-based object detection in Python with OpenCV (Haar cascades) and a web interface – I contributed to the system concept, the control logic and the final pitch.',
@@ -278,23 +235,20 @@ export const en: Dict = {
       },
       {
         id: 'lstm',
-        index: 'A-04',
         title: 'Spam detection with an LSTM network',
         period: '2025',
-        place: 'UANL, Mexico · Artificial Neural Networks',
+        place: 'UANL, Mexico, Artificial Neural Networks',
         summary:
           'A recurrent neural network (LSTM) for spam message classification, built in a documented Jupyter notebook: text tokenisation and padding, an embedding layer, training with the Adam optimiser, and evaluation through a classification report and training curves. Model and tokenizer are persisted and reloaded for inference.',
         facts: ['Sequential Keras model with embedding and LSTM layers', 'Evaluation with precision, recall and F1 (scikit-learn)', 'Persistence of model (.h5) and tokenizer (.pkl)'],
         stack: ['Python', 'TensorFlow / Keras', 'scikit-learn', 'NumPy', 'Matplotlib', 'Jupyter'],
         links: [],
-        terminal: ['LSTM — Tokenizer · Embedding · Keras', 'Precision · Recall · F1'],
       },
       {
         id: 'wme',
-        index: 'A-05',
         title: 'Interactive web infographic "Europe\u2019s hidden natural wonders"',
         period: '10/2026 – 12/2026',
-        place: 'TU Dresden · Web and Multimedia Engineering',
+        place: 'TU Dresden, Web and Multimedia Engineering',
         summary:
           'Ongoing 60-hour practical portfolio at the Faculty of Computer Science: from requirements analysis and layout design to a hand-written, data-driven infographic built on native web standards, with no framework. Alongside it, exercises on SVG layouts, DOM scripting and transforming XML user data into HTML output.',
         facts: ['Requirements specification and design written in German', 'Category-based content navigation with media integration', 'XML processing into structured HTML output'],
@@ -307,40 +261,27 @@ export const en: Dict = {
     ],
   },
   about: {
-    eyebrow: '02 // About & digital workbench',
-    title: 'From an empty editor to the last pixel.',
-    story: {
-      label: 'Why I write software',
-      paragraphs: [
-        'I enjoy the moment an empty file turns into something that solves a real problem. I like breaking requirements down into small, verifiable steps – and caring about both: a clean data structure and an interface that is right down to the last pixel.',
-        'I built the foundations in Mexico – as a bilingual programming technician at IIES and now in my 9th semester of Software Technology Engineering at UANL (94.9 / 100, equivalent to 1.3). Since 2026 I continue as a DAAD-KOSPIE scholar at TU Dresden.',
-      ],
-    },
-    bench: {
-      label: 'Currently at the workbench',
-      term: 'TU Dresden · WS 26/27',
-      modules: [
-        { code: 'WME', name: 'Web and Multimedia Engineering', focus: 'Interactive web infographic · 60 h practical portfolio' },
-        { code: 'SWT II', name: 'Softwaretechnologie II', focus: 'Colored Petri Nets (CPN IDE) · concurrent systems' },
-        { code: 'CB', name: 'Compiler Construction', focus: 'Lexical & syntactic analysis · parsers · AST' },
-      ],
-    },
-    comms: {
-      label: 'Engineering + clear communication',
-      paragraphs: [
-        'Teaching English at B2/C1 level (Cambridge TKT Module 2, Band 3) taught me to plan content in a structured way and explain it clearly. The intensive German B2 course at interDaF (Universität Leipzig) adds to that.',
-        'It helps me document code, work in Scrum sprints and communicate in international teams – in English and German.',
-      ],
-      interestsLabel: 'Beyond the terminal',
-      interests: ['Web design & modern frontend technologies', 'Language learning & cultural exchange', 'Analytical strategy games'],
-    },
+    title: 'About',
+    paragraphs: [
+      'I build modern web applications, turning functional requirements into clean, responsive interfaces (React, Astro, JavaScript ES6+, Tailwind CSS, HTML5/CSS3, SVG) connected to structured backend services (Node.js, Express.js, REST APIs, MySQL, Firebase).',
+      'I enjoy the moment an empty file turns into something that solves a real problem. I like breaking requirements down into small, verifiable steps – and caring about both: a clean data structure and an interface that is right down to the last pixel.',
+      'I built the foundations in Mexico – as a bilingual programming technician at IIES and now in my 9th semester of Software Technology Engineering at UANL (94.9 / 100, equivalent to 1.3). Since 2026 I continue as a DAAD-KOSPIE scholar at TU Dresden.',
+      'Teaching English at B2/C1 level (Cambridge TKT Module 2, Band 3) taught me to plan content in a structured way and explain it clearly. The intensive German B2 course at interDaF (Universität Leipzig) adds to that.',
+      'It helps me document code, work in Scrum sprints and communicate in international teams – in English and German.',
+    ],
+    benchTitle: 'This semester at TU Dresden',
+    modules: [
+      { code: 'WME', name: 'Web and Multimedia Engineering', focus: 'Interactive web infographic, 60 h practical portfolio' },
+      { code: 'SWT II', name: 'Softwaretechnologie II', focus: 'Colored Petri Nets (CPN IDE), concurrent systems' },
+      { code: 'CB', name: 'Compiler Construction', focus: 'Lexical & syntactic analysis, parsers, AST' },
+    ],
+    interestsTitle: 'Also',
+    interests: ['Web design & modern frontend technologies', 'Language learning & cultural exchange', 'Analytical strategy games'],
   },
   journey: {
-    eyebrow: '03 // Experience & academic journey',
-    title: 'My journey, in the same order as my resume.',
-    intro: 'Four academic stages and four practical roles – line by line as in the resume.',
-    eduTitle: 'Education & scholarships',
-    workTitle: 'Practical & work experience',
+    title: 'Background',
+    eduTitle: 'Education',
+    workTitle: 'Work',
     education: [
       {
         period: '10/2026 – exp. 09/2027',
@@ -357,7 +298,7 @@ export const en: Dict = {
         place: 'Monterrey, Mexico',
         title: 'Bachelor of Science in Software Technology Engineering',
         org: 'Universidad Autónoma de Nuevo León (UANL), FIME',
-        details: ['GPA: 94.9 / 100 (German grade 1.3 – “sehr gut” / very good).', '9th semester (standard duration: 10 semesters).'],
+        details: ['GPA: 94.9 / 100 (German grade 1.3 – “sehr gut” / very good).', '9th semester (standard duration: 10 semesters).'],
       },
       {
         period: '07/2026 – 09/2026',
@@ -381,7 +322,7 @@ export const en: Dict = {
         title: 'Web Platform Developer & English Instructor (CEFR B2/C1)',
         org: 'The AJ School (Language Institute)',
         details: [
-          'Independently designed, built and deployed the school’s responsive web portal with Astro, Tailwind CSS, HTML5/CSS3, Firebase (NoSQL) and Formspree; +15% online course inquiries and projected enrollments.',
+          'Independently designed, built and deployed the school’s responsive web portal with Astro, Tailwind CSS, HTML5/CSS3, Firebase (NoSQL) and Formspree; an estimated +15% online course inquiries and projected enrollments.',
           'Planned and delivered structured English courses at B2 and C1 level.',
         ],
       },
@@ -409,9 +350,7 @@ export const en: Dict = {
     ],
   },
   stack: {
-    eyebrow: '04 // Tech stack & credentials',
-    title: 'A tech stack, with context.',
-    intro: 'Grouped by actual use in projects and coursework.',
+    title: 'Skills',
     blocks: [
       {
         title: 'Core focus & good proficiency',
@@ -429,9 +368,9 @@ export const en: Dict = {
         items: ['Git', 'GitHub', 'Visual Studio Code', 'Linux basics (WSL2, VirtualBox)', 'OOP', 'Scrum', 'Software quality assurance (testing)'],
       },
     ],
-    pillarsTitle: 'Work style · evidenced',
+    pillarsTitle: 'Way of working',
     pillars: [
-      { title: 'Structured execution & fast ramp-up', text: 'GPA 94.9 / 100 (German grade 1.3) and quick adaptation to new frameworks and modules at TU Dresden.' },
+      { title: 'Structured execution & fast ramp-up', text: 'GPA 94.9 / 100 (German grade 1.3) and quick adaptation to new frameworks and modules at TU Dresden.' },
       { title: 'Initiative & reliability', text: 'Independently built and deployed the production web portal for The AJ School and the SISDON system.' },
       { title: 'Intercultural teamwork & communication', text: 'Agile Scrum projects, TigreHacks 2023 (1st place) and teaching B2/C1 English courses.' },
     ],
@@ -455,17 +394,11 @@ export const en: Dict = {
     ],
   },
   contact: {
-    eyebrow: '05 // CV & contact',
-    title: 'Open to a mandatory internship from late March 2027.',
+    title: 'Contact',
+    lead: 'Open to a mandatory internship from late March 2027.',
     text: 'I would be glad to hear from you – and to discuss my background in a personal or virtual interview. I reply in English or German.',
-    emailLabel: 'Email',
-    send: 'Send email',
-    cvTitle: 'Download my CV',
+    cvTitle: 'CV',
     cvNote: 'Public, GDPR-optimized versions: without street address, phone number or date of birth.',
-    cvCards: [
-      { lang: 'English · PDF', title: 'CV / Resume', href: CV.en.href, file: CV.en.file, open: 'Open', download: 'Download' },
-      { lang: 'Deutsch · PDF', title: 'Lebenslauf', href: CV.de.href, file: CV.de.file, open: 'Open', download: 'Download' },
-    ],
     profilesLabel: 'Profiles',
     factsTitle: 'Key facts for HR',
     facts: [
@@ -493,24 +426,19 @@ export const en: Dict = {
     factsNote:
       'I am happy to provide the supporting documents on request: the UANL MiLoG confirmation, the supplementary sheet to my visa and the DAAD funding confirmation.',
   },
-  footer: {
-    rights: 'Alain Josué Tolentino Ibarra',
-    built: 'Astro · Tailwind CSS · no cookies or tracking',
-    privacy: 'Privacy',
-    top: 'Back to top',
-    tagline: 'Code & Curiosity',
-    coordinates: 'From Monterrey (25.68° N) to Dresden (51.05° N).',
-  },
+  footer: { rights: 'Alain Josué Tolentino Ibarra', built: 'Astro, no cookies or tracking', privacy: 'Privacy', top: 'Back to top' },
   note: {
-    eyebrow: 'Engineering note',
+    linkLabel: 'Note on layout shift',
     title: 'A Cumulative Layout Shift of 0.502: diagnosis and fix on this site',
     metaDescription:
       'How I brought this site’s Cumulative Layout Shift from 0.502 down to 0: diagnosis through the Lighthouse audit, a failed preload attempt, and hand-written @font-face rules with font-display: optional.',
     lead:
       'This site loaded fast and still scored only 79 on performance. The cause was not load time but font metrics. A debugging session in three steps.',
     back: 'Back to home',
+    update:
+      'Update: this note describes the site before the redesign in late December 2026. Since then it has used a single font file (Archivo); font-display: optional and the preloading have stayed.',
     meta: [
-      { term: 'Stack', value: 'Astro 7 · Tailwind 4 · TypeScript' },
+      { term: 'Stack', value: 'Astro 7, Tailwind 4, TypeScript' },
       { term: 'Measured with', value: 'Lighthouse 13' },
       { term: 'Updated', value: 'December 2026' },
     ],

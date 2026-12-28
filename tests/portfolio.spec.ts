@@ -32,6 +32,11 @@ test.describe('Language parity', () => {
       'MAVEN-PIPELINE',
       'TESTUMFANG',
       'Zeilen Testcode',
+      'Zeilen Tests',
+      'Endpoint-Sensorik',
+      'dokumentierter Fall',
+      'Produktbilder',
+      'Farbe A',
       'Eckdaten für die Personalabteilung',
       'Verfügbarkeit',
     ];
@@ -49,7 +54,7 @@ test.describe('Language parity', () => {
 
   test('the language switch leads to the matching page', async ({ page }) => {
     await page.goto('/');
-    await page.getByRole('link', { name: /^EN$/ }).first().click();
+    await page.getByRole('link', { name: /^English$/ }).first().click();
     await expect(page).toHaveURL(/\/en\/?$/);
     await expect(page.locator('html')).toHaveAttribute('lang', 'en');
   });
@@ -77,6 +82,7 @@ test.describe('Accessibility', () => {
     const names = await page.locator('nav[aria-label]').evaluateAll((nodes) =>
       nodes.map((n) => n.getAttribute('aria-label')),
     );
+    expect(names.length, 'the page needs a named navigation').toBeGreaterThan(0);
     expect(new Set(names).size, 'nav aria-labels must be unique').toBe(names.length);
   });
 
@@ -148,16 +154,59 @@ test.describe('Privacy', () => {
 });
 
 test.describe('Resilience', () => {
+  test('no page scrolls sideways, from small phones to wide screens', async ({ page }) => {
+    for (const width of [320, 375, 768, 900, 1440]) {
+      await page.setViewportSize({ width, height: 800 });
+      for (const path of ['/', '/en/', '/datenschutz/', '/notizen/layout-shift/']) {
+        await page.goto(path);
+        const overflow = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
+        expect(overflow, `${path} at ${width}px`).toBe(0);
+      }
+    }
+  });
+
+  test('the portrait never covers the name or the introduction', async ({ page }) => {
+    await page.goto('/');
+    for (const width of [320, 375, 430, 599, 601, 700, 768, 820, 899, 901, 1024, 1240, 1440]) {
+      await page.setViewportSize({ width, height: 800 });
+      const covered = await page.evaluate(() => {
+        const photo = document.querySelector('header img')!.getBoundingClientRect();
+        // Measure the text nodes: the elements around them span the full width.
+        const texts = document.createTreeWalker(document.querySelector('header img')!.closest('header')!, NodeFilter.SHOW_TEXT);
+        while (texts.nextNode()) {
+          if (!texts.currentNode.parentElement!.closest('h1, p')) continue;
+          const range = document.createRange();
+          range.selectNodeContents(texts.currentNode);
+          for (const r of range.getClientRects()) {
+            if (r.width > 1 && r.right > photo.left && r.left < photo.right && r.bottom > photo.top && r.top < photo.bottom) return true;
+          }
+        }
+        return false;
+      });
+      expect(covered, `portrait overlaps text at ${width}px`).toBe(false);
+    }
+  });
+
+  test('the language link keeps the current section', async ({ page }) => {
+    await page.goto('/#kontakt');
+    await page.getByRole('link', { name: /^English$/ }).first().click();
+    await expect(page).toHaveURL(/\/en\/?#contact$/);
+  });
+
   test('content stays visible when JavaScript is unavailable', async ({ browser }) => {
     const context = await browser.newContext({ javaScriptEnabled: false });
     const page = await context.newPage();
     await page.goto('/');
-    // Sections animate in via IntersectionObserver; without JS they must not stay hidden.
     await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
-    const hidden = await page.locator('.reveal').evaluateAll((nodes) =>
-      nodes.filter((n) => Number(getComputedStyle(n).opacity) === 0).length,
-    );
-    expect(hidden, 'no .reveal section may stay invisible without JS').toBe(0);
+    // Nothing may depend on a script to appear …
+    const blocks = page.locator('main section, main article, main h2');
+    expect(await blocks.count()).toBeGreaterThan(10);
+    for (const block of await blocks.all()) {
+      await expect(block).toBeVisible();
+      await expect(block).toHaveCSS('opacity', '1');
+    }
+    // … and controls that cannot work without one are not offered.
+    for (const control of await page.locator('button').all()) await expect(control).toBeHidden();
     await context.close();
   });
 });

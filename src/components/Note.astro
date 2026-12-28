@@ -1,79 +1,158 @@
 ---
 /** Engineering note: a single long-form technical article. */
 import Base from '../layouts/Base.astro';
-import Icon from './Icon.astro';
 import { getDict, ROUTES, type Lang } from '../i18n';
 
 interface Props {
   lang: Lang;
 }
 const { lang } = Astro.props;
-const dict = getDict(lang);
-const t = dict.note;
+const t = getDict(lang).note;
 ---
 
 <Base lang={lang} route="note" title={`${t.title} – Alain Tolentino`} description={t.metaDescription}>
-  <article class="container-page py-16 md:py-24">
-    <div class="mx-auto max-w-[68ch]">
-      <a href={ROUTES.home[lang]} class="group inline-flex items-center gap-2 text-sm text-ink-2 hover:text-ink">
-        <Icon name="arrow-right" class="rotate-180 transition-transform group-hover:-translate-x-0.5" />
-        {t.back}
-      </a>
-
-      <p class="eyebrow mt-10">{t.eyebrow}</p>
-      <h1 class="display-lg mt-4 text-balance text-brand">{t.title}</h1>
-      <p class="mt-5 text-lg leading-8 text-ink-2">{t.lead}</p>
-
-      <dl class="mt-8 flex flex-wrap gap-x-8 gap-y-3 border-y border-hairline py-4 font-mono text-[11px] tracking-wide text-ink-3 uppercase">
+  <article class="wrap page">
+    <p class="back no-print"><a href={ROUTES.home[lang]}>{t.back}</a></p>
+    <h1>{t.title}</h1>
+    <div class="split">
+      <div>
+        <p class="lead">{t.lead}</p>
         {
-          t.meta.map((m) => (
-            <div class="flex items-baseline gap-2">
-              <dt>{m.term}</dt>
-              <dd class="text-ink">{m.value}</dd>
-            </div>
+          t.sections.map((s) => (
+            <section class="stack">
+              <h2>{s.heading}</h2>
+              {s.paragraphs.map((p) => <p>{p}</p>)}
+              {s.code && (
+                <figure>
+                  <pre tabindex="0"><code>{s.code}</code></pre>
+                  {s.codeCaption && <figcaption>{s.codeCaption}</figcaption>}
+                </figure>
+              )}
+            </section>
           ))
         }
-      </dl>
-
-      {
-        t.sections.map((s) => (
-          <section class="mt-12">
-            <h2 class="font-display text-xl font-bold text-ink sm:text-2xl">{s.heading}</h2>
-            {s.paragraphs.map((p) => <p class="mt-4 text-[15px] leading-7 text-ink-2">{p}</p>)}
-            {s.code && (
-              <figure class="mt-6">
-                <pre tabindex="0" class="overflow-x-auto rounded-xl border border-hairline bg-surface p-5 font-mono text-[12px] leading-6 text-ink-2"><code>{s.code}</code></pre>
-                {s.codeCaption && <figcaption class="mt-2 font-mono text-[11px] text-ink-3">{s.codeCaption}</figcaption>}
-              </figure>
-            )}
-          </section>
-        ))
-      }
-
-      <table class="mt-12 w-full border-collapse text-sm">
-        <caption class="mb-3 text-left font-mono text-[11px] tracking-wide text-ink-3 uppercase">{t.table.caption}</caption>
-        <thead>
-          <tr class="border-b border-strong text-left">
-            {t.table.head.map((h) => <th scope="col" class="py-2 pr-4 font-mono text-[11px] tracking-wide text-ink-3 uppercase">{h}</th>)}
-          </tr>
-        </thead>
-        <tbody>
-          {
-            t.table.rows.map((r) => (
-              <tr class="border-b border-hairline">
-                {r.map((cell, i) => (
-                  <td class={`py-2.5 pr-4 ${i === 0 ? 'text-ink-2' : 'font-mono text-ink'}`}>{cell}</td>
-                ))}
-              </tr>
-            ))
-          }
-        </tbody>
-      </table>
-
-      <p class="mt-10 flex items-start gap-2 text-xs leading-5 text-ink-3">
-        <Icon name="lock" size={13} class="mt-1 shrink-0" />
-        {t.footnote}
-      </p>
+        <table>
+          <caption>{t.table.caption}</caption>
+          <thead>
+            <tr>{t.table.head.map((h) => <th scope="col">{h}</th>)}</tr>
+          </thead>
+          <tbody>
+            {
+              t.table.rows.map(([name, ...values]) => (
+                <tr>
+                  <th scope="row">{name}</th>
+                  {values.map((v) => <td>{v}</td>)}
+                </tr>
+              ))
+            }
+          </tbody>
+        </table>
+        <p class="small foot">{t.footnote}</p>
+      </div>
+      <div class="margin">
+        <p class="remark">{t.update}</p>
+        <dl class="small">
+          {t.meta.map((m) => <div><dt>{m.term}</dt><dd>{m.value}</dd></div>)}
+        </dl>
+      </div>
     </div>
   </article>
 </Base>
+
+<style>
+  .page {
+    padding-block: 2.5rem 6rem;
+  }
+
+  h1 {
+    max-width: 17em;
+    margin-block: 1.5rem 2.5rem;
+  }
+
+  h2 {
+    margin-bottom: 0;
+    font-size: 1.875rem;
+    font-stretch: 84%;
+    line-height: 1.12;
+  }
+
+  .lead {
+    font-size: 1.3125rem;
+    line-height: 1.45;
+  }
+
+  .lead,
+  section {
+    max-width: 40em;
+  }
+
+  section {
+    margin-top: 2.75rem;
+  }
+
+  pre {
+    overflow-x: auto;
+    padding: 1.1rem 1.25rem;
+    border: 2px solid var(--line);
+    font: 0.9375rem/1.6 ui-monospace, 'Cascadia Mono', Consolas, Menlo, monospace;
+  }
+
+  table {
+    width: 100%;
+    margin-top: 3rem;
+    border-collapse: collapse;
+    border-top: 2px solid var(--text);
+  }
+
+  caption {
+    padding-bottom: 0.6rem;
+    font-weight: 670;
+    text-align: left;
+  }
+
+  th,
+  td {
+    padding: 0.7rem 1rem 0.7rem 0;
+    border-bottom: 1px solid var(--hair);
+    font-weight: 400;
+    text-align: left;
+    vertical-align: top;
+  }
+
+  thead th {
+    color: var(--muted);
+    font-size: 1rem;
+  }
+
+  .foot {
+    margin-top: 1.25rem;
+  }
+
+  .margin dl {
+    margin-top: 1.9rem;
+  }
+
+  .margin dl > div {
+    display: grid;
+    grid-template-columns: 8.5rem 1fr;
+  }
+
+  .margin dd {
+    color: var(--text);
+  }
+
+  @media (max-width: 56.24rem) {
+    .page {
+      padding-block: 1.5rem 4rem;
+    }
+
+    h1 {
+      margin-block: 1rem 1.5rem;
+      hyphens: auto;
+    }
+
+    h2 {
+      font-size: 1.5rem;
+    }
+  }
+</style>

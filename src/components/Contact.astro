@@ -1,9 +1,6 @@
 ---
-/** 05 // Lebenslauf & Kontakt – direct contact actions + CV download hub. */
-import Icon from './Icon.astro';
 import CopyEmail from './CopyEmail.astro';
-import SectionHead from './SectionHead.astro';
-import { getDict, PROFILE, type Lang } from '../i18n';
+import { CV, getDict, PROFILE, type Lang } from '../i18n';
 
 interface Props {
   lang: Lang;
@@ -13,97 +10,107 @@ const d = getDict(lang);
 const t = d.contact;
 ---
 
-<section id={d.sections.contact} class="py-20 md:py-28" aria-labelledby="contact-title">
-  <div class="container-page">
-    <SectionHead id="contact-title" eyebrow={t.eyebrow} title={t.title} intro={t.text} />
+<section id={d.sections.contact} aria-labelledby="contact-title">
+  <div class="wrap">
+    <h2 id="contact-title">{t.title}</h2>
+    <p class="lead">{t.lead} {t.text}</p>
+    <p class="mail"><a href={`mailto:${PROFILE.email}`}>{PROFILE.email}</a> <CopyEmail lang={lang} /></p>
 
-    <div class="mt-14 grid gap-6 lg:grid-cols-12 lg:items-start">
-      <!-- Direct contact -->
-      <div class="panel reveal p-6 sm:p-8 lg:col-span-7">
-        <p class="eyebrow">{t.emailLabel}</p>
-        <a href={`mailto:${PROFILE.email}`} class="link-underline mt-2 inline-block font-mono text-[15px] font-medium break-all text-brand min-[400px]:text-lg sm:text-2xl">
-          {PROFILE.email}
-        </a>
-        <div class="mt-6 flex flex-wrap gap-3">
-          <a
-            href={`mailto:${PROFILE.email}`}
-            class="inline-flex h-11 items-center gap-2 rounded-lg bg-brand px-5 text-sm font-semibold text-on-brand transition-opacity duration-200 hover:opacity-90"
-          >
-            <Icon name="mail" />
-            {t.send}
-          </a>
-          <CopyEmail lang={lang} />
-        </div>
-
-        <p class="eyebrow mt-8">{t.profilesLabel}</p>
-        <ul class="mt-3 grid gap-2 sm:grid-cols-2">
-          <li>
-            <a href={PROFILE.github} target="_blank" rel="noopener noreferrer" class="group flex items-center gap-2.5 rounded-lg border border-hairline px-3.5 py-3 text-sm transition-colors duration-200 hover:border-accent">
-              <Icon name="github" size={17} />
-              <span class="font-mono">{PROFILE.githubHandle}</span>
-              <Icon name="arrow-up-right" size={14} class="ml-auto text-ink-3" />
-            </a>
-          </li>
-          <li>
-            <a href={PROFILE.linkedin} target="_blank" rel="noopener noreferrer" class="group flex items-center gap-2.5 rounded-lg border border-hairline px-3.5 py-3 text-sm transition-colors duration-200 hover:border-accent">
-              <Icon name="linkedin" size={17} />
-              <span class="font-mono">{PROFILE.linkedinHandle}</span>
-              <Icon name="arrow-up-right" size={14} class="ml-auto text-ink-3" />
-            </a>
-          </li>
-        </ul>
+    <h3>{t.factsTitle}</h3>
+    <dl class="rows two">
+      {
+        t.facts.map((f) => (
+          <div>
+            <dt>{f.term}</dt>
+            <dd>{f.value}</dd>
+          </div>
+        ))
+      }
+      <div>
+        <dt>{t.cvTitle}</dt>
+        <dd>
+          <ul class="links">
+            <li><a href={CV.de.href} hreflang="de">{d.hero.cvDe}</a></li>
+            <li><a href={CV.en.href} hreflang="en">{d.hero.cvEn}</a></li>
+          </ul>
+          <span class="small">{t.cvNote}</span>
+        </dd>
       </div>
-
-      <!-- CV hub -->
-      <div class="reveal lg:col-span-5">
-        <p class="eyebrow">{t.cvTitle}</p>
-        <ul class="mt-3 grid gap-3">
-          {
-            t.cvCards.map((c) => (
-              <li class="panel p-5">
-                <p class="flex items-center justify-between font-mono text-[11px] tracking-wide text-ink-3 uppercase">
-                  <span>{c.lang}</span>
-                  <span class="text-ink-2">DSGVO / GDPR</span>
-                </p>
-                <p class="mt-2 font-display text-xl font-bold text-brand">{c.title}</p>
-                <p class="mt-0.5 font-mono text-[11px] break-all text-ink-3">{c.file}</p>
-                <div class="mt-4 flex flex-wrap gap-2">
-                  <a href={c.href} download={c.file} class="inline-flex h-10 items-center gap-2 rounded-lg bg-brand px-4 text-sm font-semibold text-on-brand transition-opacity duration-200 hover:opacity-90">
-                    <Icon name="download" />
-                    {c.download}
-                  </a>
-                  <a href={c.href} target="_blank" rel="noopener" class="inline-flex h-10 items-center gap-2 rounded-lg border border-strong px-4 text-sm font-medium transition-colors duration-200 hover:border-brand">
-                    {c.open}
-                    <Icon name="arrow-up-right" size={14} />
-                  </a>
-                </div>
-              </li>
-            ))
-          }
-        </ul>
-        <p class="mt-3 flex items-start gap-2 text-xs leading-5 text-ink-2">
-          <Icon name="lock" size={13} class="mt-1 shrink-0" />
-          {t.cvNote}
-        </p>
+      <div>
+        <dt>{t.profilesLabel}</dt>
+        <dd>
+          <ul class="links">
+            <li><a href={PROFILE.github}>GitHub {PROFILE.githubHandle}</a></li>
+            <li><a href={PROFILE.linkedin}>LinkedIn {PROFILE.linkedinHandle}</a></li>
+          </ul>
+        </dd>
       </div>
-    </div>
-
-    <div class="panel reveal mt-6 p-6 sm:p-8">
-      <h3 class="eyebrow">{t.factsTitle}</h3>
-      <dl class="mt-5 grid gap-x-10 gap-y-6 sm:grid-cols-2">
-        {
-          t.facts.map((f) => (
-            <div class="border-l-2 border-hairline pl-4">
-              <dt class="font-mono text-[11px] tracking-wide text-ink-3 uppercase">{f.term}</dt>
-              <dd class="mt-1.5 text-sm leading-6 text-ink-2">{f.value}</dd>
-            </div>
-          ))
-        }
-      </dl>
-      <p class="mt-6 flex items-start gap-2 text-xs leading-5 text-ink-3">
-        <Icon name="lock" size={13} class="mt-1 shrink-0" />
-        {t.factsNote}
-      </p>
-    </div>
+    </dl>
+    <p class="small after">{t.factsNote}</p>
   </div>
 </section>
+
+<style>
+  section {
+    padding-block: 4rem 3.5rem;
+    border-top: 10px solid var(--yellow);
+  }
+
+  h2 {
+    margin-bottom: 1rem;
+  }
+
+  .lead {
+    max-width: 38em;
+  }
+
+  .mail {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 0.25rem 1.5rem;
+    margin-block: 1.75rem 3.5rem;
+  }
+
+  .mail a {
+    font-size: 2.5rem;
+    font-stretch: 80%;
+    font-weight: 700;
+    line-height: 1.2;
+    overflow-wrap: anywhere;
+    text-decoration-thickness: 3px;
+    text-underline-offset: 6px;
+  }
+
+  h3 {
+    margin-bottom: 0.9rem;
+    font-size: 1.75rem;
+  }
+
+  dd {
+    max-width: 44em;
+  }
+
+  .after {
+    max-width: 46em;
+    margin-top: 1rem;
+  }
+
+  @media (max-width: 56.24rem) {
+    section {
+      padding-block: 3rem 2.5rem;
+    }
+
+    .mail {
+      margin-block: 1.4rem 2.5rem;
+    }
+
+    .mail a {
+      font-size: 1.5rem;
+    }
+
+    h3 {
+      font-size: 1.5rem;
+    }
+  }
+</style>

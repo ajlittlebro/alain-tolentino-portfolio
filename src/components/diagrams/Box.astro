@@ -1,0 +1,20 @@
+---
+/** Labelled box. `hot` marks the step the text talks about. */
+interface Props {
+  x: number;
+  y: number;
+  w?: number;
+  h?: number;
+  label: string;
+  sub?: string;
+  hot?: boolean;
+}
+const { x, y, w = 150, h = 54, label, sub, hot = false } = Astro.props;
+const middle = y + h / 2;
+---
+
+<g>
+  <rect class={hot ? 'hot' : 'box'} x={x} y={y} width={w} height={h}></rect>
+  <text class={hot ? 'on-yellow' : undefined} x={x + 16} y={sub ? middle - 5 : middle + 6}>{label}</text>
+  {sub && <text class:list={['sub', { 'on-yellow': hot }]} x={x + 16} y={middle + 17}>{sub}</text>}
+</g>

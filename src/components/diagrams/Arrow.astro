@@ -1,0 +1,16 @@
+---
+/** Straight arrow from (x1, y1) to (x2, y2), horizontal or vertical. */
+interface Props {
+  x1: number;
+  y1: number;
+  x2: number;
+  y2: number;
+}
+const { x1, y1, x2, y2 } = Astro.props;
+const dx = Math.sign(x2 - x1);
+const dy = Math.sign(y2 - y1);
+// Two short strokes back from the tip.
+const head = `M${x2 - dx * 8 - dy * 6} ${y2 - dy * 8 - dx * 6}L${x2} ${y2}L${x2 - dx * 8 + dy * 6} ${y2 - dy * 8 + dx * 6}`;
+---
+
+<path class="wire" d={`M${x1} ${y1}L${x2} ${y2}${head}`}></path>
