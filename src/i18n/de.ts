@@ -69,30 +69,30 @@ export const de: Dict = {
         id: 'shop',
         title: 'Full-Stack E-Commerce-Webanwendung & Admin-CRUD-Dashboard',
         period: '11/2024 – 08/2025',
-        place: 'UANL, Mexiko',
+        place: 'UANL, Mexiko, Teamprojekt',
         badge: 'Studienprojekt',
-        margin: 'Eingaben durchlaufen zwei Stufen: Zod prüft sie in der API, 18 Trigger bereinigen sie vor dem Speichern in MySQL.',
+        margin: 'Der Kauf läuft in einer einzigen Transaktion: Ändern sich Preis oder Bestand, wird nichts gebucht und der Warenkorb bleibt erhalten.',
         caption: 'Drei Schichten: Client, REST-API und Persistenz.',
         role: 'Konzeption und Umsetzung einer mehrschichtigen Webanwendung für einen Online-Videospielshop, die das öffentliche Storefront klar von einem geschützten Admin-CRUD-Dashboard trennt.',
         architecture:
-          'React-18-Frontend mit 13 unabhängigen State-Providern (Context API, u. a. für Authentifizierung, Warenkorb, Wishlist und Katalog), kombinierter Mehrfachfilterung (Preis min./max., Plattform, Genre, Suche) sowie Admin-Tabellen mit @tanstack/react-table v8 (Spaltensortierung, globaler Filter, Paginierung) und react-hook-form. RESTful Backend in Node.js/Express.js über einen Connection-Pool an MySQL, JWT-Authentifizierung in HTTP-Cookies, Passwort-Hashing mit bcryptjs, serverseitige Schemavalidierung mit Zod und Bildspeicherung in Cloudinary.',
+          'React-18-Frontend mit 13 unabhängigen State-Providern (Context API, u. a. für Authentifizierung, Warenkorb, Wishlist und Katalog), kombinierter Mehrfachfilterung (Preis min./max., Plattform, Genre, Suche) sowie Admin-Tabellen mit @tanstack/react-table v8 (Spaltensortierung, globaler Filter, Paginierung) und react-hook-form. RESTful Backend in Node.js/Express.js über einen Connection-Pool an MySQL, JWT-Authentifizierung in HTTP-Cookies, Passwort-Hashing mit bcryptjs, serverseitige Schemavalidierung mit Zod für Konto und Kasse sowie Bildspeicherung in Cloudinary. Der simulierte Checkout schreibt Bestellung, Positionen und Versand in einer Transaktion.',
         outcome:
-          'Datenintegrität vor der Persistenz in 15 relationalen MySQL-Tabellen: Zod-Validierung in der API-Schicht kombiniert mit 18 SQL-Triggern (BEFORE INSERT), die Eingaben automatisch per TRIM bereinigen. Warenkorb und Wishlist werden pro Nutzer in der Datenbank gespeichert.',
+          'Datenintegrität in 17 relationalen MySQL-Tabellen: Zod prüft Konto- und Kassendaten in der API, 18 SQL-Trigger (BEFORE INSERT) bereinigen Texteingaben per TRIM. Tests decken Rollen, Rollback und Bestandskonflikte ab und laufen in der CI. Warenkorb und Wishlist werden pro Nutzer in der Datenbank gespeichert.',
         stack: ['React 18', 'Vite', 'Tailwind CSS', 'TanStack Table v8', 'React Hook Form', 'Node.js', 'Express.js', 'MySQL', 'REST API', 'JWT', 'bcryptjs', 'Zod', 'Cloudinary'],
         links: [{ kind: 'repo', label: 'Repository auf GitHub', href: REPOS.shop }],
         specsTitle: 'Technische Details aus dem Code',
         specs: [
           'client/src/context/: 13 Provider (AuthContext, CarritoContext, WishlistContext, ProductosContext …)',
-          'Tablas.jsx: getSortedRowModel, getFilteredRowModel, getPaginationRowModel, globalFilter',
-          'server/middlewares/validateToken.js: authRequired schützt private Routen; Rolle (id_rol) im JWT-Payload',
-          'server/sql/BDD.sql: 15 Tabellen, 18 Trigger „BEFORE INSERT … TRIM()“',
+          'client/src/pages/crud/: getSortedRowModel, getFilteredRowModel, getPaginationRowModel, globalFilter',
+          'server/middlewares/validateToken.js: authRequired schützt private Routen; requireRole.js liest die Rolle bei jeder Anfrage aus MySQL',
+          'server/sql/: 17 Tabellen, 18 Trigger „BEFORE INSERT … TRIM()“',
           'Secrets über Umgebungsvariablen (.env.example), nicht im Repository',
         ],
         diagram: 'shop',
-        diagramLabels: { store: 'Storefront', storeSub: 'Filter, Warenkorb, Wishlist', admin: 'Admin-Dashboard', adminSub: 'CRUD, geschützt', api: 'REST-API', apiSub: 'JWT, Zod, bcryptjs', db: 'MySQL', dbSub: '15 Tabellen, 18 Trigger', img: 'Cloudinary', imgSub: 'Produktbilder' },
+        diagramLabels: { store: 'Storefront', storeSub: 'Filter, Warenkorb, Wishlist', admin: 'Admin-Dashboard', adminSub: 'CRUD, geschützt', api: 'REST-API', apiSub: 'JWT, Zod, bcryptjs', db: 'MySQL', dbSub: '17 Tabellen, 18 Trigger', img: 'Cloudinary', imgSub: 'Produktbilder' },
         diagramTitle: 'Architektur: React-Client, Express-REST-API, MySQL und Cloudinary',
         diagramDesc:
-          'Drei Schichten: React-18-Client mit Storefront, Mehrfachfilter und Admin-CRUD (TanStack Table, 13 Contexts); Express-REST-API mit JWT-Cookie-Auth, Zod-Validierung und bcryptjs; Persistenz in MySQL (15 Tabellen, 18 Trigger) und Medien in Cloudinary.',
+          'Drei Schichten: React-18-Client mit Storefront, Mehrfachfilter und Admin-CRUD (TanStack Table, 13 Contexts); Express-REST-API mit JWT-Cookie-Auth, Zod-Validierung und bcryptjs; Persistenz in MySQL (17 Tabellen, 18 Trigger) und Medien in Cloudinary.',
       },
       {
         id: 'tud',
@@ -155,13 +155,13 @@ export const de: Dict = {
         period: '2025 – 2026',
         place: 'TU Dresden & UANL',
         badge: 'Studienprojekt',
-        margin: 'Statische Analyse und Coverage laufen im Build mit, nicht als nachgelagerter Schritt.',
-        caption: 'Testumfang, maßstäblich, und Prüfkette im Maven-Build.',
-        role: 'Zwei aufeinander aufbauende Arbeiten zur Softwarequalität: eine testgetriebene Datenstruktur-Implementierung an der TU Dresden und die systematische Verifikation einer mobilen Anwendung samt eigener REST-API an der UANL.',
+        margin: 'Alle 9 Tests bestehen, jede Zeile und jeder Zweig der Liste ist abgedeckt.',
+        caption: 'Testumfang, maßstäblich, und Prüfkette im Maven-Projekt.',
+        role: 'Zwei aufeinander aufbauende Arbeiten zur Softwarequalität: die Fehlersuche und Reparatur einer defekten Datenstruktur an der TU Dresden und die systematische Verifikation einer mobilen Anwendung samt eigener REST-API an der UANL.',
         architecture:
-          'An der TU Dresden (Softwaretechnologie II) eine verkettete Liste in Java mit Maven-Build und vierstufiger Qualitätskette: JUnit Jupiter für Unit-Tests, AssertJ für lesbare Assertions, JaCoCo für Code-Coverage und SpotBugs für statische Fehleranalyse. An der UANL (Verifikation und Validierung von Software) Testentwurf und -durchführung für eine Android-Anwendung mit eigener REST-API, verifiziert mit Postman.',
+          'An der TU Dresden (Softwaretechnologie II) eine vorgegebene, fehlerhafte verkettete Liste in Java, repariert mit Maven und vierstufiger Qualitätskette: JUnit Jupiter für Unit-Tests, AssertJ für lesbare Assertions, JaCoCo für Code-Coverage und SpotBugs für statische Fehleranalyse. An der UANL (Verifikation und Validierung von Software) Testentwurf und -durchführung für eine Android-Anwendung mit eigener REST-API, verifiziert mit Postman.',
         outcome:
-          'Mehr Testcode als Implementierung: 107 Zeilen Tests auf 81 Zeilen Produktivcode, also ein Verhältnis von rund 1,3 zu 1. Statische Analyse und Coverage laufen als fester Bestandteil des Builds mit, nicht als nachgelagerter Schritt. Für die mobile Anwendung entstanden neben den Testfällen ein Technisches Handbuch und ein Benutzerhandbuch.',
+          'Mehr Testcode als Implementierung: 107 Zeilen Tests auf 81 Zeilen Produktivcode, also ein Verhältnis von rund 1,3 zu 1. Alle 9 Tests bestehen; JaCoCo misst für die Liste 100 % Zeilen- und Zweigabdeckung. Für die mobile Anwendung entstanden neben den Testfällen ein Technisches Handbuch und ein Benutzerhandbuch.',
         stack: ['Java', 'Maven', 'JUnit Jupiter', 'AssertJ', 'JaCoCo', 'SpotBugs', 'Playwright', 'Postman', 'REST-API', 'Android'],
         links: [
           { kind: 'repo', label: 'Testsuite dieser Website', href: REPOS.portfolioTests },
@@ -170,16 +170,16 @@ export const de: Dict = {
         specsTitle: 'Eingesetzte Prüfverfahren',
         specs: [
           'Unit-Tests mit Grenzfall- und Fehlerpfadabdeckung (JUnit Jupiter, AssertJ)',
-          'Coverage-Messung im Maven-Build (JaCoCo) und statische Analyse (SpotBugs)',
+          'Coverage-Messung im Maven-Build (JaCoCo) und statische Analyse auf Abruf (SpotBugs)',
           'Funktions-, Last- und Kompatibilitätstests sowie API-Verifikation mit Postman',
           'Diese Website: 44 End-to-End-Tests (Playwright) für Sprachparität, Tastaturbedienung, Theme, SEO, Datenschutz und Betrieb ohne JavaScript – in der CI bei jedem Push ausgeführt',
         ],
         note: 'Der UANL-Projektbericht enthält personenbezogene Daten von Teammitgliedern und wird daher nicht veröffentlicht.',
         diagram: 'qa',
         diagramLabels: { tests: '107 Zeilen Tests', impl: '81 Zeilen Implementierung', unit: 'Unit-Tests', assert: 'Assertions', coverage: 'Coverage', static: 'statische Analyse' },
-        diagramTitle: 'Qualitätskette im Maven-Build und Testumfang',
+        diagramTitle: 'Qualitätskette im Maven-Projekt und Testumfang',
         diagramDesc:
-          'Zwei Balken im gleichen Maßstab: 107 Zeilen Tests und 81 Zeilen Implementierung. Darunter die vier Stufen im Build: JUnit, AssertJ, JaCoCo und SpotBugs.',
+          'Zwei Balken im gleichen Maßstab: 107 Zeilen Tests und 81 Zeilen Implementierung. Darunter die vier Stufen der Prüfkette: JUnit, AssertJ, JaCoCo und SpotBugs.',
       },
     ],
     privacyNote:
@@ -205,7 +205,7 @@ export const de: Dict = {
         id: 'sisdon',
         title: 'SISDON: Datenbankgestütztes Verkaufs-, Bestands- und POS-System',
         period: '02/2024 – 08/2024',
-        place: 'UANL, Mexiko',
+        place: 'UANL, Mexiko, Teamprojekt',
         summary:
           'Desktop-System für die digitale Verwaltung von Bestand, Kunden, Mitarbeitenden und Kasse (POS) eines lokalen Betriebs. Ausgewählt zur Präsentation beim 25. Institutionellen Projektkolloquium der Fakultät FIME.',
         facts: [
@@ -223,7 +223,7 @@ export const de: Dict = {
         period: '10/2023, 03/2024',
         place: 'Monterrey, Mexiko',
         summary:
-          'Mehrseitige Lernplattform zu nachhaltiger Entwicklung mit 8 Kapiteln, dynamischen Dropdown-Menüs und durchgängiger Navigation. Dazu der 1. Platz beim Hackathon TigreHacks 2023: ein lauffähiger Prototyp zur dynamischen Ampelphasen-Optimierung mit kamerabasierter Objekterkennung in Python und OpenCV (Haar-Kaskaden) samt Weboberfläche – mein Beitrag lag in Systemkonzept, Steuerungslogik und Abschlusspräsentation.',
+          'Mehrseitige Lernplattform zu nachhaltiger Entwicklung mit 8 Kapiteln, dynamischen Dropdown-Menüs und durchgängiger Navigation. Dazu der 1. Platz beim Hackathon TigreHacks 2023: ein lauffähiger Prototyp zur dynamischen Ampelphasen-Optimierung mit kamerabasierter Objekterkennung in Python und OpenCV (Haar-Kaskaden), dazu eine separate Webansicht der Ampel – mein Beitrag lag in Systemkonzept, Steuerungslogik und Abschlusspräsentation.',
         facts: ['10/2023: TigreHacks 2023 – 1. Platz (Teamprojekt)', '03/2024: Plattform mit 8 Kapiteln in 2 Einheiten'],
         stack: ['HTML5', 'Tailwind CSS', 'JavaScript (DOM)', 'Systemkonzeption & Prototyping'],
         links: [
@@ -237,10 +237,10 @@ export const de: Dict = {
         id: 'lstm',
         title: 'Spam-Erkennung mit einem LSTM-Netz',
         period: '2025',
-        place: 'UANL, Mexiko, Künstliche Neuronale Netze',
+        place: 'UANL, Mexiko, Künstliche Neuronale Netze, Teamprojekt',
         summary:
-          'Rekurrentes neuronales Netz (LSTM) zur Klassifikation von Spam-Nachrichten, umgesetzt in einem dokumentierten Jupyter-Notebook: Tokenisierung und Padding der Texte, Embedding-Schicht, Training mit dem Adam-Optimierer sowie Auswertung über einen Classification Report und Trainingskurven. Modell und Tokenizer werden persistiert und für die Inferenz wieder geladen.',
-        facts: ['Sequenzielles Keras-Modell mit Embedding- und LSTM-Schicht', 'Auswertung mit Precision, Recall und F1 (scikit-learn)', 'Persistenz von Modell (.h5) und Tokenizer (.pkl)'],
+          'Rekurrentes neuronales Netz (bidirektionales LSTM) zur Klassifikation von Spam-Nachrichten, umgesetzt in einem dokumentierten Jupyter-Notebook: Tokenisierung und Padding der Texte, Embedding-Schicht, Training mit dem Adam-Optimierer sowie Auswertung über einen Classification Report und Trainingskurven. Modell und Tokenizer werden persistiert und für die Inferenz wieder geladen.',
+        facts: ['Keras-Modell mit Embedding- und bidirektionaler LSTM-Schicht', 'Auswertung mit Precision, Recall und F1 (scikit-learn)', 'Persistenz von Modell (.h5) und Tokenizer (.pkl)'],
         stack: ['Python', 'TensorFlow / Keras', 'scikit-learn', 'NumPy', 'Matplotlib', 'Jupyter'],
         links: [],
       },
@@ -374,7 +374,7 @@ export const de: Dict = {
     pillarsTitle: 'Arbeitsweise',
     pillars: [
       { title: 'Strukturierte Arbeitsweise & Lernbereitschaft', text: 'Notendurchschnitt 94,9 / 100 (Note 1,3) und schnelle Einarbeitung in neue Frameworks und Fachmodule an der TU Dresden.' },
-      { title: 'Eigeninitiative & Zuverlässigkeit', text: 'Eigenständige Umsetzung und Veröffentlichung des produktiven Webportals für The AJ School sowie des Systems SISDON.' },
+      { title: 'Eigeninitiative & Zuverlässigkeit', text: 'Eigenständige Umsetzung und Veröffentlichung des produktiven Webportals für The AJ School.' },
       { title: 'Interkulturelle Team- & Kommunikationsfähigkeit', text: 'Agile Studienprojekte (Scrum), TigreHacks 2023 (1. Platz) und Lehrtätigkeit als Englischdozent (B2/C1).' },
     ],
     languagesTitle: 'Sprachen',

@@ -69,30 +69,30 @@ export const en: Dict = {
         id: 'shop',
         title: 'Full-Stack E-Commerce Web Application & Admin CRUD Dashboard',
         period: '11/2024 – 08/2025',
-        place: 'UANL, Mexico',
+        place: 'UANL, Mexico, Team project',
         badge: 'University project',
-        margin: 'Input passes two stages: Zod validates it in the API, 18 triggers clean it before it is stored in MySQL.',
+        margin: 'A purchase runs in a single transaction: if a price or stock level changes, nothing is booked and the cart stays intact.',
         caption: 'Three layers: client, REST API and persistence.',
         role: 'Designed and built a multi-tier web application for an online videogame store that clearly separates the public storefront from a protected admin CRUD dashboard.',
         architecture:
-          'React 18 frontend with 13 independent state providers (Context API, e.g. for authentication, cart, wishlist and catalog), combined multi-criteria filtering (min/max price, platform, genre, search) and admin tables built with @tanstack/react-table v8 (column sorting, global filter, pagination) and react-hook-form. RESTful backend in Node.js/Express.js connected to MySQL through a connection pool, JWT authentication in HTTP cookies, bcryptjs password hashing, server-side schema validation with Zod and image storage in Cloudinary.',
+          'React 18 frontend with 13 independent state providers (Context API, e.g. for authentication, cart, wishlist and catalog), combined multi-criteria filtering (min/max price, platform, genre, search) and admin tables built with @tanstack/react-table v8 (column sorting, global filter, pagination) and react-hook-form. RESTful backend in Node.js/Express.js connected to MySQL through a connection pool, JWT authentication in HTTP cookies, bcryptjs password hashing, server-side schema validation with Zod for account and checkout data, and image storage in Cloudinary. The simulated checkout writes order, line items and shipping in one transaction.',
         outcome:
-          'Data integrity before persisting to 15 relational MySQL tables: Zod validation in the API layer combined with 18 SQL triggers (BEFORE INSERT) that automatically clean input with TRIM. Cart and wishlist are stored per user in the database.',
+          'Data integrity across 17 relational MySQL tables: Zod validates account and checkout data in the API, 18 SQL triggers (BEFORE INSERT) clean text input with TRIM. Tests cover roles, rollback and stock conflicts and run in CI. Cart and wishlist are stored per user in the database.',
         stack: ['React 18', 'Vite', 'Tailwind CSS', 'TanStack Table v8', 'React Hook Form', 'Node.js', 'Express.js', 'MySQL', 'REST API', 'JWT', 'bcryptjs', 'Zod', 'Cloudinary'],
         links: [{ kind: 'repo', label: 'Repository on GitHub', href: REPOS.shop }],
         specsTitle: 'Technical details from the code',
         specs: [
           'client/src/context/: 13 providers (AuthContext, CarritoContext, WishlistContext, ProductosContext …)',
-          'Tablas.jsx: getSortedRowModel, getFilteredRowModel, getPaginationRowModel, globalFilter',
-          'server/middlewares/validateToken.js: authRequired guards private routes; role (id_rol) in the JWT payload',
-          'server/sql/BDD.sql: 15 tables, 18 “BEFORE INSERT … TRIM()” triggers',
+          'client/src/pages/crud/: getSortedRowModel, getFilteredRowModel, getPaginationRowModel, globalFilter',
+          'server/middlewares/validateToken.js: authRequired guards private routes; requireRole.js reads the role from MySQL on every request',
+          'server/sql/: 17 tables, 18 “BEFORE INSERT … TRIM()” triggers',
           'Secrets via environment variables (.env.example), never in the repository',
         ],
         diagram: 'shop',
-        diagramLabels: { store: 'Storefront', storeSub: 'filters, cart, wishlist', admin: 'Admin dashboard', adminSub: 'CRUD, protected', api: 'REST API', apiSub: 'JWT, Zod, bcryptjs', db: 'MySQL', dbSub: '15 tables, 18 triggers', img: 'Cloudinary', imgSub: 'product images' },
+        diagramLabels: { store: 'Storefront', storeSub: 'filters, cart, wishlist', admin: 'Admin dashboard', adminSub: 'CRUD, protected', api: 'REST API', apiSub: 'JWT, Zod, bcryptjs', db: 'MySQL', dbSub: '17 tables, 18 triggers', img: 'Cloudinary', imgSub: 'product images' },
         diagramTitle: 'Architecture: React client, Express REST API, MySQL and Cloudinary',
         diagramDesc:
-          'Three layers: React 18 client with storefront, multi-filter and admin CRUD (TanStack Table, 13 contexts); Express REST API with JWT cookie auth, Zod validation and bcryptjs; persistence in MySQL (15 tables, 18 triggers) and media in Cloudinary.',
+          'Three layers: React 18 client with storefront, multi-filter and admin CRUD (TanStack Table, 13 contexts); Express REST API with JWT cookie auth, Zod validation and bcryptjs; persistence in MySQL (17 tables, 18 triggers) and media in Cloudinary.',
       },
       {
         id: 'tud',
@@ -155,13 +155,13 @@ export const en: Dict = {
         period: '2025 – 2026',
         place: 'TU Dresden & UANL',
         badge: 'Academic project',
-        margin: 'Static analysis and coverage run as part of the build, not as an afterthought.',
-        caption: 'Test volume, drawn to scale, and the quality chain in the Maven build.',
-        role: 'Two complementary pieces of work on software quality: a test-driven data structure implementation at TU Dresden, and the systematic verification of a mobile application with its own REST API at UANL.',
+        margin: 'All 9 tests pass, and every line and branch of the list is covered.',
+        caption: 'Test volume, drawn to scale, and the quality chain in the Maven project.',
+        role: 'Two complementary pieces of work on software quality: finding and fixing the defects of a broken data structure at TU Dresden, and the systematic verification of a mobile application with its own REST API at UANL.',
         architecture:
-          'At TU Dresden (Softwaretechnologie II), a linked list in Java built with Maven and a four-stage quality chain: JUnit Jupiter for unit tests, AssertJ for readable assertions, JaCoCo for code coverage and SpotBugs for static defect analysis. At UANL (Software Verification and Validation), test design and execution for an Android application with its own REST API, verified with Postman.',
+          'At TU Dresden (Softwaretechnologie II), a provided, faulty linked list in Java, repaired using Maven and a four-stage quality chain: JUnit Jupiter for unit tests, AssertJ for readable assertions, JaCoCo for code coverage and SpotBugs for static defect analysis. At UANL (Software Verification and Validation), test design and execution for an Android application with its own REST API, verified with Postman.',
         outcome:
-          'More test code than implementation: 107 lines of tests against 81 lines of production code, a ratio of roughly 1.3 to 1. Static analysis and coverage run as part of the build itself, not as an afterthought. For the mobile application, the deliverables included a technical manual and a user manual alongside the test cases.',
+          'More test code than implementation: 107 lines of tests against 81 lines of production code, a ratio of roughly 1.3 to 1. All 9 tests pass; JaCoCo reports 100% line and branch coverage for the list. For the mobile application, the deliverables included a technical manual and a user manual alongside the test cases.',
         stack: ['Java', 'Maven', 'JUnit Jupiter', 'AssertJ', 'JaCoCo', 'SpotBugs', 'Playwright', 'Postman', 'REST API', 'Android'],
         links: [
           { kind: 'repo', label: 'Test suite of this site', href: REPOS.portfolioTests },
@@ -170,16 +170,16 @@ export const en: Dict = {
         specsTitle: 'Verification techniques applied',
         specs: [
           'Unit tests covering edge cases and failure paths (JUnit Jupiter, AssertJ)',
-          'Coverage measured inside the Maven build (JaCoCo) and static analysis (SpotBugs)',
+          'Coverage measured inside the Maven build (JaCoCo) and static analysis on demand (SpotBugs)',
           'Functional, load and compatibility testing, plus API verification with Postman',
           'This site: 44 end-to-end tests (Playwright) covering language parity, keyboard access, theming, SEO, privacy and no-JavaScript operation – executed in CI on every push',
         ],
         note: 'The UANL project report contains personal data of team members and is therefore not published.',
         diagram: 'qa',
         diagramLabels: { tests: '107 lines of tests', impl: '81 lines of implementation', unit: 'unit tests', assert: 'assertions', coverage: 'coverage', static: 'static analysis' },
-        diagramTitle: 'Quality chain in the Maven build and test volume',
+        diagramTitle: 'Quality chain in the Maven project and test volume',
         diagramDesc:
-          'Two bars at the same scale: 107 lines of tests and 81 lines of implementation. Below them the four steps in the build: JUnit, AssertJ, JaCoCo and SpotBugs.',
+          'Two bars at the same scale: 107 lines of tests and 81 lines of implementation. Below them the four steps of the quality chain: JUnit, AssertJ, JaCoCo and SpotBugs.',
       },
     ],
     privacyNote:
@@ -205,7 +205,7 @@ export const en: Dict = {
         id: 'sisdon',
         title: 'SISDON: Database-Backed Sales, Inventory & POS System',
         period: '02/2024 – 08/2024',
-        place: 'UANL, Mexico',
+        place: 'UANL, Mexico, Team project',
         summary:
           'Desktop system for the digital management of inventory, customers, employees and point of sale (POS) for a local business. Selected for presentation at FIME’s 25th Institutional Projects Colloquium.',
         facts: [
@@ -223,7 +223,7 @@ export const en: Dict = {
         period: '10/2023, 03/2024',
         place: 'Monterrey, Mexico',
         summary:
-          'Multi-page study platform on sustainable development with 8 chapters, dynamic dropdown menus and consistent navigation. Plus 1st place at the TigreHacks 2023 hackathon: a working prototype for dynamic traffic-light phase optimisation using camera-based object detection in Python with OpenCV (Haar cascades) and a web interface – I contributed to the system concept, the control logic and the final pitch.',
+          'Multi-page study platform on sustainable development with 8 chapters, dynamic dropdown menus and consistent navigation. Plus 1st place at the TigreHacks 2023 hackathon: a working prototype for dynamic traffic-light phase optimisation using camera-based object detection in Python with OpenCV (Haar cascades), plus a separate web view of the traffic light – I contributed to the system concept, the control logic and the final pitch.',
         facts: ['10/2023: TigreHacks 2023 – 1st place (team project)', '03/2024: platform with 8 chapters in 2 units'],
         stack: ['HTML5', 'Tailwind CSS', 'JavaScript (DOM)', 'System concept & prototyping'],
         links: [
@@ -237,10 +237,10 @@ export const en: Dict = {
         id: 'lstm',
         title: 'Spam detection with an LSTM network',
         period: '2025',
-        place: 'UANL, Mexico, Artificial Neural Networks',
+        place: 'UANL, Mexico, Artificial Neural Networks, Team project',
         summary:
-          'A recurrent neural network (LSTM) for spam message classification, built in a documented Jupyter notebook: text tokenisation and padding, an embedding layer, training with the Adam optimiser, and evaluation through a classification report and training curves. Model and tokenizer are persisted and reloaded for inference.',
-        facts: ['Sequential Keras model with embedding and LSTM layers', 'Evaluation with precision, recall and F1 (scikit-learn)', 'Persistence of model (.h5) and tokenizer (.pkl)'],
+          'A recurrent neural network (bidirectional LSTM) for spam message classification, built in a documented Jupyter notebook: text tokenisation and padding, an embedding layer, training with the Adam optimiser, and evaluation through a classification report and training curves. Model and tokenizer are persisted and reloaded for inference.',
+        facts: ['Keras model with embedding and bidirectional LSTM layers', 'Evaluation with precision, recall and F1 (scikit-learn)', 'Persistence of model (.h5) and tokenizer (.pkl)'],
         stack: ['Python', 'TensorFlow / Keras', 'scikit-learn', 'NumPy', 'Matplotlib', 'Jupyter'],
         links: [],
       },
@@ -371,7 +371,7 @@ export const en: Dict = {
     pillarsTitle: 'Way of working',
     pillars: [
       { title: 'Structured execution & fast ramp-up', text: 'GPA 94.9 / 100 (German grade 1.3) and quick adaptation to new frameworks and modules at TU Dresden.' },
-      { title: 'Initiative & reliability', text: 'Independently built and deployed the production web portal for The AJ School and the SISDON system.' },
+      { title: 'Initiative & reliability', text: 'Independently built and deployed the production web portal for The AJ School.' },
       { title: 'Intercultural teamwork & communication', text: 'Agile Scrum projects, TigreHacks 2023 (1st place) and teaching B2/C1 English courses.' },
     ],
     languagesTitle: 'Languages',
