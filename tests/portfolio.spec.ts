@@ -12,6 +12,10 @@ const PATHS = [
   '/en/demos/spam-detection/',
   '/demos/soc-regeln/',
   '/en/demos/soc-rules/',
+  '/demos/petri-netz/',
+  '/en/demos/petri-net/',
+  '/berichte/qa-liste/',
+  '/en/reports/qa-list/',
 ];
 
 /** Reads the gitignored list of strings that must never appear on the site. */

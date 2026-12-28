@@ -1,0 +1,92 @@
+---
+/** Test report on the repaired linked list, set like a printed report. It has its own look, separate from the portfolio. */
+import DemoBase from '../layouts/DemoBase.astro';
+import '../styles/qa-report.css';
+import { getDict, ROUTES, type Lang } from '../i18n';
+
+interface Props {
+  lang: Lang;
+}
+const { lang } = Astro.props;
+const dict = getDict(lang);
+const t = dict.qaReport;
+const other: Lang = lang === 'de' ? 'en' : 'de';
+const order = ['scope', 'defects', 'tests', 'coverage', 'cost', 'limits', 'method'] as const;
+
+/** Outcome of each test for the class as given, with only defect 1 fixed, and repaired; from the Surefire reports. */
+const RESULTS = ['ppp', 'epp', 'epp', 'efp', 'eep', 'ffp', 'eep', 'epp', 'eep'];
+const outcome = { p: t.table.pass, f: t.table.fail, e: t.table.error } as const;
+// The roles in the first table are spelled out: its phone layout changes the display type, and browsers may then drop them.
+const columns = [t.table.given, t.table.step, t.table.repaired];
+---
+
+<DemoBase lang={lang} route="qaReport" title={`${t.title} – Alain Tolentino`} description={t.metaDescription} themeColor="#ffffff">
+  <header class="top">
+    <a href={ROUTES.home[lang]}>{t.back}</a>
+    <a href={ROUTES.qaReport[other]} hreflang={other} lang={other}>{dict.nav.switchTo}</a>
+  </header>
+
+  <main id="main">
+    <div class="cover">
+      <p>{t.kind}</p>
+      <h1>{t.heading}</h1>
+      <p>Alain Tolentino</p>
+    </div>
+
+    <p class="summary">{t.summary}</p>
+    <dl class="facts">{t.facts.map((f) => <div><dt>{f.term}</dt><dd>{f.value}</dd></div>)}</dl>
+
+    <nav aria-labelledby="contents">
+      <h2 id="contents">{t.contents}</h2>
+      <ol>{order.map((id) => <li><a href={`#${id}`}>{t.sections[id].heading}</a></li>)}</ol>
+    </nav>
+
+    {order.map((id, i) => (
+      <section aria-labelledby={id}>
+        <h2 id={id}><span>{i + 1}</span> {t.sections[id].heading}</h2>
+        {t.sections[id].paragraphs.map((p) => <p>{p}</p>)}
+
+        {id === 'defects' && t.defects.map((d) => (
+          <article aria-labelledby={d.id}>
+            <h3 id={d.id}><span>{d.id}</span> {d.name}</h3>
+            <dl>{(['effect', 'cause', 'fix', 'found'] as const).map((k) => <div><dt>{t.defectLabels[k]}</dt><dd>{d[k]}</dd></div>)}</dl>
+          </article>
+        ))}
+
+        {id === 'tests' && (
+          <table class="results" role="table">
+            <caption>{t.table.caption}</caption>
+            <thead role="rowgroup"><tr role="row"><th scope="col" role="columnheader">{t.table.test}</th>{columns.map((c) => <th scope="col" role="columnheader">{c}</th>)}</tr></thead>
+            <tbody role="rowgroup">
+              {t.table.rows.map((name, row) => (
+                <tr role="row">
+                  <th scope="row" role="rowheader">{name}</th>
+                  {[...RESULTS[row]].map((r, c) => <td role="cell" class={r === 'p' ? 'pass' : 'fail'} data-column={columns[c]}>{outcome[r as keyof typeof outcome]}</td>)}
+                </tr>
+              ))}
+            </tbody>
+            <tfoot role="rowgroup"><tr role="row"><th scope="row" role="rowheader">{t.table.total}</th>{t.table.totals.map((n, c) => <td role="cell" data-column={columns[c]}>{n}</td>)}</tr></tfoot>
+          </table>
+        )}
+
+        {id === 'coverage' && (
+          <table>
+            <caption>{t.measures.caption}</caption>
+            <thead><tr><th scope="col">{t.measures.measure}</th><th scope="col">{t.measures.given}</th><th scope="col">{t.measures.repaired}</th></tr></thead>
+            <tbody>{t.measures.rows.map(([name, a, b]) => <tr><th scope="row">{name}</th><td>{a}</td><td>{b}</td></tr>)}</tbody>
+          </table>
+        )}
+
+        {id === 'cost' && (
+          <table class="numbers">
+            <caption>{t.timing.caption}</caption>
+            <thead><tr><th scope="col">{t.timing.size}</th><th scope="col">{t.timing.repaired}</th><th scope="col">{t.timing.tail}</th></tr></thead>
+            <tbody>{t.timing.rows.map(([n, a, b]) => <tr><th scope="row">{n}</th><td>{a}</td><td>{b}</td></tr>)}</tbody>
+          </table>
+        )}
+      </section>
+    ))}
+  </main>
+
+  <footer><a href={ROUTES.privacy[lang]}>{t.privacyLink}</a></footer>
+</DemoBase>

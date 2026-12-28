@@ -15,6 +15,8 @@ export const ROUTES = {
   privacy: { de: '/datenschutz/', en: '/en/privacy/' },
   note: { de: '/notizen/layout-shift/', en: '/en/notes/layout-shift/' },
   spamDemo: { de: '/demos/spam-erkennung/', en: '/en/demos/spam-detection/' },
+  petriDemo: { de: '/demos/petri-netz/', en: '/en/demos/petri-net/' },
+  qaReport: { de: '/berichte/qa-liste/', en: '/en/reports/qa-list/' },
   socDemo: { de: '/demos/soc-regeln/', en: '/en/demos/soc-rules/' },
 } as const;
 

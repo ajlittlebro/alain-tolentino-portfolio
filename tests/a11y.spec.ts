@@ -12,6 +12,10 @@ const PAGES = [
   { name: 'Demo spam (en)', path: '/en/demos/spam-detection/', status: 200 },
   { name: 'Demo SOC (de)', path: '/demos/soc-regeln/', status: 200 },
   { name: 'Demo SOC (en)', path: '/en/demos/soc-rules/', status: 200 },
+  { name: 'Demo Petri (de)', path: '/demos/petri-netz/', status: 200 },
+  { name: 'Demo Petri (en)', path: '/en/demos/petri-net/', status: 200 },
+  { name: 'Informe QA (de)', path: '/berichte/qa-liste/', status: 200 },
+  { name: 'Informe QA (en)', path: '/en/reports/qa-list/', status: 200 },
   { name: '404', path: '/diese-seite-gibt-es-nicht/', status: 404 },
 ];
 

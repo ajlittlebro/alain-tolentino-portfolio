@@ -1,0 +1,133 @@
+---
+/** Interactive coloured Petri net, laid out as a technical drawing. It has its own look, separate from the portfolio. */
+import DemoBase from '../layouts/DemoBase.astro';
+import PetriNet from './PetriNet.astro';
+import '../styles/petri-demo.css';
+import { PLACES, SCENARIOS, TRANSITIONS, type ScenarioId } from '../scripts/petri-engine';
+import { getDict, ROUTES, type Lang } from '../i18n';
+
+interface Props {
+  lang: Lang;
+}
+const { lang } = Astro.props;
+const dict = getDict(lang);
+const t = dict.petriDemo;
+const other: Lang = lang === 'de' ? 'en' : 'de';
+const labels = {
+  scenario: t.scenario,
+  strategy: t.strategy,
+  transitions: t.transitions,
+  guards: t.guards,
+  bindings: t.bindings,
+  blocked: t.blocked,
+  controls: t.controls,
+  marking: t.marking,
+  invariants: t.invariants,
+  space: t.space,
+};
+const scenarios = Object.keys(SCENARIOS) as ScenarioId[];
+---
+
+<DemoBase lang={lang} route="petriDemo" title={`${t.title} – Alain Tolentino`} description={t.metaDescription} themeColor="#12336b">
+  <header class="top">
+    <a href={ROUTES.home[lang]}>{t.back}</a>
+    <a href={ROUTES.petriDemo[other]} hreflang={other} lang={other}>{dict.nav.switchTo}</a>
+  </header>
+
+  <main id="main">
+    <div class="intro">
+      <h1>{t.heading}</h1>
+      <p>{t.lead}</p>
+      <noscript><p class="noscript">{t.noScript}</p></noscript>
+    </div>
+
+    <div class="sheet" data-petri data-labels={JSON.stringify(labels)}>
+      <div class="setup needs-js">
+        <fieldset>
+          <legend>{t.scenario.legend}</legend>
+          {scenarios.map((id, i) => (
+            <label><input type="radio" name="scenario" value={id} checked={i === 0} /> {t.scenario.items[id].name}</label>
+          ))}
+        </fieldset>
+        <fieldset>
+          <legend>{t.strategy.legend}</legend>
+          <label><input type="radio" name="strategy" value="fifo" checked /> {t.strategy.fifo}</label>
+          <label><input type="radio" name="strategy" value="fit" /> {t.strategy.fit}</label>
+        </fieldset>
+        <p class="hint" data-hint>{t.scenario.items.blocked.hint}</p>
+      </div>
+
+      <div class="drawing">
+        <PetriNet size="wide" t={t} />
+        <PetriNet size="tall" t={t} />
+        <p class="simulation">{t.simulation}</p>
+      </div>
+      <p class="status needs-js" role="status" data-status>{t.controls.start.replace('{name}', t.scenario.items.blocked.name)}</p>
+
+      <div class="panels needs-js">
+        <section class="fire" aria-labelledby="fire">
+          <h2 id="fire">{t.controls.title}</h2>
+          <div class="controls">
+            <button type="button" data-run>{t.controls.run}</button>
+            <button type="button" data-undo>{t.controls.undo}</button>
+            <button type="button" data-restart>{t.controls.restart}</button>
+          </div>
+          <ul>
+            {TRANSITIONS.map((id) => (
+              <li data-fire={id}>
+                <h3 tabindex="-1">{t.transitions[id]}</h3>
+                <div></div>
+              </li>
+            ))}
+          </ul>
+        </section>
+
+        <div class="state">
+          <section aria-labelledby="marking">
+            <h2 id="marking">{t.marking.title}</h2>
+            <dl class="marking">
+              {PLACES.map((id) => (
+                <div><dt>{t.places[id]}</dt><dd data-marking={id}></dd></div>
+              ))}
+            </dl>
+          </section>
+          <section aria-labelledby="invariants">
+            <h2 id="invariants">{t.invariants.title}</h2>
+            <ul class="invariants">
+              {(['slots', 'printers', 'jobs'] as const).map((id) => (
+                <li><span>{t.invariants[id]}</span> <b data-invariant={id}>{t.invariants.holds}</b></li>
+              ))}
+            </ul>
+          </section>
+        </div>
+      </div>
+
+      <section class="space needs-js" aria-labelledby="space">
+        <div>
+          <h2 id="space">{t.space.title}</h2>
+          <p>{t.space.text}</p>
+          <button type="button" data-check>{t.space.check}</button>
+        </div>
+        <div data-space aria-live="polite"></div>
+      </section>
+
+      <ul class="key">{t.key.map((k) => <li>{k}</li>)}</ul>
+      <dl class="plate">{t.plate.map((p) => <div><dt>{p.term}</dt><dd>{p.value}</dd></div>)}</dl>
+    </div>
+
+    <div class="notes">
+      {t.sections.map((s) => (
+        <section>
+          <h2>{s.heading}</h2>
+          {s.paragraphs.map((p) => <p>{p}</p>)}
+        </section>
+      ))}
+    </div>
+  </main>
+
+  <footer><a href={ROUTES.privacy[lang]}>{t.privacyLink}</a></footer>
+</DemoBase>
+
+<script>
+  import '../scripts/petri-demo.ts';
+</script>

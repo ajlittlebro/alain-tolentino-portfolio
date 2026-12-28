@@ -1,14 +1,16 @@
 ---
 import Meta from './Meta.astro';
+import Clip from './Clip.astro';
 import Shot from './Shot.astro';
 import { getDict, type Lang } from '../i18n';
 
 interface Props {
   lang: Lang;
 }
-const t = getDict(Astro.props.lang).projects;
-const pictured = t.archive.filter((a) => a.shot);
-const listed = t.archive.filter((a) => !a.shot);
+const { lang } = Astro.props;
+const t = getDict(lang).projects;
+const pictured = t.archive.filter((a) => a.shot || a.video);
+const listed = t.archive.filter((a) => !a.shot && !a.video);
 ---
 
 <section class="wrap section" aria-labelledby="archive-title">
@@ -19,11 +21,15 @@ const listed = t.archive.filter((a) => !a.shot);
       pictured.map((a, i) => (
         <article aria-labelledby={`arch-${a.id}`}>
           <figure>
-            <Shot
-              id={a.shot!}
-              alt={a.shotAlt ?? ''}
-              sizes={i === 0 ? '(min-width: 1240px) 744px, (min-width: 900px) 62vw, 92vw' : '(min-width: 1240px) 572px, (min-width: 900px) 46vw, 92vw'}
-            />
+            {a.video ? (
+              <Clip video={a.video} lang={lang} />
+            ) : (
+              <Shot
+                id={a.shot!}
+                alt={a.shotAlt ?? ''}
+                sizes={i === 0 ? '(min-width: 1240px) 744px, (min-width: 900px) 62vw, 92vw' : '(min-width: 1240px) 572px, (min-width: 900px) 46vw, 92vw'}
+              />
+            )}
           </figure>
           <div class="stack">
             <h3 id={`arch-${a.id}`}>{a.title}</h3>
@@ -74,8 +80,8 @@ const listed = t.archive.filter((a) => !a.shot);
     border: 1px solid var(--hair);
   }
 
-  /* The board game gets the full width: figure left, text in the margin. */
-  .pictured > :first-child {
+  /* The board game and the recording get the full width: figure left, text in the margin. */
+  .pictured > :nth-child(-n + 2) {
     display: grid;
     grid-column: 1 / -1;
     grid-template-columns: minmax(0, 1.86fr) minmax(0, 1fr);
@@ -98,7 +104,7 @@ const listed = t.archive.filter((a) => !a.shot);
 
   @media (max-width: 56.24rem) {
     .pictured,
-    .pictured > :first-child {
+    .pictured > :nth-child(-n + 2) {
       grid-template-columns: minmax(0, 1fr);
     }
 

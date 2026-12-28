@@ -1,0 +1,586 @@
+/* Share Tech by The Share Tech Project Authors, SIL Open Font License (src/assets/fonts/share-tech/OFL.txt).
+   Inlined for the same reason as the site's own typeface, see fonts.css. */
+@font-face {
+  font-family: 'Share Tech';
+  font-display: block;
+  src: url('../assets/fonts/share-tech/share-tech-latin.woff2?inline') format('woff2');
+}
+
+:root {
+  --paper: #fff;
+  --ink: #12336b;
+  --soft: #46608c;
+  --grid: #e3ebf6;
+  --wash: #edf2fa;
+  color-scheme: light;
+}
+
+/* A blueprint: the same drawing, white on blue. */
+[data-theme='dark'] {
+  --paper: #0f2a55;
+  --ink: #eaf1fc;
+  --soft: #b4c7e6;
+  --grid: #1b3a6b;
+  --wash: #17366a;
+  color-scheme: dark;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
+}
+
+body {
+  margin: 0;
+  background: var(--paper);
+  color: var(--ink);
+  font: 400 1.125rem/1.5 'Share Tech', 'DIN Alternate', system-ui, sans-serif;
+  overflow-wrap: break-word;
+}
+
+h1,
+h2,
+h3,
+p,
+ul,
+dl,
+dd,
+fieldset,
+legend {
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+ul {
+  list-style: none;
+}
+
+h1,
+h2,
+h3 {
+  font-weight: 400;
+  line-height: 1.15;
+  text-wrap: balance;
+}
+
+h1 {
+  font-size: clamp(2.5rem, 1.6rem + 4vw, 4.25rem);
+}
+
+h2 {
+  font-size: 1.5rem;
+}
+
+h3 {
+  font-size: 1.125rem;
+}
+
+p,
+dd {
+  text-wrap: pretty;
+}
+
+a {
+  color: inherit;
+  text-underline-offset: 0.2em;
+}
+
+button {
+  min-height: 2.5rem;
+  padding: 0.35rem 0.8rem;
+  border: 1.5px solid var(--ink);
+  background: var(--paper);
+  color: inherit;
+  font: inherit;
+  line-height: 1.25;
+  text-align: left;
+  cursor: pointer;
+}
+
+button:hover:not(:disabled) {
+  background: var(--ink);
+  color: var(--paper);
+}
+
+button:disabled {
+  border-style: dashed;
+  border-color: var(--soft);
+  color: var(--soft);
+  cursor: default;
+}
+
+label,
+[type='radio'] {
+  cursor: pointer;
+}
+
+[type='radio'] {
+  width: 1.05rem;
+  height: 1.05rem;
+  margin: 0 0.35rem 0 0;
+  accent-color: var(--ink);
+  vertical-align: -0.12em;
+}
+
+:focus-visible {
+  outline: 2.5px solid var(--ink);
+  outline-offset: 3px;
+}
+
+.top,
+main,
+footer {
+  width: min(100% - 2rem, 75rem);
+  margin-inline: auto;
+}
+
+.top {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 0.25rem 1.5rem;
+  padding-block: 1rem;
+}
+
+.top a,
+footer a {
+  padding-block: 0.25rem;
+}
+
+.intro {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr);
+  gap: 1rem 3rem;
+  align-items: end;
+  padding-block: 2rem 2.25rem;
+}
+
+.intro p {
+  max-width: 38rem;
+}
+
+.noscript {
+  grid-column: 2;
+  padding: 0.6rem 0.9rem;
+  border: 1.5px solid var(--ink);
+}
+
+/* The sheet: a fine edge line and a heavy frame, as on a technical drawing. */
+.sheet {
+  border: 3px solid var(--ink);
+  outline: 1px solid var(--soft);
+  outline-offset: 7px;
+}
+
+.setup {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 0.9rem 3rem;
+  padding: 1.1rem 1.4rem;
+  border-bottom: 1.5px solid var(--ink);
+}
+
+.setup legend {
+  color: var(--soft);
+}
+
+.setup label {
+  display: inline-block;
+  margin-right: 1.3rem;
+  padding-block: 0.2rem;
+}
+
+.hint {
+  grid-column: 1 / -1;
+  max-width: 62rem;
+  min-height: 3em;
+}
+
+.drawing {
+  position: relative;
+  padding: 0.75rem;
+  background-image: linear-gradient(var(--grid) 1px, transparent 1px), linear-gradient(90deg, var(--grid) 1px, transparent 1px);
+  background-position: -1px -1px;
+  background-size: 20px 20px;
+}
+
+.simulation {
+  position: absolute;
+  bottom: 0.75rem;
+  left: 1.4rem;
+  color: var(--soft);
+}
+
+.net {
+  display: block;
+  width: 100%;
+  height: auto;
+  overflow: visible;
+}
+
+.net.tall {
+  display: none;
+}
+
+.net text {
+  fill: var(--ink);
+  font-size: 16px;
+}
+
+.net .name {
+  font-size: 18px;
+}
+
+.net .arc path,
+.net rect {
+  fill: none;
+  stroke: var(--ink);
+  stroke-width: 1.5;
+}
+
+.net marker path {
+  fill: var(--ink);
+}
+
+.net .place rect,
+.net .transition rect {
+  fill: var(--paper);
+}
+
+.net .place rect {
+  stroke-width: 2;
+}
+
+/* Lettering stays readable where it crosses the grid or a line. */
+.net .arc text,
+.net .guard,
+.net .place > .name {
+  paint-order: stroke;
+  stroke: var(--paper);
+  stroke-width: 5px;
+  stroke-linejoin: round;
+}
+
+.net .transition rect {
+  stroke-dasharray: 5 4;
+}
+
+.net .transition.enabled {
+  cursor: pointer;
+}
+
+.net .transition.enabled rect {
+  stroke-width: 3;
+  stroke-dasharray: none;
+}
+
+.net .transition.enabled:hover rect {
+  fill: var(--ink);
+}
+
+.net .transition.enabled:hover .name {
+  fill: var(--paper);
+}
+
+.net .token .leaf {
+  fill: var(--paper);
+  stroke: var(--ink);
+  stroke-width: 1.5;
+}
+
+.net .token .filled,
+.net .dot,
+.net .flight {
+  fill: var(--ink);
+}
+
+.net .token .line {
+  stroke: var(--ink);
+  stroke-width: 1.5;
+}
+
+.net .token .line.on {
+  stroke: var(--paper);
+}
+
+.net .token text {
+  font-size: 17px;
+}
+
+.net .token .count {
+  font-size: 28px;
+}
+
+.net .token .on {
+  fill: var(--paper);
+}
+
+/* Only visible while it runs along an arc. */
+.net .flight {
+  opacity: 0;
+}
+
+.net .new > g {
+  animation: arrive 620ms ease-out backwards;
+}
+
+@keyframes arrive {
+  0%,
+  70% {
+    opacity: 0;
+    transform: scale(0.6);
+  }
+}
+
+.status {
+  min-height: 3.1rem;
+  padding: 0.7rem 1.4rem;
+  border-block: 1.5px solid var(--ink);
+  background: var(--wash);
+}
+
+.panels {
+  display: grid;
+  grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
+}
+
+.fire,
+.state,
+.space {
+  padding: 1.4rem;
+}
+
+.state {
+  display: grid;
+  align-content: start;
+  gap: 2rem;
+  border-left: 1.5px solid var(--ink);
+}
+
+.controls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+  margin-block: 0.9rem 1.1rem;
+}
+
+.fire li {
+  display: grid;
+  grid-template-columns: 9rem minmax(0, 1fr);
+  gap: 0.35rem 1rem;
+  align-items: center;
+  min-height: 3.9rem;
+  padding-block: 0.6rem;
+  border-top: 1px solid var(--soft);
+}
+
+.fire li > div {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.fire li p {
+  color: var(--soft);
+}
+
+.marking > div {
+  display: grid;
+  grid-template-columns: 7.5rem minmax(0, 1fr);
+  gap: 1rem;
+  padding-block: 0.4rem;
+  border-top: 1px solid var(--soft);
+}
+
+.marking {
+  margin-top: 0.9rem;
+}
+
+.marking dt {
+  color: var(--soft);
+}
+
+.invariants {
+  margin-top: 0.9rem;
+}
+
+.invariants li {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+  padding-block: 0.4rem;
+  border-top: 1px solid var(--soft);
+}
+
+.invariants b {
+  font-weight: 400;
+  white-space: nowrap;
+}
+
+.space {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 1.5rem 3rem;
+  border-top: 1.5px solid var(--ink);
+}
+
+.space h2 + p {
+  margin-block: 0.7rem 1rem;
+}
+
+[data-space] > * + * {
+  margin-top: 0.8rem;
+}
+
+[data-space] .answer {
+  font-size: 1.375rem;
+  line-height: 1.3;
+}
+
+[data-space] dl > div {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+  padding-block: 0.3rem;
+  border-top: 1px solid var(--soft);
+}
+
+[data-space] dl + p {
+  color: var(--soft);
+}
+
+.key {
+  padding: 1.1rem 1.4rem;
+  border-top: 1.5px solid var(--ink);
+}
+
+.plate {
+  display: grid;
+  grid-template-columns: 1.6fr 1fr 0.7fr 1.2fr;
+  border-top: 3px solid var(--ink);
+}
+
+.plate > div {
+  padding: 0.5rem 1.4rem 0.65rem;
+}
+
+.plate > div + div {
+  border-left: 1.5px solid var(--ink);
+}
+
+.plate dt {
+  color: var(--soft);
+  font-size: 1rem;
+}
+
+.notes {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 2rem 3rem;
+  padding-block: 4rem 3rem;
+}
+
+.notes p {
+  margin-top: 0.8rem;
+}
+
+footer {
+  padding-block: 1.25rem 2rem;
+  border-top: 1px solid var(--soft);
+}
+
+html:not(.js) .needs-js {
+  display: none;
+}
+
+@media (max-width: 59.99rem) {
+  .intro,
+  .setup,
+  .panels,
+  .space,
+  .notes {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .noscript {
+    grid-column: 1;
+  }
+
+  .state {
+    border-top: 1.5px solid var(--ink);
+    border-left: 0;
+  }
+
+  .net.wide {
+    display: none;
+  }
+
+  .net.tall {
+    display: block;
+    max-width: 30rem;
+    margin-inline: auto;
+  }
+
+  .net text {
+    font-size: 13.5px;
+  }
+
+  .net .name {
+    font-size: 15.5px;
+  }
+
+  .simulation {
+    position: static;
+    margin-top: 0.75rem;
+    text-align: center;
+  }
+}
+
+@media (max-width: 40rem) {
+  .setup label {
+    display: block;
+    margin-right: 0;
+    padding-block: 0.3rem;
+  }
+
+  .setup,
+  .fire,
+  .state,
+  .space,
+  .key,
+  .status {
+    padding-inline: 1rem;
+  }
+
+  .drawing {
+    padding-inline: 0.25rem;
+  }
+
+  .fire li {
+    grid-template-columns: minmax(0, 1fr);
+    align-content: center;
+    min-height: 6.2rem;
+  }
+
+  .plate {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .plate > div {
+    padding-inline: 1rem;
+  }
+
+  .plate > :nth-child(odd) {
+    border-left: 0;
+  }
+
+  .plate > :nth-child(n + 3) {
+    border-top: 1.5px solid var(--ink);
+  }
+}

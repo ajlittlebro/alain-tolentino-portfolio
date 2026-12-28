@@ -5,8 +5,8 @@ import { test, expect } from '@playwright/test';
  * Each test guards a defect that was published once.
  */
 const PAGES = [
-  { path: '/', demos: 'sechs Live-Demos', estimate: 'Geschätzter Zuwachs', verified: /verifiziert/i },
-  { path: '/en/', demos: 'six live demos', estimate: 'Estimated growth', verified: /\bverified\b/i },
+  { path: '/', demos: 'sieben Live-Demos', estimate: 'Geschätzter Zuwachs', verified: /verifiziert/i },
+  { path: '/en/', demos: 'seven live demos', estimate: 'Estimated growth', verified: /\bverified\b/i },
 ];
 
 for (const { path, demos, estimate, verified } of PAGES) {
@@ -30,7 +30,7 @@ for (const { path, demos, estimate, verified } of PAGES) {
         .locator('main a')
         .filter({ hasText: /Live[- ](Demo|Website)/i })
         .evaluateAll((links) => links.map((a) => (a as HTMLAnchorElement).href));
-      expect(new Set(hrefs).size).toBe(6);
+      expect(new Set(hrefs).size).toBe(7);
     });
 
     test('the +15 % figure is labelled as an estimate, not as verified', async ({ page }) => {

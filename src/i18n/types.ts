@@ -53,6 +53,8 @@ export interface ArchiveItem {
   links: ProjectLink[];
   shot?: ShotId;
   shotAlt?: string;
+  /** Recording hosted on this site; the cues are both the captions and the transcript. */
+  video?: { file: 'sisdon'; label: string; transcript: string; cues: { from: number; to: number; text: string }[] };
 }
 
 export interface TimelineItem {
@@ -190,6 +192,47 @@ export interface Dict {
     sections: { heading: string; paragraphs: string[] }[];
     privacyLink: string;
     meta: { term: string; value: string }[];
+  };
+  petriDemo: {
+    back: string;
+    title: string;
+    metaDescription: string;
+    simulation: string;
+    heading: string;
+    lead: string;
+    noScript: string;
+    scenario: { legend: string; items: Record<'blocked' | 'paper' | 'full' | 'empty', { name: string; hint: string }> };
+    strategy: { legend: string; fifo: string; fit: string };
+    places: Record<'slots' | 'queue' | 'free' | 'printing' | 'paper' | 'done', string>;
+    transitions: Record<'submit' | 'start' | 'page' | 'finish' | 'refill', string>;
+    guards: Record<'fifo' | 'fit' | 'page' | 'refill', string>;
+    key: string[];
+    bindings: Record<'submit' | 'start' | 'page' | 'finish' | 'refill' | 'bw' | 'color' | 'page1' | 'pages', string>;
+    blocked: Record<'noSlot' | 'queueEmpty' | 'noPrinter' | 'headNeedsB' | 'noneFits' | 'idle' | 'noPaper' | 'printed' | 'notReady' | 'trayFull', string>;
+    controls: Record<'title' | 'undo' | 'run' | 'pause' | 'restart' | 'step' | 'start' | 'finished' | 'stuck' | 'undone', string>;
+    marking: Record<'title' | 'none' | 'job' | 'printer' | 'run' | 'sheets' | 'front', string>;
+    invariants: Record<'title' | 'slots' | 'printers' | 'jobs' | 'holds' | 'broken', string>;
+    space: Record<'title' | 'text' | 'check' | 'markings' | 'steps' | 'finished' | 'stuck' | 'allFinish' | 'allStuck' | 'nothing' | 'play' | 'fresh', string>;
+    sections: { heading: string; paragraphs: string[] }[];
+    plate: { term: string; value: string }[];
+    privacyLink: string;
+  };
+  qaReport: {
+    back: string;
+    title: string;
+    metaDescription: string;
+    kind: string;
+    heading: string;
+    summary: string;
+    facts: { term: string; value: string }[];
+    contents: string;
+    sections: Record<'scope' | 'defects' | 'tests' | 'coverage' | 'cost' | 'limits' | 'method', { heading: string; paragraphs: string[] }>;
+    defectLabels: Record<'effect' | 'cause' | 'fix' | 'found', string>;
+    defects: { id: string; name: string; effect: string; cause: string; fix: string; found: string }[];
+    table: { caption: string; test: string; given: string; step: string; repaired: string; pass: string; fail: string; error: string; total: string; totals: string[]; rows: string[] };
+    measures: { caption: string; measure: string; given: string; repaired: string; rows: [string, string, string][] };
+    timing: { caption: string; size: string; repaired: string; tail: string; rows: [string, string, string][] };
+    privacyLink: string;
   };
   privacy: {
     title: string;
