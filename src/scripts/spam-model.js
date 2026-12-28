@@ -4,16 +4,30 @@
 const TOKEN =
   /([a-z0-9._%+-]+@[a-z0-9-]+\.[a-z0-9.-]+)|(https?:\/\/[^ \t\r\n]+|www\.[^ \t\r\n]+|[a-z0-9-]+\.(?:com|net|org|info|biz|co\.uk|de|me|tv)(?![a-z0-9])[^ \t\r\n]*)|([0-9]+(?:[.,:/-][0-9]+)*)|[a-zà-öø-ÿ]+(?:'[a-zà-öø-ÿ]+)*|[£$€!?]/g;
 
-/** @param {string} text @param {number} maxLen */
-export function tokenize(text, maxLen) {
-  const clean = text.toLowerCase().replaceAll('\u2019', "'").replaceAll('&amp;', '&');
+/** @param {string} text */
+const clean = (text) => text.toLowerCase().replaceAll('\u2019', "'").replaceAll('&amp;', '&');
+
+/** For each position in the cleaned text, where it came from ("&amp;" becomes shorter, "\u0130" longer). @param {string} text */
+function origins(text) {
+  /** @type {number[]} */
+  const at = [];
+  for (const m of text.matchAll(/&amp;|[^]/giu)) for (let i = clean(m[0]).length; i > 0; i--) at.push(m.index);
+  return [...at, text.length];
+}
+
+/** Tokens with their position in the original text. @param {string} text @param {number} maxLen */
+function matches(text, maxLen) {
   const out = [];
-  for (const m of clean.matchAll(TOKEN)) {
+  const at = origins(text);
+  for (const m of clean(text).matchAll(TOKEN)) {
     if (out.length === maxLen) break;
-    out.push(m[1] ? '<email>' : m[2] ? '<url>' : m[3] ? '<num>' : m[0]);
+    out.push({ token: m[1] ? '<email>' : m[2] ? '<url>' : m[3] ? '<num>' : m[0], start: at[m.index], end: at[m.index + m[0].length] });
   }
   return out;
 }
+
+/** @param {string} text @param {number} maxLen */
+export const tokenize = (text, maxLen) => matches(text, maxLen).map((m) => m.token);
 
 /** IEEE 754 half precision to number. @param {number} h */
 function half(h) {
@@ -94,7 +108,8 @@ export function createModel(meta, buffer) {
    * @param {string} text
    */
   const classify = (text) => {
-    const tokens = tokenize(text, maxLen);
+    const spans = matches(text, maxLen);
+    const tokens = spans.map((s) => s.token);
     if (!tokens.length) return null;
     const ids = tokens.map((t) => vocab.get(t) ?? 1);
     const full = logit(ids);
@@ -104,7 +119,14 @@ export function createModel(meta, buffer) {
       known: vocab.has(token),
       effect: full - logit(ids.filter((_, i) => tokens[i] !== token)),
     }));
-    return { score, spam: score >= meta.threshold, tokens: tokens.length, unknown: ids.filter((i) => i === 1).length, effects };
+    return {
+      score,
+      spam: score >= meta.threshold,
+      tokens: tokens.length,
+      unknown: ids.filter((i) => i === 1).length,
+      effects,
+      spans,
+    };
   };
 
   return { score: (text) => sigmoid(logit(tokenize(text, maxLen).map((t) => vocab.get(t) ?? 1))), classify };

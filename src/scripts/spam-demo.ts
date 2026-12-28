@@ -1,20 +1,19 @@
-// Connects the form on the spam demo page with the network. Nothing typed here leaves the page.
+// The conversation on the spam demo page. Nothing typed here leaves the page.
 import { createModel } from './spam-model.js';
 import metaUrl from '../assets/spam/spam-model.json?url';
 import weightsUrl from '../assets/spam/spam-weights.bin?url';
 
 type Model = ReturnType<typeof createModel>;
+type Result = NonNullable<ReturnType<Model['classify']>>;
 
-const form = document.querySelector<HTMLFormElement>('[data-spam-form]')!;
+const chat = document.querySelector<HTMLElement>('[data-chat]')!;
+const thread = chat.querySelector<HTMLElement>('[data-thread]')!;
+const form = chat.querySelector('form')!;
 const input = form.querySelector('textarea')!;
-const result = document.querySelector<HTMLElement>('[data-spam-result]')!;
-const part = (name: string) => result.querySelector<HTMLElement>(`[data-${name}]`)!;
-const text = JSON.parse(form.dataset.labels!) as Record<
-  'spam' | 'ham' | 'score' | 'unknown' | 'empty' | 'unreadable' | 'failed' | 'number' | 'link' | 'email' | 'none',
-  string
->;
+const template = chat.querySelector('template')!;
+const text = JSON.parse(chat.dataset.labels!) as Record<'spam' | 'ham' | 'score' | 'towards' | 'away' | 'unknown' | 'empty' | 'unreadable' | 'failed', string>;
 const number = new Intl.NumberFormat(document.documentElement.lang, { minimumFractionDigits: 3, maximumFractionDigits: 3 });
-const placeholders: Record<string, string> = { '<num>': text.number, '<url>': text.link, '<email>': text.email };
+const KEEP = 8; // messages that stay in the conversation
 
 let loading: Promise<Model> | undefined;
 const load = () =>
@@ -25,73 +24,116 @@ const load = () =>
   }))
     .then(async ([meta, weights]) => createModel(await meta.json(), await weights.arrayBuffer()))
     .catch((error) => {
-      loading = undefined; // The next click tries again.
+      loading = undefined; // The next message tries again.
       throw error;
     }));
 
-/** On a phone the result starts below the visible area. */
-const show = () => {
-  result.hidden = false;
-  result.scrollIntoView({ block: 'nearest' });
-};
+/** The few words that matter most, per direction. */
+const strongest = (r: Result, sign: 1 | -1) =>
+  r.effects
+    .filter((e) => e.known && e.effect * sign > 0.05)
+    .sort((a, b) => (b.effect - a.effect) * sign)
+    .slice(0, 4)
+    .map((e) => e.token);
 
-const message = (value: string) => {
-  part('verdict').textContent = value;
-  part('details').hidden = true;
-  show();
-};
-
-let run = 0;
-async function check(note = '') {
-  const current = ++run;
-  let model: Model;
-  try {
-    model = await load();
-  } catch {
-    if (current === run) message(text.failed);
-    return;
+/** Marks those words where they stand in the message. */
+function mark(bubble: HTMLElement, message: string, r: Result) {
+  const kind = new Map([...strongest(r, 1).map((t) => [t, 'towards'] as const), ...strongest(r, -1).map((t) => [t, 'away'] as const)]);
+  const nodes: (string | HTMLElement)[] = [];
+  let end = 0;
+  for (const span of r.spans) {
+    const name = kind.get(span.token);
+    if (!name) continue;
+    const word = document.createElement('mark');
+    word.className = name;
+    word.textContent = message.slice(span.start, span.end);
+    nodes.push(message.slice(end, span.start), word);
+    end = span.end;
   }
-  if (current !== run) return; // A newer request is on its way.
-
-  const r = model.classify(input.value);
-  if (!r) return message(input.value.trim() ? text.unreadable : text.empty);
-
-  const words = (sign: 1 | -1) =>
-    r.effects
-      .filter((e) => e.known && e.effect * sign > 0.05)
-      .sort((a, b) => (b.effect - a.effect) * sign)
-      .slice(0, 4)
-      .map((e) => placeholders[e.token] ?? e.token)
-      .join(', ') || text.none;
-
-  part('verdict').textContent = r.spam ? text.spam : text.ham;
-  part('score').textContent = text.score.replace('{score}', number.format(r.score));
-  part('fill').style.width = `${r.score * 100}%`;
-  part('towards').textContent = words(1);
-  part('away').textContent = words(-1);
-  const remarks = [note, r.unknown / r.tokens >= 0.5 ? text.unknown.replace('{unknown}', `${r.unknown}`).replace('{total}', `${r.tokens}`) : ''];
-  part('note').textContent = remarks.filter(Boolean).join(' ');
-  part('details').hidden = false;
-  show();
+  bubble.replaceChildren(...nodes, message.slice(end));
 }
 
-// An edited text no longer matches the verdict on screen.
-input.addEventListener('input', () => {
-  run++;
-  result.hidden = true;
-});
+/** Words as they appear in the message, for people who cannot see the marks. */
+const spoken = (bubble: HTMLElement, name: 'towards' | 'away') => {
+  const words = new Set([...bubble.querySelectorAll(`.${name}`)].map((m) => m.textContent!.toLowerCase()));
+  return words.size ? `${text[name]}: ${[...words].join(', ')}.` : '';
+};
+
+/** Text put back into the field after a failed download; a later failure may replace it, the visitor's own text never. */
+let restored = '';
+
+async function check(message: string, { note = '', scroll = true, restore = false } = {}) {
+  const item = (template.content.cloneNode(true) as DocumentFragment).firstElementChild as HTMLElement;
+  const part = (name: string) => item.querySelector<HTMLElement>(`[data-${name}]`)!;
+  const bubble = part('bubble');
+  bubble.textContent = message;
+
+  const fail = (reason: string) => {
+    part('verdict').textContent = reason;
+    part('details').remove();
+    item.classList.add('plain');
+  };
+  let failed = false;
+  if (!message.trim()) {
+    bubble.remove();
+    fail(text.empty);
+  } else {
+    try {
+      const r = (await load()).classify(message);
+      if (!r) {
+        fail(text.unreadable);
+      } else {
+        mark(bubble, message, r);
+        item.classList.add(r.spam ? 'spam' : 'ham');
+        part('verdict').textContent = r.spam ? text.spam : text.ham;
+        part('score').textContent = text.score.replace('{score}', number.format(r.score));
+        part('needle').style.left = `${r.score * 100}%`;
+        part('words').textContent = [spoken(bubble, 'towards'), spoken(bubble, 'away')].filter(Boolean).join(' ');
+        const unknown = r.unknown / r.tokens >= 0.5 ? text.unknown.replace('{unknown}', `${r.unknown}`).replace('{total}', `${r.tokens}`) : '';
+        part('note').textContent = [note, unknown].filter(Boolean).join(' ');
+      }
+    } catch {
+      failed = true;
+      fail(text.failed);
+    }
+  }
+
+  thread.append(item); // Complete, so that it is read out once and as a whole.
+  while (thread.children.length > KEEP) thread.firstElementChild!.remove();
+  if (failed && restore && (!input.value || input.value === restored)) input.value = restored = message;
+  // The message at the top if everything fits, otherwise the end, where the verdict is.
+  thread.scrollTop = item.offsetHeight + 32 > thread.clientHeight ? thread.scrollHeight : item.offsetTop - thread.offsetTop - 16;
+  const target = item.offsetHeight + 32 > window.innerHeight ? item.querySelector('.answer')! : item;
+  if (scroll) target.scrollIntoView({ block: 'nearest' });
+}
+
+// One after the other, so that answers keep the order of the messages.
+let queue = Promise.resolve();
+let used = false;
+const enqueue = (...args: Parameters<typeof check>) => {
+  used = true;
+  return (queue = queue.then(() => check(...args)));
+};
 
 form.addEventListener('submit', (event) => {
   event.preventDefault();
-  void check();
+  void enqueue(input.value, { restore: true });
+  input.value = '';
 });
 
-form.querySelectorAll<HTMLButtonElement>('[data-example]').forEach((button) =>
-  button.addEventListener('click', () => {
-    input.value = button.dataset.example!;
-    void check(button.dataset.note);
-  }),
-);
+// Enter sends where there is a real keyboard; on a touch keyboard it starts a new line.
+input.addEventListener('keydown', (event) => {
+  if (event.key !== 'Enter' || event.shiftKey || event.isComposing || event.keyCode === 229 || matchMedia('(pointer: coarse)').matches) return;
+  event.preventDefault();
+  form.requestSubmit();
+});
 
-// Fetch the 170 KB before the first click, but never report a failure nobody asked about.
-load().catch(() => {});
+const examples = chat.querySelectorAll<HTMLButtonElement>('[data-example]');
+examples.forEach((button) => button.addEventListener('click', () => void enqueue(button.dataset.example!, { note: button.dataset.note })));
+
+// The page opens with a worked example; if the download fails, nobody has asked for anything yet.
+load()
+  .then(() => {
+    if (!used) void enqueue(examples[0].dataset.example!, { note: examples[0].dataset.note, scroll: false });
+  })
+  .catch(() => {});

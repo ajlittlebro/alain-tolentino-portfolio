@@ -1,0 +1,122 @@
+/* Nunito by The Nunito Project Authors, SIL Open Font License (src/assets/fonts/nunito/OFL.txt).
+   Inlined for the same reason as the site's own typeface, see fonts.css. */
+@font-face {
+  font-family: 'Nunito';
+  font-display: block;
+  font-weight: 200 1000;
+  src: url('../assets/fonts/nunito/nunito-latin.woff2?inline') format('woff2');
+}
+
+:root {
+  --paper: #f3efe4;
+  --panel: #fffdf7;
+  --ink: #15302a;
+  --muted: #4d625b;
+  --green: #1d5a47;
+  --on-green: #f7f4ea;
+  --bubble: #e4e9da;
+  --rule: #cfd3c2;
+  --spam: #b0321c;
+  --spam-soft: #f8d3c5;
+  --quiet: #77907e;
+  color-scheme: light;
+}
+
+[data-theme='dark'] {
+  --paper: #0f1f1a;
+  --panel: #172b25;
+  --ink: #ebf0e4;
+  --muted: #a9bcb2;
+  --green: #9bd3b5;
+  --on-green: #0f1f1a;
+  --bubble: #274239;
+  --rule: #3a564c;
+  --spam: #ffa38a;
+  --spam-soft: #6b2f22;
+  --quiet: #64897a;
+  color-scheme: dark;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
+}
+
+body {
+  margin: 0;
+  background: var(--paper);
+  color: var(--ink);
+  font: 500 1.0625rem/1.55 'Nunito', system-ui, sans-serif;
+  overflow-wrap: break-word;
+}
+
+h1,
+h2,
+p,
+ul,
+dl,
+dd,
+figure,
+table {
+  margin: 0;
+  padding: 0;
+}
+
+ul {
+  list-style: none;
+}
+
+h1,
+h2 {
+  font-weight: 850;
+  letter-spacing: -0.02em;
+  text-wrap: balance;
+}
+
+p {
+  text-wrap: pretty;
+}
+
+a {
+  color: inherit;
+  text-decoration-thickness: 2px;
+  text-underline-offset: 0.2em;
+}
+
+button,
+textarea {
+  color: inherit;
+  font: inherit;
+}
+
+button {
+  cursor: pointer;
+}
+
+:focus-visible {
+  outline: 3px solid var(--green);
+  outline-offset: 3px;
+}
+
+::selection {
+  background: var(--green);
+  color: var(--on-green);
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+html:not(.js) .needs-js {
+  display: none;
+}

@@ -144,20 +144,26 @@ export interface Dict {
     back: string;
     title: string;
     metaDescription: string;
+    heading: string;
     lead: string;
     noScript: string;
     inputLabel: string;
+    keyHint: string;
     inputHint: string;
+    placeholder: string;
+    contact: string;
+    thread: string;
     submit: string;
     examplesTitle: string;
     /** Messages stay in English in both languages: the network knows no other. */
     examples: { label: string; text: string; note?: string }[];
-    result: Record<'spam' | 'ham' | 'score' | 'towards' | 'away' | 'unknown' | 'empty' | 'unreadable' | 'failed' | 'number' | 'link' | 'email' | 'none', string>;
+    result: Record<'spam' | 'ham' | 'score' | 'towards' | 'away' | 'threshold' | 'unknown' | 'empty' | 'unreadable' | 'failed', string>;
     sections: { heading: string; paragraphs: string[] }[];
-    table: { caption: string; head: string[] } & Record<'precision' | 'recall' | 'falseAlarms' | 'missed' | 'f1' | 'f1Mean', string>;
+    figure: Record<'title' | 'text' | 'caught' | 'missed' | 'falseAlarm' | 'passed', string>;
+    table: { title: string; caption: string; head: string[] } & Record<'precision' | 'recall' | 'falseAlarms' | 'missed' | 'f1' | 'f1Mean', string>;
     tableNote: string;
     source: string;
-    remark: string;
+    privacyLink: string;
     meta: { term: string; value: string }[];
   };
   privacy: {

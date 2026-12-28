@@ -1,15 +1,18 @@
 ---
-/** Live demo: the trained network runs in the visitor's browser. */
-import Base from '../layouts/Base.astro';
+/** Live demo in the form of a phone conversation. It has its own look, separate from the portfolio. */
+import DemoBase from '../layouts/DemoBase.astro';
+import '../styles/spam-demo.css';
 import results from '../assets/spam/results.json';
 import model from '../assets/spam/spam-model.json';
-import { getDict, ROUTES, type Lang } from '../i18n';
+import { getDict, PROFILE, ROUTES, type Lang } from '../i18n';
 
 interface Props {
   lang: Lang;
 }
 const { lang } = Astro.props;
-const t = getDict(lang).spamDemo;
+const dict = getDict(lang);
+const t = dict.spamDemo;
+const other: Lang = lang === 'de' ? 'en' : 'de';
 
 const fixed = (value: number, digits: number) => value.toLocaleString(lang, { minimumFractionDigits: digits, maximumFractionDigits: digits });
 const percent = (value: number) => value.toLocaleString(lang, { style: 'percent', minimumFractionDigits: 1, maximumFractionDigits: 1 });
@@ -24,299 +27,640 @@ const rows = [
 ];
 const labels = { ...t.result, score: t.result.score.replace('{threshold}', fixed(model.threshold, 3)) };
 const parts = (text: string) => text.split(/(https?:\/\/\S+[^\s.,])/g).filter(Boolean);
+
+// One small speech bubble per test message, grouped by outcome.
+const outcomes = [
+  { name: 'caught', count: results.lstm.tp, label: t.figure.caught },
+  { name: 'missed', count: results.lstm.fn, label: t.figure.missed },
+  { name: 'alarm', count: results.lstm.fp, label: t.figure.falseAlarm },
+  { name: 'passed', count: results.lstm.tn, label: t.figure.passed },
+];
+const COLUMNS = 44;
+const total = outcomes.reduce((sum, o) => sum + o.count, 0);
+const BUBBLE = 'a1.5 1.5 0 0 1 1.5-1.5h5a1.5 1.5 0 0 1 1.5 1.5v2.5a1.5 1.5 0 0 1-1.5 1.5h-3l-2 2v-2a1.5 1.5 0 0 1-1.5-1.5z';
+let index = 0;
+const shapes = outcomes.map((o) => ({
+  ...o,
+  d: Array.from({ length: o.count }, () => {
+    const at = index++;
+    return `M${(at % COLUMNS) * 10 + 1} ${Math.floor(at / COLUMNS) * 10 + 2.5}${BUBBLE}`;
+  }).join(''),
+}));
 ---
 
-<Base lang={lang} route="spamDemo" title={`${t.title} – Alain Tolentino`} description={t.metaDescription}>
-  <article class="wrap page">
-    <p class="no-print"><a href={ROUTES.home[lang]}>{t.back}</a></p>
-    <h1>{t.title}</h1>
-    <div class="split">
-      <div>
-        <p class="lead">{t.lead}</p>
+<DemoBase lang={lang} route="spamDemo" title={`${t.title} – Alain Tolentino`} description={t.metaDescription} themeColor="#1d5a47">
+  <header class="wrap top">
+    <a href={ROUTES.home[lang]}>{t.back}</a>
+    <a href={ROUTES.spamDemo[other]} hreflang={other} lang={other}>{dict.nav.switchTo}</a>
+  </header>
 
+  <main id="main">
+    <div class="wrap stage">
+      <div class="intro">
+        <h1>{t.heading}</h1>
+        <p>{t.lead}</p>
         <noscript><p class="noscript">{t.noScript}</p></noscript>
-        <form class="needs-js" data-spam-form data-labels={JSON.stringify(labels)}>
-          <label for="message">{t.inputLabel}</label>
-          <textarea id="message" lang="en" rows="4" maxlength="480" autocomplete="off" spellcheck="false" aria-describedby="message-hint"></textarea>
-          <p class="small" id="message-hint">{t.inputHint}</p>
-          <button class="primary" type="submit">{t.submit}</button>
-          <p class="examples-title" id="examples">{t.examplesTitle}</p>
-          <ul class="examples" aria-labelledby="examples">
-            {t.examples.map((e) => <li><button type="button" data-example={e.text} data-note={e.note}>{e.label}</button></li>)}
-          </ul>
-        </form>
+      </div>
 
-        <div class="result needs-js" role="status">
-          <div data-spam-result hidden>
-            <p class="verdict" data-verdict></p>
-            <div data-details>
-              <div class="bar" aria-hidden="true">
-                <span class="fill" data-fill></span>
-                <span class="threshold" style={`left: ${model.threshold * 100}%`}></span>
-              </div>
-              <p class="small" data-score></p>
-              <dl>
-                <div><dt>{t.result.towards}</dt><dd lang="en" data-towards></dd></div>
-                <div><dt>{t.result.away}</dt><dd lang="en" data-away></dd></div>
-              </dl>
-              <p data-note></p>
-            </div>
-          </div>
+      <div class="chat needs-js" data-chat data-labels={JSON.stringify(labels)}>
+        <div class="contact">
+          <svg viewBox="0 0 40 40" width="40" height="40" aria-hidden="true"><circle cx="20" cy="20" r="20" /><path d="M20 21a6.5 6.5 0 1 0 0-13 6.5 6.5 0 0 0 0 13Zm0 3c-7 0-11.5 3.6-12.6 8.6a18 18 0 0 0 25.200 0C31.500 27.600 27 24 20 24Z" /></svg>
+          <p>{t.contact}</p>
         </div>
 
-        {
-          t.sections.map((s) => (
-            <section class="stack">
-              <h2>{s.heading}</h2>
-              {s.paragraphs.map((p) => <p>{p}</p>)}
-            </section>
-          ))
-        }
+        <div class="thread" data-thread role="log" tabindex="0" aria-label={t.thread}></div>
 
-        <table>
-          <caption>{t.table.caption}</caption>
-          <thead>
-            <tr>{t.table.head.map((h) => <th scope="col">{h}</th>)}</tr>
-          </thead>
-          <tbody>
-            {rows.map(([name, ...values]) => <tr><th scope="row">{name}</th>{values.map((v) => <td>{v}</td>)}</tr>)}
-          </tbody>
-        </table>
-        <p class="small foot">{t.tableNote}</p>
-        <p class="small foot">{parts(t.source).map((p) => (p.startsWith('http') ? <a href={p}>{p}</a> : p))}</p>
-      </div>
-      <div class="margin">
-        <p class="remark">{t.remark}</p>
-        <dl class="small">
-          {t.meta.map((m) => <div><dt>{m.term}</dt><dd>{m.value}</dd></div>)}
-        </dl>
+        <div class="legend">
+          <span><mark class="towards">Aa</mark> {t.result.towards}</span>
+          <span><mark class="away">Aa</mark> {t.result.away}</span>
+        </div>
+
+        <div class="chips" role="group" aria-label={t.examplesTitle}>
+          {t.examples.map((e) => <button type="button" data-example={e.text} data-note={e.note}>{e.label}</button>)}
+        </div>
+
+        <form>
+          <label class="sr-only" for="message">{t.inputLabel}</label>
+          <textarea id="message" lang="en" rows="2" maxlength="480" autocomplete="off" spellcheck="false" placeholder={t.placeholder} aria-describedby="message-hint"></textarea>
+          <button type="submit">{t.submit}</button>
+        </form>
+        <p class="hint" id="message-hint"><span class="keys">{t.keyHint}</span> {t.inputHint}</p>
+
+        <template>
+          <div class="message">
+            <p class="bubble" lang="en" data-bubble></p>
+            <div class="answer">
+              <p class="verdict" data-verdict></p>
+              <div data-details>
+                <p class="note" data-note></p>
+                <div class="gauge" aria-hidden="true">
+                  <span class="over" style={`left: ${model.threshold * 100}%`}></span>
+                  <span class="limit" style={`left: ${model.threshold * 100}%`}>{t.result.threshold}</span>
+                  <span class="needle" data-needle></span>
+                </div>
+                <p class="score" data-score></p>
+                <p class="sr-only" data-words></p>
+              </div>
+            </div>
+          </div>
+        </template>
       </div>
     </div>
-  </article>
-</Base>
+
+    <section class="wrap outcome" aria-labelledby="outcome">
+      <div>
+        <h2 id="outcome">{t.figure.title}</h2>
+        <p>{t.figure.text}</p>
+        <ul>
+          {shapes.map((s) => (
+            <li>
+              <svg class={s.name} viewBox="0 0 10 10" width="22" height="22" aria-hidden="true"><path d={`M1 2.5${BUBBLE}`} /></svg>
+              <b>{s.count}</b> {s.label}
+            </li>
+          ))}
+        </ul>
+      </div>
+      <svg class="field" viewBox={`0 0 ${COLUMNS * 10} ${Math.ceil(total / COLUMNS) * 10}`} aria-hidden="true">
+        {shapes.map((s) => <path class={s.name} d={s.d} />)}
+      </svg>
+    </section>
+
+    <div class="wrap answers">
+      {t.sections.map((s) => (
+        <section>
+          <h2>{s.heading}</h2>
+          <div>{s.paragraphs.map((p) => <p>{p}</p>)}</div>
+        </section>
+      ))}
+    </div>
+
+    <section class="compare" aria-labelledby="compare">
+      <div class="wrap">
+        <h2 id="compare">{t.table.title}</h2>
+        <div>
+          <table>
+            <caption>{t.table.caption}</caption>
+            <thead>
+              <tr>{t.table.head.map((h) => (h ? <th scope="col">{h}</th> : <td></td>))}</tr>
+            </thead>
+            <tbody>
+              {rows.map(([name, ...values]) => <tr><th scope="row">{name}</th>{values.map((v) => <td>{v}</td>)}</tr>)}
+            </tbody>
+          </table>
+          <p>{t.tableNote}</p>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="wrap">
+    <dl>{t.meta.map((m) => <div><dt>{m.term}</dt><dd>{m.value}</dd></div>)}</dl>
+    <p>{parts(t.source).map((p) => (p.startsWith('http') ? <a href={p}>{p}</a> : p))}</p>
+    <p class="links">
+      <span>© {new Date().getFullYear()} Alain Tolentino</span>
+      <a href={PROFILE.github}>GitHub</a>
+      <a href={ROUTES.privacy[lang]}>{t.privacyLink}</a>
+    </p>
+  </footer>
+</DemoBase>
 
 <script>
   import '../scripts/spam-demo.ts';
 </script>
 
 <style>
-  .page {
-    padding-block: 2.5rem 6rem;
+  .wrap {
+    max-width: 76rem;
+    margin-inline: auto;
+    padding-inline: 1.25rem;
+  }
+
+  .top {
+    display: flex;
+    justify-content: space-between;
+    gap: 1rem;
+    padding-block: 0.75rem;
+    font-weight: 700;
+  }
+
+  .top a {
+    padding-block: 0.5rem;
+  }
+
+  /* ---------- Conversation ---------- */
+  .stage {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 34rem);
+    gap: 4rem;
+    align-items: center;
+    padding-block: 1.5rem 5rem;
   }
 
   h1 {
-    max-width: 17em;
-    margin-block: 1.5rem 2.5rem;
+    font-size: clamp(2.75rem, 6.5vw, 5.75rem);
+    line-height: 0.98;
   }
 
-  h2 {
-    margin-bottom: 0;
-    font-size: 1.875rem;
-    font-stretch: 84%;
-    line-height: 1.12;
+  .intro p {
+    max-width: 30em;
+    margin-top: 1.5rem;
+    font-size: 1.1875rem;
   }
 
-  .lead {
-    font-size: 1.3125rem;
-    line-height: 1.45;
+  .chat {
+    border-radius: 2rem;
+    background: var(--panel);
+    box-shadow: 0 1.5rem 3.5rem -1.5rem rgb(21 48 42 / 0.35);
+    overflow: clip;
   }
 
-  .lead,
-  section {
-    max-width: 40em;
+  .contact {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    padding: 0.85rem 1.25rem;
+    background: var(--green);
+    color: var(--on-green);
+    font-weight: 750;
   }
 
-  section {
-    margin-top: 2.75rem;
+  .contact circle {
+    fill: var(--on-green);
+    opacity: 0.22;
   }
 
-  .noscript,
-  form {
-    margin-top: 2rem;
+  .contact path {
+    fill: var(--on-green);
   }
 
-  label,
-  .examples-title {
-    display: block;
-    font-weight: 670;
+  .thread {
+    height: 24rem;
+    padding: 1.25rem;
+    overflow-y: auto;
   }
 
-  textarea {
-    display: block;
-    width: 100%;
-    margin-block: 0.5rem;
-    padding: 0.8rem 1rem;
-    border: 2px solid var(--line);
-    border-radius: 0;
-    background: var(--bg);
-    color: inherit;
-    font: inherit;
-    resize: vertical;
+  .thread:focus-visible {
+    outline-offset: -3px;
   }
 
-  .primary {
-    margin-top: 1rem;
-    padding: 0.6rem 1.5rem;
-    border: 2px solid var(--ink);
-    background: var(--yellow);
-    color: var(--ink);
-    font-weight: 670;
-  }
-
-  .primary:hover {
-    text-decoration: underline;
-    text-decoration-thickness: 2px;
-    text-underline-offset: 4px;
-  }
-
-  .examples-title {
+  .chat :global(.message + .message) {
     margin-top: 1.75rem;
   }
 
-  .examples {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0.25rem 1.5rem;
+  .bubble {
+    position: relative;
+    width: fit-content;
+    max-width: 88%;
+    padding: 0.75rem 1.1rem;
+    border-radius: 1.35rem 1.35rem 1.35rem 0.3rem;
+    background: var(--bubble);
+    white-space: pre-wrap;
+    line-height: 1.6;
   }
 
-  .examples button {
-    padding-block: 0.35rem;
-    text-align: left;
-    text-decoration: underline;
-    text-decoration-color: var(--underline);
-    text-decoration-thickness: 2px;
-    text-underline-offset: 4px;
+  .chat :global(mark) {
+    border-radius: 0.2em;
+    background: none;
+    color: inherit;
   }
 
-  .examples button:hover {
-    text-decoration-thickness: 4px;
+  .chat :global(mark.towards) {
+    background: var(--spam-soft);
+    box-shadow: inset 0 -2px var(--spam), 0 0 0 0.12em var(--spam-soft);
+    font-weight: 750;
   }
 
-  .result > div {
-    margin-top: 2rem;
-    padding-top: 1.25rem;
-    border-top: 2px solid var(--text);
+  .chat :global(mark.away) {
+    text-decoration: underline dotted 2px var(--green);
+    text-underline-offset: 0.25em;
+  }
+
+  /* Room for the arrival animation, which is still running when the page scrolls here */
+  .message,
+  .answer {
+    scroll-margin-block: 1rem;
+  }
+
+  .answer {
+    margin-top: 0.85rem;
   }
 
   .verdict {
-    font-size: 1.875rem;
-    font-stretch: 84%;
-    font-weight: 700;
-    line-height: 1.15;
+    font-size: 1.5rem;
+    font-weight: 850;
+    letter-spacing: -0.01em;
+    line-height: 1.2;
   }
 
-  .bar {
+  .spam .verdict {
+    color: var(--spam);
+  }
+
+  .ham .verdict {
+    color: var(--green);
+  }
+
+  .plain .verdict {
+    font-size: 1.0625rem;
+    font-weight: 650;
+    letter-spacing: 0;
+  }
+
+  .gauge {
     position: relative;
-    height: 1.5rem;
-    margin-block: 1rem 0.5rem;
-    border: 2px solid var(--line);
+    height: 0.6rem;
+    margin: 0.9rem 0.5rem 2rem;
+    border-radius: 1rem;
+    background: var(--quiet);
   }
 
-  .fill {
+  .over {
     position: absolute;
     inset-block: 0;
-    left: 0;
-    min-width: 2px;
-    background: var(--yellow);
+    right: 0;
+    border-left: 4px solid var(--panel);
+    border-radius: 0 1rem 1rem 0;
+    background: var(--spam);
   }
 
-  .threshold {
+  .limit {
     position: absolute;
-    inset-block: -0.5rem;
-    border-left: 2px solid var(--text);
+    top: 0.85rem;
+    color: var(--muted);
+    font-size: 0.875rem;
+    line-height: 1.2;
+    transform: translateX(-50%);
   }
 
-  .result dl {
-    margin-block: 1.25rem 1rem;
+  .needle {
+    position: absolute;
+    top: 50%;
+    width: 1.35rem;
+    height: 1.35rem;
+    border: 4px solid var(--ink);
+    border-radius: 50%;
+    background: var(--panel);
+    transform: translate(-50%, -50%);
   }
 
-  .result dl > div {
+  .score {
+    color: var(--muted);
+    font-size: 0.9375rem;
+    line-height: 1.45;
+  }
+
+  .note:not(:empty) {
+    margin-top: 0.35rem;
+    line-height: 1.45;
+  }
+
+  .legend {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.25rem 1.25rem;
+    padding: 0.6rem 1.25rem;
+    border-top: 1px solid var(--rule);
+    color: var(--muted);
+    font-size: 0.9375rem;
+  }
+
+  .legend mark {
+    color: var(--ink);
+  }
+
+  .chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    padding: 0.35rem 1.25rem 0.85rem;
+  }
+
+  .chips button {
+    padding: 0.4rem 0.95rem;
+    border: 1.5px solid var(--green);
+    border-radius: 2rem;
+    background: none;
+    color: var(--green);
+    font-size: 0.9375rem;
+    font-weight: 700;
+    line-height: 1.35;
+  }
+
+  .chips button:hover {
+    background: var(--green);
+    color: var(--on-green);
+  }
+
+  form {
+    display: flex;
+    align-items: flex-end;
+    gap: 0.6rem;
+    padding-inline: 1.25rem;
+  }
+
+  textarea {
+    flex: 1;
+    min-width: 0;
+    padding: 0.6rem 1rem;
+    border: 1.5px solid var(--muted);
+    border-radius: 1.35rem;
+    background: var(--paper);
+    resize: none;
+  }
+
+  textarea::placeholder {
+    color: var(--muted);
+    opacity: 1;
+  }
+
+  form button {
+    padding: 0.7rem 1.35rem;
+    border: 0;
+    border-radius: 2rem;
+    background: var(--green);
+    color: var(--on-green);
+    font-weight: 800;
+  }
+
+  form button:hover {
+    background: var(--ink);
+    color: var(--paper);
+  }
+
+  .hint {
+    padding: 0.5rem 1.25rem 1.1rem;
+    color: var(--muted);
+    font-size: 0.875rem;
+    line-height: 1.45;
+  }
+
+  @media (pointer: coarse) {
+    .keys {
+      display: none;
+    }
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .message {
+      animation: arrive 0.28s cubic-bezier(0.2, 0.8, 0.3, 1);
+    }
+
+    @keyframes arrive {
+      from {
+        opacity: 0;
+        transform: translateY(0.75rem);
+      }
+    }
+  }
+
+  /* ---------- Outcome of the test ---------- */
+  h2 {
+    font-size: clamp(1.6rem, 3vw, 2.25rem);
+    line-height: 1.12;
+  }
+
+  .outcome {
     display: grid;
-    grid-template-columns: 15rem minmax(0, 1fr);
-    column-gap: 1rem;
+    grid-template-columns: minmax(0, 22rem) minmax(0, 1fr);
+    gap: 4rem;
+    align-items: center;
+    padding-bottom: 5.5rem;
   }
 
-  .result dd {
-    font-weight: 670;
+  .outcome p {
+    margin-top: 0.75rem;
+  }
+
+  .outcome ul {
+    margin-top: 1.5rem;
+  }
+
+  .outcome li {
+    display: grid;
+    grid-template-columns: 22px 2.75rem 1fr;
+    gap: 0.6rem;
+    align-items: center;
+    padding-block: 0.2rem;
+  }
+
+  .outcome b {
+    font-weight: 850;
+    font-variant-numeric: tabular-nums;
+    text-align: right;
+  }
+
+  .outcome svg {
+    display: block;
+  }
+
+  .field {
+    width: 100%;
+    height: auto;
+  }
+
+  .caught {
+    fill: var(--green);
+  }
+
+  .passed {
+    fill: var(--quiet);
+  }
+
+  .alarm {
+    fill: var(--spam);
+  }
+
+  .missed {
+    fill: var(--paper);
+    stroke: var(--spam);
+    stroke-width: 1.4;
+  }
+
+  /* ---------- Explanations ---------- */
+  .answers section {
+    display: grid;
+    grid-template-columns: minmax(0, 22rem) minmax(0, 42rem);
+    column-gap: 4rem;
+    padding-bottom: 3.25rem;
+  }
+
+  .answers p + p,
+  footer p {
+    margin-top: 0.9rem;
+  }
+
+  .compare {
+    margin-top: 2rem;
+    padding-block: 4rem;
+    background: #15382e;
+    color: #f7f4ea;
+  }
+
+  .compare .wrap {
+    display: grid;
+    grid-template-columns: minmax(0, 22rem) minmax(0, 42rem);
+    column-gap: 4rem;
+  }
+
+  .compare p {
+    margin-top: 1.25rem;
   }
 
   table {
     width: 100%;
-    margin-top: 3rem;
     border-collapse: collapse;
-    border-top: 2px solid var(--text);
+    font-variant-numeric: tabular-nums;
   }
 
   caption {
-    padding-bottom: 0.6rem;
-    font-weight: 670;
+    padding-bottom: 0.75rem;
     text-align: left;
   }
 
   th,
   td {
-    padding: 0.7rem 1rem 0.7rem 0;
-    border-bottom: 1px solid var(--hair);
-    font-weight: 400;
+    padding: 0.65rem 1rem 0.65rem 0;
+    border-bottom: 1px solid rgb(247 244 234 / 0.28);
+    font-weight: 500;
     text-align: left;
-    vertical-align: top;
+    vertical-align: bottom;
   }
 
-  thead th {
+  thead th,
+  tbody td {
+    font-weight: 800;
+  }
+
+  footer {
+    padding-block: 3rem 2.5rem;
     color: var(--muted);
-    font-size: 1rem;
+    font-size: 0.9375rem;
   }
 
-  .foot {
-    margin-top: 1.25rem;
-  }
-
-  .margin dl {
-    margin-top: 1.9rem;
-  }
-
-  .margin dl > div {
+  footer dl {
     display: grid;
-    grid-template-columns: 7rem 1fr;
-    column-gap: 1rem;
+    grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr));
+    gap: 1.25rem 2.5rem;
+    margin-bottom: 1.75rem;
   }
 
-  .margin dl > div + div {
-    margin-top: 0.4rem;
+  footer dt {
+    color: var(--ink);
+    font-weight: 800;
   }
 
-  .margin dd {
-    color: var(--text);
+  .links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.25rem 1.5rem;
   }
 
-  @media (max-width: 56.24rem) {
-    .page {
-      padding-block: 1.5rem 4rem;
-    }
-
-    h1 {
-      margin-block: 1rem 1.5rem;
-      hyphens: auto;
-    }
-
-    h2 {
-      font-size: 1.5rem;
-    }
-  }
-
-  @media (max-width: 37.5rem) {
-    .result dl > div {
+  @media (max-width: 60rem) {
+    .stage,
+    .outcome,
+    .answers section,
+    .compare .wrap {
       grid-template-columns: minmax(0, 1fr);
+      gap: 1.75rem;
     }
 
-    .result dl > div + div {
-      margin-top: 0.75rem;
+    .stage {
+      padding-block: 0.75rem 3.5rem;
+    }
+
+    .answers section,
+    .compare .wrap {
+      gap: 0.9rem;
+    }
+
+    .outcome {
+      padding-bottom: 3.5rem;
+    }
+
+    .intro p {
+      margin-top: 1rem;
+      font-size: 1.0625rem;
+    }
+
+    .chat {
+      width: 100%;
+      max-width: 34rem;
+      margin-inline: auto;
+    }
+  }
+
+  @media (max-width: 30rem) {
+    .chat {
+      width: auto;
+      margin-inline: -0.5rem;
+      border-radius: 1.6rem;
+    }
+
+    .thread {
+      height: 25rem;
+      padding: 1rem;
+    }
+
+    .bubble {
+      max-width: 96%;
+    }
+
+    .chips,
+    .legend,
+    .hint,
+    form {
+      padding-inline: 1rem;
     }
 
     th,
     td {
       padding-right: 0.6rem;
-      font-size: 1rem;
+    }
+  }
+
+  @media print {
+    .chat {
+      display: none;
     }
   }
 </style>
