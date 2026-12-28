@@ -32,7 +32,7 @@ export const en: Dict = {
   projects: {
     title: 'Projects',
     intro:
-      'Five case studies, five live demos: from full-stack development to quality assurance and cybersecurity. The diagrams are simplified architecture schematics of the actual code.',
+      'Five case studies, six live demos: from full-stack development to quality assurance and cybersecurity. The diagrams are simplified architecture schematics of the actual code.',
     archiveTitle: 'More work',
     listTitle: 'Other university projects',
     figure: 'Fig.',
@@ -77,22 +77,27 @@ export const en: Dict = {
         architecture:
           'React 18 frontend with 13 independent state providers (Context API, e.g. for authentication, cart, wishlist and catalog), combined multi-criteria filtering (min/max price, platform, genre, search) and admin tables built with @tanstack/react-table v8 (column sorting, global filter, pagination) and react-hook-form. RESTful backend in Node.js/Express.js connected to MySQL through a connection pool, JWT authentication in HTTP cookies, bcryptjs password hashing, server-side schema validation with Zod for account and checkout data, and image storage in Cloudinary. The simulated checkout writes order, line items and shipping in one transaction.',
         outcome:
-          'Data integrity across 17 relational MySQL tables: Zod validates account and checkout data in the API, 18 SQL triggers (BEFORE INSERT) clean text input with TRIM. Tests cover roles, rollback and stock conflicts and run in CI. Cart and wishlist are stored per user in the database.',
+          'Data integrity across 17 relational MySQL tables: Zod validates account and checkout data in the API, and Express middleware trims leading and trailing spaces from all text fields except passwords. Tests cover roles, rollback and stock conflicts and run in CI. Cart and wishlist are stored per user in the database.',
         stack: ['React 18', 'Vite', 'Tailwind CSS', 'TanStack Table v8', 'React Hook Form', 'Node.js', 'Express.js', 'MySQL', 'REST API', 'JWT', 'bcryptjs', 'Zod', 'Cloudinary'],
-        links: [{ kind: 'repo', label: 'Repository on GitHub', href: REPOS.shop }],
+        links: [
+          { kind: 'demo', label: 'Live demo', href: REPOS.shopDemo },
+          { kind: 'repo', label: 'Repository on GitHub', href: REPOS.shop },
+        ],
+        note: 'The live demo is a fictitious store in Spanish: no sign-up, no real payment, and fictitious customer data. Its admin area is read-only.',
         specsTitle: 'Technical details from the code',
         specs: [
           'client/src/context/: 13 providers (AuthContext, CarritoContext, WishlistContext, ProductosContext …)',
           'client/src/pages/crud/: getSortedRowModel, getFilteredRowModel, getPaginationRowModel, globalFilter',
           'server/middlewares/validateToken.js: authRequired guards private routes; requireRole.js reads the role from MySQL on every request',
-          'server/sql/: 17 tables, 18 “BEFORE INSERT … TRIM()” triggers',
+          'server/setup.js: creates the 17 tables and adds sample data if the store is empty',
+          'Live demo: Vercel Functions and TiDB Cloud (MySQL-compatible) over TLS; the server refuses every change except cart, wishlist and test purchases',
           'Secrets via environment variables (.env.example), never in the repository',
         ],
         diagram: 'shop',
-        diagramLabels: { store: 'Storefront', storeSub: 'filters, cart, wishlist', admin: 'Admin dashboard', adminSub: 'CRUD, protected', api: 'REST API', apiSub: 'JWT, Zod, bcryptjs', db: 'MySQL', dbSub: '17 tables, 18 triggers', img: 'Cloudinary', imgSub: 'product images' },
+        diagramLabels: { store: 'Storefront', storeSub: 'filters, cart, wishlist', admin: 'Admin dashboard', adminSub: 'CRUD, protected', api: 'REST API', apiSub: 'JWT, Zod, bcryptjs', db: 'MySQL', dbSub: '17 tables', img: 'Cloudinary', imgSub: 'product images' },
         diagramTitle: 'Architecture: React client, Express REST API, MySQL and Cloudinary',
         diagramDesc:
-          'Three layers: React 18 client with storefront, multi-filter and admin CRUD (TanStack Table, 13 contexts); Express REST API with JWT cookie auth, Zod validation and bcryptjs; persistence in MySQL (17 tables, 18 triggers) and media in Cloudinary.',
+          'Three layers: React 18 client with storefront, multi-filter and admin CRUD (TanStack Table, 13 contexts); Express REST API with JWT cookie auth, Zod validation and bcryptjs; persistence in MySQL (17 tables) and media in Cloudinary.',
       },
       {
         id: 'tud',
@@ -761,6 +766,7 @@ export const en: Dict = {
         heading: '5. External links',
         paragraphs: [
           'This website contains links to external services (e.g. GitHub, LinkedIn, Netlify). Data is only transferred when you click such a link. The respective providers are responsible for their own data processing.',
+          'The linked store demo (tienda-videojuegos-demo.vercel.app) is run by me, also on Vercel. When you enter it, it sets one strictly necessary session cookie (24 hours). When you enter as a customer, a randomly generated, fictitious visitor and its cart, wishlist and test orders are stored in a TiDB Cloud database (Frankfurt region). A daily clean-up removes all visitors older than 24 hours together with this data. No personal details are needed.',
         ],
       },
       {

@@ -9,6 +9,7 @@ export const PROFILE = {
 
 export const REPOS = {
   shop: 'https://github.com/ajlittlebro/PWEB-APP-TIENDA',
+  shopDemo: 'https://tienda-videojuegos-demo.vercel.app/',
   ajschool: 'https://theajschool.web.app/',
   boardGame: 'https://github.com/ajlittlebro/Juego-De-Mesa-Pensamiento-Creativo',
   boardGameDemo: 'https://pensamiento-fimenio.netlify.app/',

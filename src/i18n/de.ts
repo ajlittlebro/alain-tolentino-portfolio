@@ -32,7 +32,7 @@ export const de: Dict = {
   projects: {
     title: 'Projekte',
     intro:
-      'Fünf Fallstudien, fünf Live-Demos: von Full-Stack-Entwicklung über Qualitätssicherung bis Cybersicherheit. Die Diagramme sind vereinfachte Architekturschemata des tatsächlichen Codes.',
+      'Fünf Fallstudien, sechs Live-Demos: von Full-Stack-Entwicklung über Qualitätssicherung bis Cybersicherheit. Die Diagramme sind vereinfachte Architekturschemata des tatsächlichen Codes.',
     archiveTitle: 'Weitere Arbeiten',
     listTitle: 'Weitere Studienprojekte',
     figure: 'Abb.',
@@ -77,22 +77,27 @@ export const de: Dict = {
         architecture:
           'React-18-Frontend mit 13 unabhängigen State-Providern (Context API, u. a. für Authentifizierung, Warenkorb, Wishlist und Katalog), kombinierter Mehrfachfilterung (Preis min./max., Plattform, Genre, Suche) sowie Admin-Tabellen mit @tanstack/react-table v8 (Spaltensortierung, globaler Filter, Paginierung) und react-hook-form. RESTful Backend in Node.js/Express.js über einen Connection-Pool an MySQL, JWT-Authentifizierung in HTTP-Cookies, Passwort-Hashing mit bcryptjs, serverseitige Schemavalidierung mit Zod für Konto und Kasse sowie Bildspeicherung in Cloudinary. Der simulierte Checkout schreibt Bestellung, Positionen und Versand in einer Transaktion.',
         outcome:
-          'Datenintegrität in 17 relationalen MySQL-Tabellen: Zod prüft Konto- und Kassendaten in der API, 18 SQL-Trigger (BEFORE INSERT) bereinigen Texteingaben per TRIM. Tests decken Rollen, Rollback und Bestandskonflikte ab und laufen in der CI. Warenkorb und Wishlist werden pro Nutzer in der Datenbank gespeichert.',
+          'Datenintegrität in 17 relationalen MySQL-Tabellen: Zod prüft Konto- und Kassendaten in der API, eine Express-Middleware entfernt Leerzeichen am Anfang und Ende aller Textfelder außer Passwörtern. Tests decken Rollen, Rollback und Bestandskonflikte ab und laufen in der CI. Warenkorb und Wishlist werden pro Nutzer in der Datenbank gespeichert.',
         stack: ['React 18', 'Vite', 'Tailwind CSS', 'TanStack Table v8', 'React Hook Form', 'Node.js', 'Express.js', 'MySQL', 'REST API', 'JWT', 'bcryptjs', 'Zod', 'Cloudinary'],
-        links: [{ kind: 'repo', label: 'Repository auf GitHub', href: REPOS.shop }],
+        links: [
+          { kind: 'demo', label: 'Live-Demo', href: REPOS.shopDemo },
+          { kind: 'repo', label: 'Repository auf GitHub', href: REPOS.shop },
+        ],
+        note: 'Die Live-Demo ist ein fiktiver Shop auf Spanisch: ohne Registrierung, ohne echte Zahlung, mit fiktiven Kundendaten. Der Admin-Bereich ist dort schreibgeschützt.',
         specsTitle: 'Technische Details aus dem Code',
         specs: [
           'client/src/context/: 13 Provider (AuthContext, CarritoContext, WishlistContext, ProductosContext …)',
           'client/src/pages/crud/: getSortedRowModel, getFilteredRowModel, getPaginationRowModel, globalFilter',
           'server/middlewares/validateToken.js: authRequired schützt private Routen; requireRole.js liest die Rolle bei jeder Anfrage aus MySQL',
-          'server/sql/: 17 Tabellen, 18 Trigger „BEFORE INSERT … TRIM()“',
+          'server/setup.js: legt die 17 Tabellen an und ergänzt Beispieldaten, wenn der Shop leer ist',
+          'Live-Demo: Vercel Functions und TiDB Cloud (MySQL-kompatibel), Verbindung per TLS; der Server lehnt alle Änderungen außer Warenkorb, Wishlist und Testkauf ab',
           'Secrets über Umgebungsvariablen (.env.example), nicht im Repository',
         ],
         diagram: 'shop',
-        diagramLabels: { store: 'Storefront', storeSub: 'Filter, Warenkorb, Wishlist', admin: 'Admin-Dashboard', adminSub: 'CRUD, geschützt', api: 'REST-API', apiSub: 'JWT, Zod, bcryptjs', db: 'MySQL', dbSub: '17 Tabellen, 18 Trigger', img: 'Cloudinary', imgSub: 'Produktbilder' },
+        diagramLabels: { store: 'Storefront', storeSub: 'Filter, Warenkorb, Wishlist', admin: 'Admin-Dashboard', adminSub: 'CRUD, geschützt', api: 'REST-API', apiSub: 'JWT, Zod, bcryptjs', db: 'MySQL', dbSub: '17 Tabellen', img: 'Cloudinary', imgSub: 'Produktbilder' },
         diagramTitle: 'Architektur: React-Client, Express-REST-API, MySQL und Cloudinary',
         diagramDesc:
-          'Drei Schichten: React-18-Client mit Storefront, Mehrfachfilter und Admin-CRUD (TanStack Table, 13 Contexts); Express-REST-API mit JWT-Cookie-Auth, Zod-Validierung und bcryptjs; Persistenz in MySQL (17 Tabellen, 18 Trigger) und Medien in Cloudinary.',
+          'Drei Schichten: React-18-Client mit Storefront, Mehrfachfilter und Admin-CRUD (TanStack Table, 13 Contexts); Express-REST-API mit JWT-Cookie-Auth, Zod-Validierung und bcryptjs; Persistenz in MySQL (17 Tabellen) und Medien in Cloudinary.',
       },
       {
         id: 'tud',
@@ -764,6 +769,7 @@ export const de: Dict = {
         heading: '5. Externe Links',
         paragraphs: [
           'Diese Website enthält Links zu externen Angeboten (z. B. GitHub, LinkedIn, Netlify). Daten werden erst übertragen, wenn Sie einen solchen Link anklicken. Für die dortige Datenverarbeitung sind die jeweiligen Anbieter verantwortlich.',
+          'Die verlinkte Shop-Demo (tienda-videojuegos-demo.vercel.app) betreibe ich selbst, ebenfalls bei Vercel. Beim Einstieg setzt sie ein technisch notwendiges Sitzungs-Cookie (24 Stunden). Beim Einstieg als Kunde werden ein zufällig erzeugter, fiktiver Besucher sowie Warenkorb, Wishlist und Testbestellungen in einer Datenbank bei TiDB Cloud (Region Frankfurt) gespeichert. Ein täglicher Löschlauf entfernt alle Besucher, die älter als 24 Stunden sind, samt diesen Daten. Persönliche Angaben sind nicht nötig.',
         ],
       },
       {
