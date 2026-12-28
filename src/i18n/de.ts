@@ -117,9 +117,9 @@ export const de: Dict = {
         ],
         diagram: 'tud',
         diagramLabels: { queue: 'Warteschlange', a: 'Farbe A', b: 'Farbe B' },
-        diagramTitle: 'Doppelpanel: interaktive SVG-Datenvisualisierung und gefärbtes Petri-Netz',
+        diagramTitle: 'Gefärbtes Petri-Netz',
         diagramDesc:
-          'Links ein interaktives SVG-Balkendiagramm aus XML-Daten (WME, 60 Stunden); rechts ein gefärbtes Petri-Netz mit den Stellen P1 und P2, den Transitionen T1 und T2, gerichteten Kanten und Marken (Softwaretechnologie II).',
+          'Die Stellen P1 und P2 sind über die Transitionen T1 und T2 zu einem Kreislauf verbunden. In P1 liegen drei Marken in zwei Farben, in P2 liegt eine.',
       },
       {
         id: 'soc',
@@ -147,7 +147,7 @@ export const de: Dict = {
         diagramLabels: { sysmon: 'Endpoint-Sensorik', wazuh: 'SIEM, eigene Regeln', shuffle: 'Workflow', thehive: 'dokumentierter Fall', ioc: 'Indikator wird geprüft' },
         diagramTitle: 'Detektions- und Reaktionskette des SOC',
         diagramDesc:
-          'Ablaufdiagramm von Sysmon über Wazuh und Shuffle zu TheHive, mit VirusTotal als seitlichem Anreicherungsschritt, einer Beispielregel für mimikatz.exe sowie den Rahmenwerken MITRE ATT&CK, NIST und IDS/IPS.',
+          'Sysmon meldet an Wazuh, Wazuh löst einen Workflow in Shuffle aus, Shuffle legt den Fall in TheHive an. Dazwischen fragt Shuffle VirusTotal ab und erhält eine Antwort zurück.',
       },
       {
         id: 'qa',
@@ -179,7 +179,7 @@ export const de: Dict = {
         diagramLabels: { tests: '107 Zeilen Tests', impl: '81 Zeilen Implementierung', unit: 'Unit-Tests', assert: 'Assertions', coverage: 'Coverage', static: 'statische Analyse' },
         diagramTitle: 'Qualitätskette im Maven-Build und Testumfang',
         diagramDesc:
-          'Links die vierstufige Maven-Pipeline von JUnit Jupiter über AssertJ und JaCoCo zu SpotBugs; rechts das Verhältnis von 107 Zeilen Testcode zu 81 Zeilen Implementierung sowie die API-Verifikation mit Postman gegen die REST-API.',
+          'Zwei Balken im gleichen Maßstab: 107 Zeilen Tests und 81 Zeilen Implementierung. Darunter die vier Stufen im Build: JUnit, AssertJ, JaCoCo und SpotBugs.',
       },
     ],
     privacyNote:

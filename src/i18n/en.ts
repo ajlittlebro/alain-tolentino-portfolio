@@ -117,9 +117,9 @@ export const en: Dict = {
         ],
         diagram: 'tud',
         diagramLabels: { queue: 'queue', a: 'colour A', b: 'colour B' },
-        diagramTitle: 'Dual panel: interactive SVG data visualization and a Colored Petri Net',
+        diagramTitle: 'Coloured Petri net',
         diagramDesc:
-          'Left: an interactive SVG bar chart driven by XML data (WME, 60 hours); right: a Colored Petri Net with places P1 and P2, transitions T1 and T2, directed arcs and tokens (Softwaretechnologie II).',
+          'The places P1 and P2 are connected in a loop through the transitions T1 and T2. P1 holds three tokens in two colours, P2 holds one.',
       },
       {
         id: 'soc',
@@ -147,7 +147,7 @@ export const en: Dict = {
         diagramLabels: { sysmon: 'endpoint telemetry', wazuh: 'SIEM, custom rules', shuffle: 'workflow', thehive: 'documented case', ioc: 'indicator is checked' },
         diagramTitle: 'SOC detection and response chain',
         diagramDesc:
-          'Flow diagram from Sysmon through Wazuh and Shuffle to TheHive, with VirusTotal as a side enrichment step, a sample rule for mimikatz.exe, and the MITRE ATT&CK, NIST and IDS/IPS frameworks.',
+          'Sysmon reports to Wazuh, Wazuh triggers a workflow in Shuffle, Shuffle opens the case in TheHive. In between, Shuffle queries VirusTotal and receives an answer.',
       },
       {
         id: 'qa',
@@ -179,7 +179,7 @@ export const en: Dict = {
         diagramLabels: { tests: '107 lines of tests', impl: '81 lines of implementation', unit: 'unit tests', assert: 'assertions', coverage: 'coverage', static: 'static analysis' },
         diagramTitle: 'Quality chain in the Maven build and test volume',
         diagramDesc:
-          'On the left, the four-stage Maven pipeline from JUnit Jupiter through AssertJ and JaCoCo to SpotBugs; on the right, the ratio of 107 lines of test code to 81 lines of implementation, and API verification with Postman against the REST API.',
+          'Two bars at the same scale: 107 lines of tests and 81 lines of implementation. Below them the four steps in the build: JUnit, AssertJ, JaCoCo and SpotBugs.',
       },
     ],
     privacyNote:
