@@ -10,6 +10,8 @@ const PAGES = [
   { name: 'Nota layout-shift (en)', path: '/en/notes/layout-shift/', status: 200 },
   { name: 'Demo spam (de)', path: '/demos/spam-erkennung/', status: 200 },
   { name: 'Demo spam (en)', path: '/en/demos/spam-detection/', status: 200 },
+  { name: 'Demo SOC (de)', path: '/demos/soc-regeln/', status: 200 },
+  { name: 'Demo SOC (en)', path: '/en/demos/soc-rules/', status: 200 },
   { name: '404', path: '/diese-seite-gibt-es-nicht/', status: 404 },
 ];
 

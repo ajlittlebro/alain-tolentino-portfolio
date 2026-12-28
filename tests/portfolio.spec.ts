@@ -10,6 +10,8 @@ const PATHS = [
   '/en/notes/layout-shift/',
   '/demos/spam-erkennung/',
   '/en/demos/spam-detection/',
+  '/demos/soc-regeln/',
+  '/en/demos/soc-rules/',
 ];
 
 /** Reads the gitignored list of strings that must never appear on the site. */

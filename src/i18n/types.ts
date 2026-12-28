@@ -166,6 +166,31 @@ export interface Dict {
     privacyLink: string;
     meta: { term: string; value: string }[];
   };
+  socDemo: {
+    back: string;
+    title: string;
+    metaDescription: string;
+    simulation: string;
+    heading: string;
+    lead: string;
+    noScript: string;
+    ruleset: Record<'legend' | 'original' | 'corrected', string>;
+    list: string;
+    count: string;
+    events: Record<string, string>;
+    sources: Record<string, string>;
+    event: string;
+    editHint: string;
+    reset: string;
+    verdict: Record<'fires' | 'none' | 'level' | 'medium' | 'high' | 'critical' | 'original' | 'closest' | 'nothingClose', string>;
+    condition: Record<'met' | 'unmet' | 'exception' | 'exceptionUnmet' | 'parent' | 'empty', string>;
+    chain: Record<'title' | 'none' | 'wazuh' | 'shuffle' | 'file' | 'noFile' | 'thehive' | 'caseTitle' | 'severity' | 'tags', string>;
+    versions: Record<'title' | 'text' | 'original' | 'renumbered' | 'corrected' | 'hit' | 'miss', string>;
+    rules: { title: string; text: string; before: string; now: string; show: string; items: Record<string, { name: string; before: string; now: string }> };
+    sections: { heading: string; paragraphs: string[] }[];
+    privacyLink: string;
+    meta: { term: string; value: string }[];
+  };
   privacy: {
     title: string;
     metaDescription: string;

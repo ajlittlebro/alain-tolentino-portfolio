@@ -1,0 +1,152 @@
+---
+/** Interactive simulation of the SOC rules, laid out as an analyst console. It has its own look, separate from the portfolio. */
+import DemoBase from '../layouts/DemoBase.astro';
+import '../styles/soc-demo.css';
+import data from '../assets/soc/soc.json';
+import { getDict, PROFILE, ROUTES, type Lang } from '../i18n';
+
+interface Props {
+  lang: Lang;
+}
+const { lang } = Astro.props;
+const dict = getDict(lang);
+const t = dict.socDemo;
+const other: Lang = lang === 'de' ? 'en' : 'de';
+const fill = (text: string) => text.replace('{events}', `${data.tested}`).replace('{wazuh}', data.wazuh);
+
+const names = Object.fromEntries(Object.entries(t.rules.items).map(([id, r]) => [id, r.name]));
+const labels = { names, count: t.count, sources: t.sources, verdict: t.verdict, condition: t.condition, chain: t.chain };
+const versions = (['original', 'renumbered', 'corrected'] as const).map((key) => {
+  const hits: number[] = data.hits[key];
+  return { key, label: t.versions[key], hits };
+});
+---
+
+<DemoBase lang={lang} route="socDemo" title={`${t.title} – Alain Tolentino`} description={t.metaDescription} themeColor="#1b2229">
+  <header class="top">
+    <a href={ROUTES.home[lang]}>{t.back}</a>
+    <a href={ROUTES.socDemo[other]} hreflang={other} lang={other}>{dict.nav.switchTo}</a>
+  </header>
+
+  <main id="main">
+    <div class="intro">
+      <h1>{t.heading}</h1>
+      <p>{t.lead}</p>
+      <noscript><p class="noscript">{t.noScript}</p></noscript>
+    </div>
+
+    <div class="console needs-js" data-console data-labels={JSON.stringify(labels)}>
+      <div class="bar">
+        <p>{t.simulation}</p>
+        <fieldset>
+          <legend>{t.ruleset.legend}</legend>
+          <label><input type="radio" name="ruleset" value="original" /> {t.ruleset.original}</label>
+          <label><input type="radio" name="ruleset" value="corrected" checked /> {t.ruleset.corrected}</label>
+        </fieldset>
+      </div>
+
+      <section class="log" aria-labelledby="log">
+        <h2 id="log">{t.list}</h2>
+        <p data-count></p>
+        <ul>
+          {data.events.map((e, i) => (
+            <li>
+              <button type="button" data-event aria-pressed={i === 0 ? 'true' : 'false'}>
+                <span>{t.events[e.id]}</span>
+                <span class="tag" data-tag aria-hidden="true"></span>
+                <span class="sr-only" data-spoken></span>
+              </button>
+            </li>
+          ))}
+        </ul>
+      </section>
+
+      <div class="detail" data-detail>
+        <section class="event" aria-labelledby="event">
+          <h2 id="event" tabindex="-1">{t.event}</h2>
+          <p data-source></p>
+          <div class="fields" data-fields></div>
+          <p class="hint">{t.editHint}</p>
+          <button type="button" class="reset" data-reset hidden>{t.reset}</button>
+        </section>
+        <div class="result">
+          <section class="verdict" data-verdict></section>
+          <section class="chain">
+            <h2>{t.chain.title}</h2>
+            <div data-chain></div>
+          </section>
+        </div>
+      </div>
+      <p class="sr-only" role="status" data-status></p>
+    </div>
+
+    <section class="versions" aria-labelledby="versions">
+      <div>
+        <h2 id="versions">{t.versions.title}</h2>
+        <p>{fill(t.versions.text)}</p>
+      </div>
+      <dl>
+        {versions.map((v) => (
+          <div>
+            <dt>{v.label}</dt>
+            <dd>
+              <b>{v.hits.length} / {data.rules.length}</b>
+              {v.hits.length > 0 && <em class="sr-only">{t.versions.hit}: {v.hits.join(', ')}</em>}
+              <span aria-hidden="true">{data.rules.map((r) => <i class={v.hits.includes(r.id) ? 'hit' : ''} title={`${r.id}: ${v.hits.includes(r.id) ? t.versions.hit : t.versions.miss}`} />)}</span>
+            </dd>
+          </div>
+        ))}
+      </dl>
+    </section>
+
+    <section class="rules" aria-labelledby="rules">
+      <div>
+        <h2 id="rules">{t.rules.title}</h2>
+        <p>{t.rules.text}</p>
+      </div>
+      <ol>
+        {data.rules.map((r, i) => {
+          const text = t.rules.items[r.id];
+          return (
+            <li>
+              <h3><span>{r.id}</span> {text.name}</h3>
+              <dl>
+                <div><dt>{t.rules.before}</dt><dd>{text.before}</dd></div>
+                <div><dt>{t.rules.now}</dt><dd>{text.now}</dd></div>
+              </dl>
+              <details>
+                <summary>{t.rules.show.replace('{id}', `${r.id}`)}</summary>
+                <div>
+                  <figure><figcaption>{t.rules.before}</figcaption><pre lang="en"><code>{data.original[i].xml}</code></pre></figure>
+                  <figure><figcaption>{t.rules.now}</figcaption><pre lang="en"><code>{r.xml}</code></pre></figure>
+                </div>
+              </details>
+            </li>
+          );
+        })}
+      </ol>
+    </section>
+
+    <div class="notes">
+      {t.sections.map((s) => (
+        <section>
+          <h2>{s.heading}</h2>
+          {s.paragraphs.map((p) => <p>{fill(p)}</p>)}
+        </section>
+      ))}
+    </div>
+  </main>
+
+  <footer>
+    <dl>{t.meta.map((m) => <div><dt>{m.term}</dt><dd>{m.value}</dd></div>)}</dl>
+    <p>
+      <span>© {new Date().getFullYear()} Alain Tolentino</span>
+      <a href={PROFILE.github}>GitHub</a>
+      <a href={ROUTES.privacy[lang]}>{t.privacyLink}</a>
+    </p>
+  </footer>
+</DemoBase>
+
+<script>
+  import '../scripts/soc-demo.ts';
+</script>

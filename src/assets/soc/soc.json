@@ -1,0 +1,928 @@
+{
+ "wazuh": "4.12.0",
+ "tested": 63,
+ "wrong": 0,
+ "hits": {
+  "original": [],
+  "renumbered": [
+   100010,
+   100021,
+   100041,
+   100050,
+   100070,
+   100071
+  ],
+  "corrected": [
+   100010,
+   100011,
+   100020,
+   100021,
+   100030,
+   100031,
+   100040,
+   100041,
+   100050,
+   100051,
+   100060,
+   100061,
+   100070,
+   100071
+  ]
+ },
+ "parents": {
+  "61603": {
+   "source": "sysmon1"
+  },
+  "61613": {
+   "source": "sysmon11"
+  },
+  "92300": {
+   "source": "sysmon13",
+   "field": "win.eventdata.targetObject",
+   "pattern": "(?i)SOFTWARE\\\\\\\\(WOW6432NODE\\\\\\\\M|M)ICROSOFT\\\\\\\\WINDOW(S|S NT)\\\\\\\\CURRENTVERSION\\\\\\\\(RUN|TERMINAL SERVER\\\\\\\\INSTALL\\\\\\\\SOFTWARE\\\\\\\\MICROSOFT\\\\\\\\WINDOWS\\\\\\\\CURRENTVERSION\\\\\\\\RUN)"
+  },
+  "60103": {
+   "source": "security4663"
+  },
+  "61071": {
+   "source": "mssql18456"
+  },
+  "31103": {
+   "source": "iis",
+   "field": "url",
+   "words": [
+    "=select%20",
+    "select+",
+    "insert%20",
+    "%20from%20",
+    "%20where%20",
+    "union%20",
+    "union+",
+    "where+",
+    "null,null",
+    "xp_cmdshell"
+   ]
+  }
+ },
+ "rules": [
+  {
+   "id": 100010,
+   "level": 12,
+   "parent": "61603",
+   "conditions": [
+    {
+     "field": "win.eventdata.originalFileName",
+     "pattern": "(?i)^(mimikatz\\.exe|procdump(64)?(\\.exe)?)$"
+    }
+   ],
+   "description": "Healthcare - Credential dumping tool: $(win.eventdata.originalFileName)",
+   "mitre": [
+    "T1003.001"
+   ],
+   "groups": [
+    "credential_access"
+   ],
+   "xml": "<rule id=\"100010\" level=\"12\">\n  <if_sid>61603</if_sid>\n  <field name=\"win.eventdata.originalFileName\" type=\"pcre2\">(?i)^(mimikatz\\.exe|procdump(64)?(\\.exe)?)$</field>\n  <description>Healthcare - Credential dumping tool: $(win.eventdata.originalFileName)</description>\n  <mitre>\n    <id>T1003.001</id>\n  </mitre>\n  <group>healthcare_security,credential_access,</group>\n</rule>"
+  },
+  {
+   "id": 100011,
+   "level": 15,
+   "parent": "61603",
+   "conditions": [
+    {
+     "field": "win.eventdata.commandLine",
+     "pattern": "(?i)(vssadmin(\\.exe)?[\\\\\"]*\\s+delete\\s+shadows|wmic(\\.exe)?[\\\\\"]*\\s+shadowcopy\\s+delete|wbadmin(\\.exe)?[\\\\\"]*\\s+delete\\s+(catalog|systemstatebackup)|bcdedit(\\.exe)?[\\\\\"]*\\s.*recoveryenabled\\s+no)"
+    }
+   ],
+   "description": "Healthcare - Deletion of backups requested, typical of ransomware: $(win.eventdata.commandLine)",
+   "mitre": [
+    "T1490"
+   ],
+   "groups": [
+    "ransomware"
+   ],
+   "xml": "<rule id=\"100011\" level=\"15\">\n  <if_sid>61603</if_sid>\n  <field name=\"win.eventdata.commandLine\" type=\"pcre2\">(?i)(vssadmin(\\.exe)?[\\\\\"]*\\s+delete\\s+shadows|wmic(\\.exe)?[\\\\\"]*\\s+shadowcopy\\s+delete|wbadmin(\\.exe)?[\\\\\"]*\\s+delete\\s+(catalog|systemstatebackup)|bcdedit(\\.exe)?[\\\\\"]*\\s.*recoveryenabled\\s+no)</field>\n  <description>Healthcare - Deletion of backups requested, typical of ransomware: $(win.eventdata.commandLine)</description>\n  <mitre>\n    <id>T1490</id>\n  </mitre>\n  <group>healthcare_security,ransomware,</group>\n</rule>"
+  },
+  {
+   "id": 100020,
+   "level": 10,
+   "parent": "60103",
+   "conditions": [
+    {
+     "field": "win.system.eventID",
+     "pattern": "^4663$"
+    },
+    {
+     "field": "win.eventdata.objectName",
+     "pattern": "(?i)\\\\\\\\(medical_records|patient_data|health_records|prescriptions|diagnostic_images)(\\\\\\\\|$)"
+    },
+    {
+     "field": "win.eventdata.processName",
+     "pattern": "(?i)\\\\\\\\MedCare\\\\\\\\MedCareApp\\.exe$",
+     "negate": true
+    }
+   ],
+   "description": "Healthcare - Medical data opened outside the application: $(win.eventdata.objectName) by $(win.eventdata.processName)",
+   "mitre": [
+    "T1005"
+   ],
+   "groups": [
+    "data_protection"
+   ],
+   "xml": "<rule id=\"100020\" level=\"10\">\n  <if_sid>60103</if_sid>\n  <field name=\"win.system.eventID\">^4663$</field>\n  <field name=\"win.eventdata.objectName\" type=\"pcre2\">(?i)\\\\\\\\(medical_records|patient_data|health_records|prescriptions|diagnostic_images)(\\\\\\\\|$)</field>\n  <field name=\"win.eventdata.processName\" type=\"pcre2\" negate=\"yes\">(?i)\\\\\\\\MedCare\\\\\\\\MedCareApp\\.exe$</field>\n  <description>Healthcare - Medical data opened outside the application: $(win.eventdata.objectName) by $(win.eventdata.processName)</description>\n  <mitre>\n    <id>T1005</id>\n  </mitre>\n  <group>healthcare_security,data_protection,</group>\n</rule>"
+  },
+  {
+   "id": 100021,
+   "level": 12,
+   "parent": "61603",
+   "conditions": [
+    {
+     "field": "win.eventdata.image",
+     "pattern": "(?i)\\\\\\\\(sqlcmd|bcp|powershell|pwsh|cmd)\\.exe$"
+    },
+    {
+     "field": "win.eventdata.commandLine",
+     "pattern": "(?i)^(?=.*(patients|medical|prescriptions|health_records))(?=.*(\\bselect\\b.+\\bfrom\\b|\\bbackup\\s+database\\b|\\bout\\b|\\bqueryout\\b|\\bout-file\\b|\\bexport-csv\\b|\\s\\Wgt;))"
+    }
+   ],
+   "description": "Healthcare - Medical data queried or exported from the command line: $(win.eventdata.commandLine)",
+   "mitre": [
+    "T1213"
+   ],
+   "groups": [
+    "data_exfiltration"
+   ],
+   "xml": "<rule id=\"100021\" level=\"12\">\n  <if_sid>61603</if_sid>\n  <field name=\"win.eventdata.image\" type=\"pcre2\">(?i)\\\\\\\\(sqlcmd|bcp|powershell|pwsh|cmd)\\.exe$</field>\n  <field name=\"win.eventdata.commandLine\" type=\"pcre2\">(?i)^(?=.*(patients|medical|prescriptions|health_records))(?=.*(\\bselect\\b.+\\bfrom\\b|\\bbackup\\s+database\\b|\\bout\\b|\\bqueryout\\b|\\bout-file\\b|\\bexport-csv\\b|\\s\\Wgt;))</field>\n  <description>Healthcare - Medical data queried or exported from the command line: $(win.eventdata.commandLine)</description>\n  <mitre>\n    <id>T1213</id>\n  </mitre>\n  <group>healthcare_security,data_exfiltration,</group>\n</rule>"
+  },
+  {
+   "id": 100030,
+   "level": 10,
+   "parent": "61071",
+   "conditions": [
+    {
+     "field": "win.eventdata.data",
+     "pattern": "(?i)^(sa|guest|anonymous)(,|$)"
+    }
+   ],
+   "description": "Healthcare - Failed SQL Server login with a commonly tried account name: $(win.eventdata.data)",
+   "mitre": [
+    "T1078.001"
+   ],
+   "groups": [
+    "sql_protection"
+   ],
+   "xml": "<rule id=\"100030\" level=\"10\">\n  <if_sid>61071</if_sid>\n  <field name=\"win.eventdata.data\" type=\"pcre2\">(?i)^(sa|guest|anonymous)(,|$)</field>\n  <description>Healthcare - Failed SQL Server login with a commonly tried account name: $(win.eventdata.data)</description>\n  <mitre>\n    <id>T1078.001</id>\n  </mitre>\n  <group>healthcare_security,sql_protection,</group>\n</rule>"
+  },
+  {
+   "id": 100031,
+   "level": 10,
+   "parent": "61603",
+   "conditions": [
+    {
+     "field": "win.eventdata.image",
+     "pattern": "(?i)\\\\\\\\(sc|net)\\.exe$"
+    },
+    {
+     "field": "win.eventdata.commandLine",
+     "pattern": "(?i)^(?=.*\\s(stop|delete|disabled)\\b)(?=.*\\b(W3SVC|MSSQL\\w*|SQLSERVERAGENT|WinDefend|WazuhSvc|Sysmon(64)?)\\b)"
+    }
+   ],
+   "description": "Healthcare - Stopping or disabling a critical service requested: $(win.eventdata.commandLine)",
+   "mitre": [
+    "T1489",
+    "T1562.001"
+   ],
+   "groups": [
+    "service_protection"
+   ],
+   "xml": "<rule id=\"100031\" level=\"10\">\n  <if_sid>61603</if_sid>\n  <field name=\"win.eventdata.image\" type=\"pcre2\">(?i)\\\\\\\\(sc|net)\\.exe$</field>\n  <field name=\"win.eventdata.commandLine\" type=\"pcre2\">(?i)^(?=.*\\s(stop|delete|disabled)\\b)(?=.*\\b(W3SVC|MSSQL\\w*|SQLSERVERAGENT|WinDefend|WazuhSvc|Sysmon(64)?)\\b)</field>\n  <description>Healthcare - Stopping or disabling a critical service requested: $(win.eventdata.commandLine)</description>\n  <mitre>\n    <id>T1489</id>\n    <id>T1562.001</id>\n  </mitre>\n  <group>healthcare_security,service_protection,</group>\n</rule>"
+  },
+  {
+   "id": 100040,
+   "level": 12,
+   "parent": "61603",
+   "conditions": [
+    {
+     "field": "win.eventdata.originalFileName",
+     "pattern": "(?i)^psexec\\.c$"
+    },
+    {
+     "field": "win.eventdata.commandLine",
+     "pattern": "\\s\\\\\\\\\\\\\\\\[\\w.-]+"
+    }
+   ],
+   "description": "Healthcare - Lateral movement with PsExec: $(win.eventdata.commandLine)",
+   "mitre": [
+    "T1021.002",
+    "T1569.002"
+   ],
+   "groups": [
+    "lateral_movement"
+   ],
+   "xml": "<rule id=\"100040\" level=\"12\">\n  <if_sid>61603</if_sid>\n  <field name=\"win.eventdata.originalFileName\" type=\"pcre2\">(?i)^psexec\\.c$</field>\n  <field name=\"win.eventdata.commandLine\" type=\"pcre2\">\\s\\\\\\\\\\\\\\\\[\\w.-]+</field>\n  <description>Healthcare - Lateral movement with PsExec: $(win.eventdata.commandLine)</description>\n  <mitre>\n    <id>T1021.002</id>\n    <id>T1569.002</id>\n  </mitre>\n  <group>healthcare_security,lateral_movement,</group>\n</rule>"
+  },
+  {
+   "id": 100041,
+   "level": 10,
+   "parent": "61603",
+   "conditions": [
+    {
+     "field": "win.eventdata.image",
+     "pattern": "(?i)\\\\\\\\(powershell|pwsh)\\.exe$"
+    },
+    {
+     "field": "win.eventdata.commandLine",
+     "pattern": "(?i)\\b(Enter-PSSession|New-PSSession|Invoke-Command)\\b.*\\s-(ComputerName|Cn)\\b"
+    }
+   ],
+   "description": "Healthcare - PowerShell remoting: $(win.eventdata.commandLine)",
+   "mitre": [
+    "T1021.006"
+   ],
+   "groups": [
+    "lateral_movement"
+   ],
+   "xml": "<rule id=\"100041\" level=\"10\">\n  <if_sid>61603</if_sid>\n  <field name=\"win.eventdata.image\" type=\"pcre2\">(?i)\\\\\\\\(powershell|pwsh)\\.exe$</field>\n  <field name=\"win.eventdata.commandLine\" type=\"pcre2\">(?i)\\b(Enter-PSSession|New-PSSession|Invoke-Command)\\b.*\\s-(ComputerName|Cn)\\b</field>\n  <description>Healthcare - PowerShell remoting: $(win.eventdata.commandLine)</description>\n  <mitre>\n    <id>T1021.006</id>\n  </mitre>\n  <group>healthcare_security,lateral_movement,</group>\n</rule>"
+  },
+  {
+   "id": 100050,
+   "level": 8,
+   "parent": "61603",
+   "conditions": [
+    {
+     "field": "win.eventdata.image",
+     "pattern": "(?i)\\\\\\\\schtasks\\.exe$"
+    },
+    {
+     "field": "win.eventdata.commandLine",
+     "pattern": "(?i)\\s[/-]create\\b"
+    }
+   ],
+   "description": "Healthcare - Creation of a scheduled task requested: $(win.eventdata.commandLine)",
+   "mitre": [
+    "T1053.005"
+   ],
+   "groups": [
+    "persistence"
+   ],
+   "xml": "<rule id=\"100050\" level=\"8\">\n  <if_sid>61603</if_sid>\n  <field name=\"win.eventdata.image\" type=\"pcre2\">(?i)\\\\\\\\schtasks\\.exe$</field>\n  <field name=\"win.eventdata.commandLine\" type=\"pcre2\">(?i)\\s[/-]create\\b</field>\n  <description>Healthcare - Creation of a scheduled task requested: $(win.eventdata.commandLine)</description>\n  <mitre>\n    <id>T1053.005</id>\n  </mitre>\n  <group>healthcare_security,persistence,</group>\n</rule>"
+  },
+  {
+   "id": 100051,
+   "level": 8,
+   "parent": "92300",
+   "conditions": [
+    {
+     "field": "win.eventdata.targetObject",
+     "pattern": "(?i)\\\\\\\\CurrentVersion\\\\\\\\Run(Once)?\\\\\\\\"
+    }
+   ],
+   "description": "Healthcare - Program added to autostart: $(win.eventdata.targetObject)",
+   "mitre": [
+    "T1547.001"
+   ],
+   "groups": [
+    "persistence"
+   ],
+   "xml": "<rule id=\"100051\" level=\"8\">\n  <if_sid>92300</if_sid>\n  <field name=\"win.eventdata.targetObject\" type=\"pcre2\">(?i)\\\\\\\\CurrentVersion\\\\\\\\Run(Once)?\\\\\\\\</field>\n  <description>Healthcare - Program added to autostart: $(win.eventdata.targetObject)</description>\n  <mitre>\n    <id>T1547.001</id>\n  </mitre>\n  <group>healthcare_security,persistence,</group>\n</rule>"
+  },
+  {
+   "id": 100060,
+   "level": 8,
+   "parent": "61613",
+   "conditions": [
+    {
+     "field": "win.eventdata.image",
+     "pattern": "(?i)\\\\\\\\w3wp\\.exe$"
+    },
+    {
+     "field": "win.eventdata.targetFilename",
+     "pattern": "(?i)\\.(aspx?|ashx|asmx|config|bak|old)$"
+    }
+   ],
+   "description": "Healthcare - Web server wrote a script or configuration file: $(win.eventdata.targetFilename)",
+   "mitre": [
+    "T1505.003"
+   ],
+   "groups": [
+    "web_protection"
+   ],
+   "xml": "<rule id=\"100060\" level=\"8\">\n  <if_sid>61613</if_sid>\n  <field name=\"win.eventdata.image\" type=\"pcre2\">(?i)\\\\\\\\w3wp\\.exe$</field>\n  <field name=\"win.eventdata.targetFilename\" type=\"pcre2\">(?i)\\.(aspx?|ashx|asmx|config|bak|old)$</field>\n  <description>Healthcare - Web server wrote a script or configuration file: $(win.eventdata.targetFilename)</description>\n  <mitre>\n    <id>T1505.003</id>\n  </mitre>\n  <group>healthcare_security,web_protection,</group>\n</rule>"
+  },
+  {
+   "id": 100061,
+   "level": 12,
+   "parent": "31103",
+   "conditions": [
+    {
+     "field": "url",
+     "pattern": "(?i)(union(\\s|\\+|%20)+(all(\\s|\\+|%20)+)?select|select(\\s|\\+|%20).*(\\s|\\+|%20)from(\\s|\\+|%20)|drop(\\s|\\+|%20)+table)"
+    }
+   ],
+   "description": "Healthcare - SQL injection attempt against the web application",
+   "mitre": [
+    "T1190"
+   ],
+   "groups": [
+    "sql_injection"
+   ],
+   "xml": "<rule id=\"100061\" level=\"12\">\n  <if_sid>31103</if_sid>\n  <url type=\"pcre2\">(?i)(union(\\s|\\+|%20)+(all(\\s|\\+|%20)+)?select|select(\\s|\\+|%20).*(\\s|\\+|%20)from(\\s|\\+|%20)|drop(\\s|\\+|%20)+table)</url>\n  <description>Healthcare - SQL injection attempt against the web application</description>\n  <mitre>\n    <id>T1190</id>\n  </mitre>\n  <group>healthcare_security,sql_injection,</group>\n</rule>"
+  },
+  {
+   "id": 100070,
+   "level": 8,
+   "parent": "61603",
+   "conditions": [
+    {
+     "field": "win.eventdata.image",
+     "pattern": "(?i)\\\\\\\\(nmap|zenmap|masscan|ncat|netcat|nc)\\.exe$"
+    }
+   ],
+   "description": "Healthcare - Network scanning tool: $(win.eventdata.image)",
+   "mitre": [
+    "T1046"
+   ],
+   "groups": [
+    "reconnaissance"
+   ],
+   "xml": "<rule id=\"100070\" level=\"8\">\n  <if_sid>61603</if_sid>\n  <field name=\"win.eventdata.image\" type=\"pcre2\">(?i)\\\\\\\\(nmap|zenmap|masscan|ncat|netcat|nc)\\.exe$</field>\n  <description>Healthcare - Network scanning tool: $(win.eventdata.image)</description>\n  <mitre>\n    <id>T1046</id>\n  </mitre>\n  <group>healthcare_security,reconnaissance,</group>\n</rule>"
+  },
+  {
+   "id": 100071,
+   "level": 8,
+   "parent": "61603",
+   "conditions": [
+    {
+     "field": "win.eventdata.image",
+     "pattern": "(?i)\\\\\\\\(net|powershell|pwsh)\\.exe$"
+    },
+    {
+     "field": "win.eventdata.commandLine",
+     "pattern": "(?i)(\\b(user|group)\\b.*\\s/domain\\b|\\bGet-AD(User|Group|GroupMember)\\b)"
+    }
+   ],
+   "description": "Healthcare - List of domain accounts or groups requested: $(win.eventdata.commandLine)",
+   "mitre": [
+    "T1087.002",
+    "T1069.002"
+   ],
+   "groups": [
+    "reconnaissance"
+   ],
+   "xml": "<rule id=\"100071\" level=\"8\">\n  <if_sid>61603</if_sid>\n  <field name=\"win.eventdata.image\" type=\"pcre2\">(?i)\\\\\\\\(net|powershell|pwsh)\\.exe$</field>\n  <field name=\"win.eventdata.commandLine\" type=\"pcre2\">(?i)(\\b(user|group)\\b.*\\s/domain\\b|\\bGet-AD(User|Group|GroupMember)\\b)</field>\n  <description>Healthcare - List of domain accounts or groups requested: $(win.eventdata.commandLine)</description>\n  <mitre>\n    <id>T1087.002</id>\n    <id>T1069.002</id>\n  </mitre>\n  <group>healthcare_security,reconnaissance,</group>\n</rule>"
+  }
+ ],
+ "original": [
+  {
+   "id": 100010,
+   "level": 12,
+   "parent": "657",
+   "conditions": [
+    {
+     "field": "win.eventdata.originalFileName",
+     "pattern": "(?i)(mimikatz|procdump|psexec|metasploit|cobaltstrike|empire)\\.exe"
+    }
+   ],
+   "description": "Healthcare - Red Team Tool Detected: $win.eventdata.originalFileName",
+   "mitre": [
+    "T1003",
+    "T1055"
+   ],
+   "groups": [
+    "credential_access",
+    "malware_detection"
+   ],
+   "xml": "<rule id=\"100010\" level=\"12\">\n    <if_sid>657</if_sid>\n    <field name=\"win.eventdata.originalFileName\" type=\"pcre2\">(?i)(mimikatz|procdump|psexec|metasploit|cobaltstrike|empire)\\.exe</field>\n    <description>Healthcare - Red Team Tool Detected: $win.eventdata.originalFileName</description>\n    <mitre>\n        <id>T1003</id>\n        <id>T1055</id>\n    </mitre>\n    <group>healthcare_security,credential_access,malware_detection</group>\n</rule>"
+  },
+  {
+   "id": 100011,
+   "level": 15,
+   "parent": "657",
+   "conditions": [
+    {
+     "field": "win.eventdata.originalFileName",
+     "pattern": "(?i)(wannacry|notpetya|locky|ryuk|conti)\\.exe"
+    }
+   ],
+   "description": "Healthcare - Ransomware Detected: $win.eventdata.originalFileName",
+   "mitre": [
+    "T1486"
+   ],
+   "groups": [
+    "ransomware"
+   ],
+   "xml": "<rule id=\"100011\" level=\"15\">\n    <if_sid>657</if_sid>\n    <field name=\"win.eventdata.originalFileName\" type=\"pcre2\">(?i)(wannacry|notpetya|locky|ryuk|conti)\\.exe</field>\n    <description>Healthcare - Ransomware Detected: $win.eventdata.originalFileName</description>\n    <mitre>\n        <id>T1486</id>\n    </mitre>\n    <group>healthcare_security,ransomware</group>\n</rule>"
+  },
+  {
+   "id": 100020,
+   "level": 10,
+   "parent": "657",
+   "conditions": [
+    {
+     "field": "win.eventdata.image",
+     "pattern": "(?i).*\\.exe"
+    },
+    {
+     "field": "win.eventdata.targetFilename",
+     "pattern": "(?i)(medical_records|patient_data|health_records|prescriptions|diagnostic_images)"
+    }
+   ],
+   "description": "Healthcare - Access to Medical Data Directory: $win.eventdata.targetFilename by $win.eventdata.image",
+   "mitre": [
+    "T1005"
+   ],
+   "groups": [
+    "data_protection"
+   ],
+   "xml": "<rule id=\"100020\" level=\"10\">\n    <if_sid>657</if_sid>\n    <field name=\"win.eventdata.image\" type=\"pcre2\">(?i).*\\.exe</field>\n    <field name=\"win.eventdata.targetFilename\" type=\"pcre2\">(?i)(medical_records|patient_data|health_records|prescriptions|diagnostic_images)</field>\n    <description>Healthcare - Access to Medical Data Directory: $win.eventdata.targetFilename by $win.eventdata.image</description>\n    <mitre>\n        <id>T1005</id>\n    </mitre>\n    <group>healthcare_security,data_protection</group>\n</rule>"
+  },
+  {
+   "id": 100021,
+   "level": 12,
+   "parent": "657",
+   "conditions": [
+    {
+     "field": "win.eventdata.image",
+     "pattern": "(?i)(sqlcmd|bcp|powershell|cmd)\\.exe"
+    },
+    {
+     "field": "win.eventdata.commandLine",
+     "pattern": "(?i)(SELECT.*FROM|BACKUP.*DATABASE|EXPORT|OUT-FILE).*(patients|medical|records)"
+    }
+   ],
+   "description": "Healthcare - Mass Data Export Attempt: $win.eventdata.commandLine",
+   "mitre": [
+    "T1537"
+   ],
+   "groups": [
+    "data_exfiltration"
+   ],
+   "xml": "<rule id=\"100021\" level=\"12\">\n    <if_sid>657</if_sid>\n    <field name=\"win.eventdata.image\" type=\"pcre2\">(?i)(sqlcmd|bcp|powershell|cmd)\\.exe</field>\n    <field name=\"win.eventdata.commandLine\" type=\"pcre2\">(?i)(SELECT.*FROM|BACKUP.*DATABASE|EXPORT|OUT-FILE).*(patients|medical|records)</field>\n    <description>Healthcare - Mass Data Export Attempt: $win.eventdata.commandLine</description>\n    <mitre>\n        <id>T1537</id>\n    </mitre>\n    <group>healthcare_security,data_exfiltration</group>\n</rule>"
+  },
+  {
+   "id": 100030,
+   "level": 10,
+   "parent": "657",
+   "conditions": [
+    {
+     "field": "win.eventdata.image",
+     "pattern": "(?i)sqlservr\\.exe"
+    },
+    {
+     "field": "win.eventdata.user",
+     "pattern": "(?i)(\\\\Guest|\\\\Anonymous|sa)"
+    }
+   ],
+   "description": "Healthcare - Unauthorized SQL Server Access: $win.eventdata.user",
+   "mitre": [
+    "T1078"
+   ],
+   "groups": [
+    "sql_protection"
+   ],
+   "xml": "<rule id=\"100030\" level=\"10\">\n    <if_sid>657</if_sid>\n    <field name=\"win.eventdata.image\" type=\"pcre2\">(?i)sqlservr\\.exe</field>\n    <field name=\"win.eventdata.user\" type=\"pcre2\">(?i)(\\\\Guest|\\\\Anonymous|sa)</field>\n    <description>Healthcare - Unauthorized SQL Server Access: $win.eventdata.user</description>\n    <mitre>\n        <id>T1078</id>\n    </mitre>\n    <group>healthcare_security,sql_protection</group>\n</rule>"
+  },
+  {
+   "id": 100031,
+   "level": 10,
+   "parent": "657",
+   "conditions": [
+    {
+     "field": "win.eventdata.image",
+     "pattern": "(?i)(services\\.exe|sc\\.exe)"
+    },
+    {
+     "field": "win.eventdata.commandLine",
+     "pattern": "(?i)(stop|start|disable).*(IIS|SQL|Windows)"
+    }
+   ],
+   "description": "Healthcare - Critical Service Modification: $win.eventdata.commandLine",
+   "mitre": [
+    "T1562"
+   ],
+   "groups": [
+    "service_protection"
+   ],
+   "xml": "<rule id=\"100031\" level=\"10\">\n    <if_sid>657</if_sid>\n    <field name=\"win.eventdata.image\" type=\"pcre2\">(?i)(services\\.exe|sc\\.exe)</field>\n    <field name=\"win.eventdata.commandLine\" type=\"pcre2\">(?i)(stop|start|disable).*(IIS|SQL|Windows)</field>\n    <description>Healthcare - Critical Service Modification: $win.eventdata.commandLine</description>\n    <mitre>\n        <id>T1562</id>\n    </mitre>\n    <group>healthcare_security,service_protection</group>\n</rule>"
+  },
+  {
+   "id": 100040,
+   "level": 12,
+   "parent": "657",
+   "conditions": [
+    {
+     "field": "win.eventdata.image",
+     "pattern": "(?i)psexec\\.exe"
+    },
+    {
+     "field": "win.eventdata.commandLine",
+     "pattern": "\\\\\\\\"
+    }
+   ],
+   "description": "Healthcare - Lateral Movement with PsExec: $win.eventdata.commandLine",
+   "mitre": [
+    "T1021"
+   ],
+   "groups": [
+    "lateral_movement"
+   ],
+   "xml": "<rule id=\"100040\" level=\"12\">\n    <if_sid>657</if_sid>\n    <field name=\"win.eventdata.image\" type=\"pcre2\">(?i)psexec\\.exe</field>\n    <field name=\"win.eventdata.commandLine\" type=\"pcre2\">\\\\\\\\</field>\n    <description>Healthcare - Lateral Movement with PsExec: $win.eventdata.commandLine</description>\n    <mitre>\n        <id>T1021</id>\n    </mitre>\n    <group>healthcare_security,lateral_movement</group>\n</rule>"
+  },
+  {
+   "id": 100041,
+   "level": 10,
+   "parent": "657",
+   "conditions": [
+    {
+     "field": "win.eventdata.image",
+     "pattern": "(?i)powershell\\.exe"
+    },
+    {
+     "field": "win.eventdata.commandLine",
+     "pattern": "(?i)(Enter-PSSession|Invoke-Command).*-ComputerName"
+    }
+   ],
+   "description": "Healthcare - PowerShell Remoting Detected: $win.eventdata.commandLine",
+   "mitre": [
+    "T1021"
+   ],
+   "groups": [
+    "lateral_movement"
+   ],
+   "xml": "<rule id=\"100041\" level=\"10\">\n    <if_sid>657</if_sid>\n    <field name=\"win.eventdata.image\" type=\"pcre2\">(?i)powershell\\.exe</field>\n    <field name=\"win.eventdata.commandLine\" type=\"pcre2\">(?i)(Enter-PSSession|Invoke-Command).*-ComputerName</field>\n    <description>Healthcare - PowerShell Remoting Detected: $win.eventdata.commandLine</description>\n    <mitre>\n        <id>T1021</id>\n    </mitre>\n    <group>healthcare_security,lateral_movement</group>\n</rule>"
+  },
+  {
+   "id": 100050,
+   "level": 8,
+   "parent": "657",
+   "conditions": [
+    {
+     "field": "win.eventdata.image",
+     "pattern": "(?i)schtasks\\.exe"
+    },
+    {
+     "field": "win.eventdata.commandLine",
+     "pattern": "(?i)\\/create"
+    }
+   ],
+   "description": "Healthcare - Scheduled Task Creation: $win.eventdata.commandLine",
+   "mitre": [
+    "T1053"
+   ],
+   "groups": [
+    "persistence"
+   ],
+   "xml": "<rule id=\"100050\" level=\"8\">\n    <if_sid>657</if_sid>\n    <field name=\"win.eventdata.image\" type=\"pcre2\">(?i)schtasks\\.exe</field>\n    <field name=\"win.eventdata.commandLine\" type=\"pcre2\">(?i)\\/create</field>\n    <description>Healthcare - Scheduled Task Creation: $win.eventdata.commandLine</description>\n    <mitre>\n        <id>T1053</id>\n    </mitre>\n    <group>healthcare_security,persistence</group>\n</rule>"
+  },
+  {
+   "id": 100051,
+   "level": 8,
+   "parent": "657",
+   "conditions": [
+    {
+     "field": "win.eventdata.image",
+     "pattern": "(?i)reg\\.exe"
+    },
+    {
+     "field": "win.eventdata.commandLine",
+     "pattern": "(?i)(ADD|IMPORT).*(Run|RunOnce)"
+    }
+   ],
+   "description": "Healthcare - Registry Persistence Modification: $win.eventdata.commandLine",
+   "mitre": [
+    "T1112"
+   ],
+   "groups": [
+    "persistence"
+   ],
+   "xml": "<rule id=\"100051\" level=\"8\">\n    <if_sid>657</if_sid>\n    <field name=\"win.eventdata.image\" type=\"pcre2\">(?i)reg\\.exe</field>\n    <field name=\"win.eventdata.commandLine\" type=\"pcre2\">(?i)(ADD|IMPORT).*(Run|RunOnce)</field>\n    <description>Healthcare - Registry Persistence Modification: $win.eventdata.commandLine</description>\n    <mitre>\n        <id>T1112</id>\n    </mitre>\n    <group>healthcare_security,persistence</group>\n</rule>"
+  },
+  {
+   "id": 100060,
+   "level": 8,
+   "parent": "657",
+   "conditions": [
+    {
+     "field": "win.eventdata.image",
+     "pattern": "(?i)w3wp\\.exe"
+    },
+    {
+     "field": "win.eventdata.targetFilename",
+     "pattern": "(?i)(\\.config|web\\.config|\\.bak|\\.old)"
+    }
+   ],
+   "description": "Healthcare - Suspicious IIS Access: $win.eventdata.targetFilename",
+   "mitre": [
+    "T1190"
+   ],
+   "groups": [
+    "web_protection"
+   ],
+   "xml": "<rule id=\"100060\" level=\"8\">\n    <if_sid>657</if_sid>\n    <field name=\"win.eventdata.image\" type=\"pcre2\">(?i)w3wp\\.exe</field>\n    <field name=\"win.eventdata.targetFilename\" type=\"pcre2\">(?i)(\\.config|web\\.config|\\.bak|\\.old)</field>\n    <description>Healthcare - Suspicious IIS Access: $win.eventdata.targetFilename</description>\n    <mitre>\n        <id>T1190</id>\n    </mitre>\n    <group>healthcare_security,web_protection</group>\n</rule>"
+  },
+  {
+   "id": 100061,
+   "level": 12,
+   "parent": "657",
+   "conditions": [
+    {
+     "field": "win.eventdata.image",
+     "pattern": "(?i)w3wp\\.exe"
+    },
+    {
+     "field": "win.eventdata.commandLine",
+     "pattern": "(?i)(SELECT|UNION|DROP|INSERT).*FROM"
+    }
+   ],
+   "description": "Healthcare - Potential SQL Injection: $win.eventdata.commandLine",
+   "mitre": [
+    "T1190"
+   ],
+   "groups": [
+    "sql_injection"
+   ],
+   "xml": "<rule id=\"100061\" level=\"12\">\n    <if_sid>657</if_sid>\n    <field name=\"win.eventdata.image\" type=\"pcre2\">(?i)w3wp\\.exe</field>\n    <field name=\"win.eventdata.commandLine\" type=\"pcre2\">(?i)(SELECT|UNION|DROP|INSERT).*FROM</field>\n    <description>Healthcare - Potential SQL Injection: $win.eventdata.commandLine</description>\n    <mitre>\n        <id>T1190</id>\n    </mitre>\n    <group>healthcare_security,sql_injection</group>\n</rule>"
+  },
+  {
+   "id": 100070,
+   "level": 8,
+   "parent": "657",
+   "conditions": [
+    {
+     "field": "win.eventdata.image",
+     "pattern": "(?i)(nmap|nessus|masscan|netcat)\\.exe"
+    }
+   ],
+   "description": "Healthcare - Network Scanning Tool: $win.eventdata.image",
+   "mitre": [
+    "T1046"
+   ],
+   "groups": [
+    "reconnaissance"
+   ],
+   "xml": "<rule id=\"100070\" level=\"8\">\n    <if_sid>657</if_sid>\n    <field name=\"win.eventdata.image\" type=\"pcre2\">(?i)(nmap|nessus|masscan|netcat)\\.exe</field>\n    <description>Healthcare - Network Scanning Tool: $win.eventdata.image</description>\n    <mitre>\n        <id>T1046</id>\n    </mitre>\n    <group>healthcare_security,reconnaissance</group>\n</rule>"
+  },
+  {
+   "id": 100071,
+   "level": 8,
+   "parent": "657",
+   "conditions": [
+    {
+     "field": "win.eventdata.image",
+     "pattern": "(?i)(net\\.exe|powershell\\.exe)"
+    },
+    {
+     "field": "win.eventdata.commandLine",
+     "pattern": "(?i)(user|group).*\\/domain"
+    }
+   ],
+   "description": "Healthcare - User/Group Enumeration: $win.eventdata.commandLine",
+   "mitre": [
+    "T1087"
+   ],
+   "groups": [
+    "reconnaissance"
+   ],
+   "xml": "<rule id=\"100071\" level=\"8\">\n    <if_sid>657</if_sid>\n    <field name=\"win.eventdata.image\" type=\"pcre2\">(?i)(net\\.exe|powershell\\.exe)</field>\n    <field name=\"win.eventdata.commandLine\" type=\"pcre2\">(?i)(user|group).*\\/domain</field>\n    <description>Healthcare - User/Group Enumeration: $win.eventdata.commandLine</description>\n    <mitre>\n        <id>T1087</id>\n    </mitre>\n    <group>healthcare_security,reconnaissance</group>\n</rule>"
+  }
+ ],
+ "events": [
+  {
+   "id": "mimikatz",
+   "source": "sysmon1",
+   "fields": {
+    "win.eventdata.image": "C:\\Users\\t.demo\\Downloads\\update.exe",
+    "win.eventdata.originalFileName": "mimikatz.exe",
+    "win.eventdata.commandLine": "update.exe",
+    "win.eventdata.user": "MEDCARE\\t.demo",
+    "win.eventdata.parentImage": "C:\\Windows\\System32\\cmd.exe"
+   }
+  },
+  {
+   "id": "shadow-delete",
+   "source": "sysmon1",
+   "fields": {
+    "win.eventdata.image": "C:\\Windows\\System32\\vssadmin.exe",
+    "win.eventdata.originalFileName": "VSSADMIN.EXE",
+    "win.eventdata.commandLine": "vssadmin.exe delete shadows /all /quiet",
+    "win.eventdata.user": "MEDCARE\\t.demo",
+    "win.eventdata.parentImage": "C:\\Windows\\System32\\cmd.exe"
+   }
+  },
+  {
+   "id": "shadow-list",
+   "source": "sysmon1",
+   "fields": {
+    "win.eventdata.image": "C:\\Windows\\System32\\vssadmin.exe",
+    "win.eventdata.originalFileName": "VSSADMIN.EXE",
+    "win.eventdata.commandLine": "vssadmin.exe list shadows",
+    "win.eventdata.user": "MEDCARE\\t.demo",
+    "win.eventdata.parentImage": "C:\\Windows\\System32\\cmd.exe"
+   }
+  },
+  {
+   "id": "records-copy",
+   "source": "security4663",
+   "fields": {
+    "win.eventdata.subjectUserName": "t.demo",
+    "win.eventdata.subjectDomainName": "MEDCARE",
+    "win.eventdata.objectType": "File",
+    "win.eventdata.objectName": "D:\\Data\\medical_records\\2025\\case-0417.pdf",
+    "win.eventdata.accessList": "%%4416",
+    "win.eventdata.accessMask": "0x1",
+    "win.eventdata.processName": "C:\\Windows\\System32\\robocopy.exe"
+   }
+  },
+  {
+   "id": "records-app",
+   "source": "security4663",
+   "fields": {
+    "win.eventdata.subjectUserName": "svc-medcare",
+    "win.eventdata.subjectDomainName": "MEDCARE",
+    "win.eventdata.objectType": "File",
+    "win.eventdata.objectName": "D:\\Data\\medical_records\\2025\\case-0417.pdf",
+    "win.eventdata.accessList": "%%4416",
+    "win.eventdata.accessMask": "0x1",
+    "win.eventdata.processName": "C:\\Program Files\\MedCare\\MedCareApp.exe"
+   }
+  },
+  {
+   "id": "bcp-export",
+   "source": "sysmon1",
+   "fields": {
+    "win.eventdata.image": "C:\\Program Files\\Microsoft SQL Server\\Client SDK\\ODBC\\170\\Tools\\Binn\\bcp.exe",
+    "win.eventdata.originalFileName": "BCP.EXE",
+    "win.eventdata.commandLine": "bcp MedCare.dbo.patients out D:\\Temp\\p.dat -c -T",
+    "win.eventdata.user": "MEDCARE\\t.demo",
+    "win.eventdata.parentImage": "C:\\Windows\\System32\\cmd.exe"
+   }
+  },
+  {
+   "id": "sql-sa",
+   "source": "mssql18456",
+   "fields": {
+    "win.eventdata.data": "sa,  Reason: Password did not match that for the login provided.,  [CLIENT: 192.0.2.44]"
+   }
+  },
+  {
+   "id": "sql-salazar",
+   "source": "mssql18456",
+   "fields": {
+    "win.eventdata.data": "salazar,  Reason: Password did not match that for the login provided.,  [CLIENT: 192.0.2.17]"
+   }
+  },
+  {
+   "id": "service-disable",
+   "source": "sysmon1",
+   "fields": {
+    "win.eventdata.image": "C:\\Windows\\System32\\sc.exe",
+    "win.eventdata.originalFileName": "sc.exe",
+    "win.eventdata.commandLine": "sc.exe config W3SVC start= disabled",
+    "win.eventdata.user": "MEDCARE\\t.demo",
+    "win.eventdata.parentImage": "C:\\Windows\\System32\\cmd.exe"
+   }
+  },
+  {
+   "id": "service-query",
+   "source": "sysmon1",
+   "fields": {
+    "win.eventdata.image": "C:\\Windows\\System32\\sc.exe",
+    "win.eventdata.originalFileName": "sc.exe",
+    "win.eventdata.commandLine": "sc.exe query W3SVC",
+    "win.eventdata.user": "MEDCARE\\t.demo",
+    "win.eventdata.parentImage": "C:\\Windows\\System32\\cmd.exe"
+   }
+  },
+  {
+   "id": "psexec-remote",
+   "source": "sysmon1",
+   "fields": {
+    "win.eventdata.image": "C:\\Tools\\PsExec64.exe",
+    "win.eventdata.originalFileName": "psexec.c",
+    "win.eventdata.commandLine": "PsExec64.exe -accepteula \\\\SQL01 ipconfig",
+    "win.eventdata.user": "MEDCARE\\t.demo",
+    "win.eventdata.parentImage": "C:\\Windows\\System32\\cmd.exe"
+   }
+  },
+  {
+   "id": "psexec-local",
+   "source": "sysmon1",
+   "fields": {
+    "win.eventdata.image": "C:\\Tools\\PsExec64.exe",
+    "win.eventdata.originalFileName": "psexec.c",
+    "win.eventdata.commandLine": "C:\\Tools\\PsExec64.exe -i notepad.exe",
+    "win.eventdata.user": "MEDCARE\\t.demo",
+    "win.eventdata.parentImage": "C:\\Windows\\System32\\cmd.exe"
+   }
+  },
+  {
+   "id": "ps-remoting",
+   "source": "sysmon1",
+   "fields": {
+    "win.eventdata.image": "C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe",
+    "win.eventdata.originalFileName": "PowerShell.EXE",
+    "win.eventdata.commandLine": "powershell.exe Invoke-Command -ComputerName SQL01 -ScriptBlock { hostname }",
+    "win.eventdata.user": "MEDCARE\\t.demo",
+    "win.eventdata.parentImage": "C:\\Windows\\System32\\cmd.exe"
+   }
+  },
+  {
+   "id": "task-create",
+   "source": "sysmon1",
+   "fields": {
+    "win.eventdata.image": "C:\\Windows\\System32\\schtasks.exe",
+    "win.eventdata.originalFileName": "schtasks.exe",
+    "win.eventdata.commandLine": "schtasks /create /tn \"Updater\" /tr C:\\Users\\Public\\u.exe /sc onlogon",
+    "win.eventdata.user": "MEDCARE\\t.demo",
+    "win.eventdata.parentImage": "C:\\Windows\\System32\\cmd.exe"
+   }
+  },
+  {
+   "id": "run-key",
+   "source": "sysmon13",
+   "fields": {
+    "win.eventdata.eventType": "SetValue",
+    "win.eventdata.image": "C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe",
+    "win.eventdata.targetObject": "HKU\\S-1-5-21-1000\\Software\\Microsoft\\Windows\\CurrentVersion\\Run\\Updater",
+    "win.eventdata.details": "C:\\Users\\Public\\u.exe",
+    "win.eventdata.user": "MEDCARE\\t.demo"
+   }
+  },
+  {
+   "id": "explorer-key",
+   "source": "sysmon13",
+   "fields": {
+    "win.eventdata.eventType": "SetValue",
+    "win.eventdata.image": "C:\\Windows\\explorer.exe",
+    "win.eventdata.targetObject": "HKU\\S-1-5-21-1000\\Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced\\HideFileExt",
+    "win.eventdata.details": "DWORD (0x00000000)",
+    "win.eventdata.user": "MEDCARE\\t.demo"
+   }
+  },
+  {
+   "id": "web-script",
+   "source": "sysmon11",
+   "fields": {
+    "win.eventdata.image": "C:\\Windows\\System32\\inetsrv\\w3wp.exe",
+    "win.eventdata.targetFilename": "C:\\inetpub\\wwwroot\\uploads\\img.aspx",
+    "win.eventdata.user": "IIS APPPOOL\\MedCare"
+   }
+  },
+  {
+   "id": "web-photo",
+   "source": "sysmon11",
+   "fields": {
+    "win.eventdata.image": "C:\\Windows\\System32\\inetsrv\\w3wp.exe",
+    "win.eventdata.targetFilename": "C:\\inetpub\\wwwroot\\uploads\\photo.jpg",
+    "win.eventdata.user": "IIS APPPOOL\\MedCare"
+   }
+  },
+  {
+   "id": "web-union",
+   "source": "iis",
+   "fields": {
+    "url": "/search.aspx id=1+UNION+SELECT+name+FROM+users--"
+   }
+  },
+  {
+   "id": "web-search",
+   "source": "iis",
+   "fields": {
+    "url": "/search.aspx q=credit+union+opening+hours"
+   }
+  },
+  {
+   "id": "nmap",
+   "source": "sysmon1",
+   "fields": {
+    "win.eventdata.image": "C:\\Program Files (x86)\\Nmap\\nmap.exe",
+    "win.eventdata.originalFileName": "nmap.exe",
+    "win.eventdata.commandLine": "nmap -sS 10.20.0.0/24",
+    "win.eventdata.user": "MEDCARE\\t.demo",
+    "win.eventdata.parentImage": "C:\\Windows\\System32\\cmd.exe"
+   }
+  },
+  {
+   "id": "net-domain",
+   "source": "sysmon1",
+   "fields": {
+    "win.eventdata.image": "C:\\Windows\\System32\\net.exe",
+    "win.eventdata.originalFileName": "net.exe",
+    "win.eventdata.commandLine": "net group \"Domain Admins\" /domain",
+    "win.eventdata.user": "MEDCARE\\t.demo",
+    "win.eventdata.parentImage": "C:\\Windows\\System32\\cmd.exe"
+   }
+  },
+  {
+   "id": "net-use",
+   "source": "sysmon1",
+   "fields": {
+    "win.eventdata.image": "C:\\Windows\\System32\\net.exe",
+    "win.eventdata.originalFileName": "net.exe",
+    "win.eventdata.commandLine": "net use Z: \\\\FS01\\share",
+    "win.eventdata.user": "MEDCARE\\t.demo",
+    "win.eventdata.parentImage": "C:\\Windows\\System32\\cmd.exe"
+   }
+  }
+ ]
+}

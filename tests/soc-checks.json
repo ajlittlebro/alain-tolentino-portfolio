@@ -1,0 +1,779 @@
+[
+ {
+  "id": "mimikatz",
+  "source": "sysmon1",
+  "fields": {
+   "win.eventdata.image": "C:\\Users\\t.demo\\Downloads\\update.exe",
+   "win.eventdata.originalFileName": "mimikatz.exe",
+   "win.eventdata.commandLine": "update.exe",
+   "win.eventdata.user": "MEDCARE\\t.demo",
+   "win.eventdata.parentImage": "C:\\Windows\\System32\\cmd.exe"
+  },
+  "original": null,
+  "corrected": 100010
+ },
+ {
+  "id": "procdump",
+  "source": "sysmon1",
+  "fields": {
+   "win.eventdata.image": "C:\\Tools\\procdump64.exe",
+   "win.eventdata.originalFileName": "procdump",
+   "win.eventdata.commandLine": "procdump64.exe -accepteula -ma 712",
+   "win.eventdata.user": "MEDCARE\\t.demo",
+   "win.eventdata.parentImage": "C:\\Windows\\System32\\cmd.exe"
+  },
+  "original": null,
+  "corrected": 100010
+ },
+ {
+  "id": "shadow-delete",
+  "source": "sysmon1",
+  "fields": {
+   "win.eventdata.image": "C:\\Windows\\System32\\vssadmin.exe",
+   "win.eventdata.originalFileName": "VSSADMIN.EXE",
+   "win.eventdata.commandLine": "vssadmin.exe delete shadows /all /quiet",
+   "win.eventdata.user": "MEDCARE\\t.demo",
+   "win.eventdata.parentImage": "C:\\Windows\\System32\\cmd.exe"
+  },
+  "original": null,
+  "corrected": 100011
+ },
+ {
+  "id": "catalog-delete",
+  "source": "sysmon1",
+  "fields": {
+   "win.eventdata.image": "C:\\Windows\\System32\\wbadmin.exe",
+   "win.eventdata.originalFileName": "WBADMIN.EXE",
+   "win.eventdata.commandLine": "\"C:\\Windows\\System32\\wbadmin.exe\" delete catalog -quiet",
+   "win.eventdata.user": "MEDCARE\\t.demo",
+   "win.eventdata.parentImage": "C:\\Windows\\System32\\cmd.exe"
+  },
+  "original": null,
+  "corrected": 100011
+ },
+ {
+  "id": "shadow-list",
+  "source": "sysmon1",
+  "fields": {
+   "win.eventdata.image": "C:\\Windows\\System32\\vssadmin.exe",
+   "win.eventdata.originalFileName": "VSSADMIN.EXE",
+   "win.eventdata.commandLine": "vssadmin.exe list shadows",
+   "win.eventdata.user": "MEDCARE\\t.demo",
+   "win.eventdata.parentImage": "C:\\Windows\\System32\\cmd.exe"
+  },
+  "original": null,
+  "corrected": null
+ },
+ {
+  "id": "records-copy",
+  "source": "security4663",
+  "fields": {
+   "win.eventdata.subjectUserName": "t.demo",
+   "win.eventdata.subjectDomainName": "MEDCARE",
+   "win.eventdata.objectType": "File",
+   "win.eventdata.objectName": "D:\\Data\\medical_records\\2025\\case-0417.pdf",
+   "win.eventdata.accessList": "%%4416",
+   "win.eventdata.accessMask": "0x1",
+   "win.eventdata.processName": "C:\\Windows\\System32\\robocopy.exe"
+  },
+  "original": null,
+  "corrected": 100020
+ },
+ {
+  "id": "records-app",
+  "source": "security4663",
+  "fields": {
+   "win.eventdata.subjectUserName": "svc-medcare",
+   "win.eventdata.subjectDomainName": "MEDCARE",
+   "win.eventdata.objectType": "File",
+   "win.eventdata.objectName": "D:\\Data\\medical_records\\2025\\case-0417.pdf",
+   "win.eventdata.accessList": "%%4416",
+   "win.eventdata.accessMask": "0x1",
+   "win.eventdata.processName": "C:\\Program Files\\MedCare\\MedCareApp.exe"
+  },
+  "original": null,
+  "corrected": null
+ },
+ {
+  "id": "bcp-export",
+  "source": "sysmon1",
+  "fields": {
+   "win.eventdata.image": "C:\\Program Files\\Microsoft SQL Server\\Client SDK\\ODBC\\170\\Tools\\Binn\\bcp.exe",
+   "win.eventdata.originalFileName": "BCP.EXE",
+   "win.eventdata.commandLine": "bcp MedCare.dbo.patients out D:\\Temp\\p.dat -c -T",
+   "win.eventdata.user": "MEDCARE\\t.demo",
+   "win.eventdata.parentImage": "C:\\Windows\\System32\\cmd.exe"
+  },
+  "original": null,
+  "corrected": 100021
+ },
+ {
+  "id": "sqlcmd-export",
+  "source": "sysmon1",
+  "fields": {
+   "win.eventdata.image": "C:\\Program Files\\Microsoft SQL Server\\Client SDK\\ODBC\\170\\Tools\\Binn\\sqlcmd.exe",
+   "win.eventdata.originalFileName": "SQLCMD.EXE",
+   "win.eventdata.commandLine": "sqlcmd -S SQL01 -Q \"SELECT * FROM patients\" -o D:\\Temp\\p.csv",
+   "win.eventdata.user": "MEDCARE\\t.demo",
+   "win.eventdata.parentImage": "C:\\Windows\\System32\\cmd.exe"
+  },
+  "original": null,
+  "corrected": 100021
+ },
+ {
+  "id": "sqlcmd-version",
+  "source": "sysmon1",
+  "fields": {
+   "win.eventdata.image": "C:\\Program Files\\Microsoft SQL Server\\Client SDK\\ODBC\\170\\Tools\\Binn\\sqlcmd.exe",
+   "win.eventdata.originalFileName": "SQLCMD.EXE",
+   "win.eventdata.commandLine": "sqlcmd -S SQL01 -Q \"SELECT @@VERSION\"",
+   "win.eventdata.user": "MEDCARE\\t.demo",
+   "win.eventdata.parentImage": "C:\\Windows\\System32\\cmd.exe"
+  },
+  "original": null,
+  "corrected": null
+ },
+ {
+  "id": "sql-sa",
+  "source": "mssql18456",
+  "fields": {
+   "win.eventdata.data": "sa,  Reason: Password did not match that for the login provided.,  [CLIENT: 192.0.2.44]"
+  },
+  "original": null,
+  "corrected": 100030
+ },
+ {
+  "id": "sql-salazar",
+  "source": "mssql18456",
+  "fields": {
+   "win.eventdata.data": "salazar,  Reason: Password did not match that for the login provided.,  [CLIENT: 192.0.2.17]"
+  },
+  "original": null,
+  "corrected": null
+ },
+ {
+  "id": "service-disable",
+  "source": "sysmon1",
+  "fields": {
+   "win.eventdata.image": "C:\\Windows\\System32\\sc.exe",
+   "win.eventdata.originalFileName": "sc.exe",
+   "win.eventdata.commandLine": "sc.exe config W3SVC start= disabled",
+   "win.eventdata.user": "MEDCARE\\t.demo",
+   "win.eventdata.parentImage": "C:\\Windows\\System32\\cmd.exe"
+  },
+  "original": null,
+  "corrected": 100031
+ },
+ {
+  "id": "service-query",
+  "source": "sysmon1",
+  "fields": {
+   "win.eventdata.image": "C:\\Windows\\System32\\sc.exe",
+   "win.eventdata.originalFileName": "sc.exe",
+   "win.eventdata.commandLine": "sc.exe query W3SVC",
+   "win.eventdata.user": "MEDCARE\\t.demo",
+   "win.eventdata.parentImage": "C:\\Windows\\System32\\cmd.exe"
+  },
+  "original": null,
+  "corrected": null
+ },
+ {
+  "id": "psexec-remote",
+  "source": "sysmon1",
+  "fields": {
+   "win.eventdata.image": "C:\\Tools\\PsExec64.exe",
+   "win.eventdata.originalFileName": "psexec.c",
+   "win.eventdata.commandLine": "PsExec64.exe -accepteula \\\\SQL01 ipconfig",
+   "win.eventdata.user": "MEDCARE\\t.demo",
+   "win.eventdata.parentImage": "C:\\Windows\\System32\\cmd.exe"
+  },
+  "original": null,
+  "corrected": 100040
+ },
+ {
+  "id": "psexec-local",
+  "source": "sysmon1",
+  "fields": {
+   "win.eventdata.image": "C:\\Tools\\PsExec64.exe",
+   "win.eventdata.originalFileName": "psexec.c",
+   "win.eventdata.commandLine": "C:\\Tools\\PsExec64.exe -i notepad.exe",
+   "win.eventdata.user": "MEDCARE\\t.demo",
+   "win.eventdata.parentImage": "C:\\Windows\\System32\\cmd.exe"
+  },
+  "original": null,
+  "corrected": null
+ },
+ {
+  "id": "ps-remoting",
+  "source": "sysmon1",
+  "fields": {
+   "win.eventdata.image": "C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe",
+   "win.eventdata.originalFileName": "PowerShell.EXE",
+   "win.eventdata.commandLine": "powershell.exe Invoke-Command -ComputerName SQL01 -ScriptBlock { hostname }",
+   "win.eventdata.user": "MEDCARE\\t.demo",
+   "win.eventdata.parentImage": "C:\\Windows\\System32\\cmd.exe"
+  },
+  "original": null,
+  "corrected": 100041
+ },
+ {
+  "id": "ps-local",
+  "source": "sysmon1",
+  "fields": {
+   "win.eventdata.image": "C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe",
+   "win.eventdata.originalFileName": "PowerShell.EXE",
+   "win.eventdata.commandLine": "powershell.exe Get-Service W3SVC",
+   "win.eventdata.user": "MEDCARE\\t.demo",
+   "win.eventdata.parentImage": "C:\\Windows\\System32\\cmd.exe"
+  },
+  "original": null,
+  "corrected": null
+ },
+ {
+  "id": "task-create",
+  "source": "sysmon1",
+  "fields": {
+   "win.eventdata.image": "C:\\Windows\\System32\\schtasks.exe",
+   "win.eventdata.originalFileName": "schtasks.exe",
+   "win.eventdata.commandLine": "schtasks /create /tn \"Updater\" /tr C:\\Users\\Public\\u.exe /sc onlogon",
+   "win.eventdata.user": "MEDCARE\\t.demo",
+   "win.eventdata.parentImage": "C:\\Windows\\System32\\cmd.exe"
+  },
+  "original": null,
+  "corrected": 100050
+ },
+ {
+  "id": "task-query",
+  "source": "sysmon1",
+  "fields": {
+   "win.eventdata.image": "C:\\Windows\\System32\\schtasks.exe",
+   "win.eventdata.originalFileName": "schtasks.exe",
+   "win.eventdata.commandLine": "schtasks /query /tn \"Backup\"",
+   "win.eventdata.user": "MEDCARE\\t.demo",
+   "win.eventdata.parentImage": "C:\\Windows\\System32\\cmd.exe"
+  },
+  "original": null,
+  "corrected": null
+ },
+ {
+  "id": "run-key",
+  "source": "sysmon13",
+  "fields": {
+   "win.eventdata.eventType": "SetValue",
+   "win.eventdata.image": "C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe",
+   "win.eventdata.targetObject": "HKU\\S-1-5-21-1000\\Software\\Microsoft\\Windows\\CurrentVersion\\Run\\Updater",
+   "win.eventdata.details": "C:\\Users\\Public\\u.exe",
+   "win.eventdata.user": "MEDCARE\\t.demo"
+  },
+  "original": null,
+  "corrected": 100051
+ },
+ {
+  "id": "explorer-key",
+  "source": "sysmon13",
+  "fields": {
+   "win.eventdata.eventType": "SetValue",
+   "win.eventdata.image": "C:\\Windows\\explorer.exe",
+   "win.eventdata.targetObject": "HKU\\S-1-5-21-1000\\Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced\\HideFileExt",
+   "win.eventdata.details": "DWORD (0x00000000)",
+   "win.eventdata.user": "MEDCARE\\t.demo"
+  },
+  "original": null,
+  "corrected": null
+ },
+ {
+  "id": "web-script",
+  "source": "sysmon11",
+  "fields": {
+   "win.eventdata.image": "C:\\Windows\\System32\\inetsrv\\w3wp.exe",
+   "win.eventdata.targetFilename": "C:\\inetpub\\wwwroot\\uploads\\img.aspx",
+   "win.eventdata.user": "IIS APPPOOL\\MedCare"
+  },
+  "original": null,
+  "corrected": 100060
+ },
+ {
+  "id": "web-photo",
+  "source": "sysmon11",
+  "fields": {
+   "win.eventdata.image": "C:\\Windows\\System32\\inetsrv\\w3wp.exe",
+   "win.eventdata.targetFilename": "C:\\inetpub\\wwwroot\\uploads\\photo.jpg",
+   "win.eventdata.user": "IIS APPPOOL\\MedCare"
+  },
+  "original": null,
+  "corrected": null
+ },
+ {
+  "id": "web-union",
+  "source": "iis",
+  "fields": {
+   "url": "/search.aspx id=1+UNION+SELECT+name+FROM+users--"
+  },
+  "original": null,
+  "corrected": 100061
+ },
+ {
+  "id": "web-search",
+  "source": "iis",
+  "fields": {
+   "url": "/search.aspx q=credit+union+opening+hours"
+  },
+  "original": null,
+  "corrected": null
+ },
+ {
+  "id": "nmap",
+  "source": "sysmon1",
+  "fields": {
+   "win.eventdata.image": "C:\\Program Files (x86)\\Nmap\\nmap.exe",
+   "win.eventdata.originalFileName": "nmap.exe",
+   "win.eventdata.commandLine": "nmap -sS 10.20.0.0/24",
+   "win.eventdata.user": "MEDCARE\\t.demo",
+   "win.eventdata.parentImage": "C:\\Windows\\System32\\cmd.exe"
+  },
+  "original": null,
+  "corrected": 100070
+ },
+ {
+  "id": "ping",
+  "source": "sysmon1",
+  "fields": {
+   "win.eventdata.image": "C:\\Windows\\System32\\PING.EXE",
+   "win.eventdata.originalFileName": "ping.exe",
+   "win.eventdata.commandLine": "ping 10.20.0.1",
+   "win.eventdata.user": "MEDCARE\\t.demo",
+   "win.eventdata.parentImage": "C:\\Windows\\System32\\cmd.exe"
+  },
+  "original": null,
+  "corrected": null
+ },
+ {
+  "id": "net-domain",
+  "source": "sysmon1",
+  "fields": {
+   "win.eventdata.image": "C:\\Windows\\System32\\net.exe",
+   "win.eventdata.originalFileName": "net.exe",
+   "win.eventdata.commandLine": "net group \"Domain Admins\" /domain",
+   "win.eventdata.user": "MEDCARE\\t.demo",
+   "win.eventdata.parentImage": "C:\\Windows\\System32\\cmd.exe"
+  },
+  "original": null,
+  "corrected": 100071
+ },
+ {
+  "id": "net-use",
+  "source": "sysmon1",
+  "fields": {
+   "win.eventdata.image": "C:\\Windows\\System32\\net.exe",
+   "win.eventdata.originalFileName": "net.exe",
+   "win.eventdata.commandLine": "net use Z: \\\\FS01\\share",
+   "win.eventdata.user": "MEDCARE\\t.demo",
+   "win.eventdata.parentImage": "C:\\Windows\\System32\\cmd.exe"
+  },
+  "original": null,
+  "corrected": null
+ },
+ {
+  "id": "v-two-rules-12",
+  "source": "sysmon1",
+  "fields": {
+   "win.eventdata.image": "C:\\Tools\\cmd.exe",
+   "win.eventdata.originalFileName": "mimikatz.exe",
+   "win.eventdata.commandLine": "cmd.exe /c type patients.csv > out",
+   "win.eventdata.user": "MEDCARE\\t.demo",
+   "win.eventdata.parentImage": "C:\\Windows\\System32\\cmd.exe"
+  },
+  "original": null,
+  "corrected": 100010
+ },
+ {
+  "id": "v-two-rules-10-8",
+  "source": "sysmon1",
+  "fields": {
+   "win.eventdata.image": "C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe",
+   "win.eventdata.originalFileName": "PowerShell.EXE",
+   "win.eventdata.commandLine": "powershell.exe Invoke-Command -ComputerName DC01 { Get-ADUser }",
+   "win.eventdata.user": "MEDCARE\\t.demo",
+   "win.eventdata.parentImage": "C:\\Windows\\System32\\cmd.exe"
+  },
+  "original": null,
+  "corrected": 100041
+ },
+ {
+  "id": "v-quoted-path",
+  "source": "sysmon1",
+  "fields": {
+   "win.eventdata.image": "C:\\Windows\\System32\\sc.exe",
+   "win.eventdata.originalFileName": "sc.exe",
+   "win.eventdata.commandLine": "\"C:\\Windows\\System32\\sc.exe\" stop W3SVC",
+   "win.eventdata.user": "MEDCARE\\t.demo",
+   "win.eventdata.parentImage": "C:\\Windows\\System32\\cmd.exe"
+  },
+  "original": null,
+  "corrected": 100031
+ },
+ {
+  "id": "v-upper-case",
+  "source": "sysmon1",
+  "fields": {
+   "win.eventdata.image": "C:\\X.EXE",
+   "win.eventdata.originalFileName": "MIMIKATZ.EXE",
+   "win.eventdata.commandLine": "X.EXE",
+   "win.eventdata.user": "MEDCARE\\t.demo",
+   "win.eventdata.parentImage": "C:\\Windows\\System32\\cmd.exe"
+  },
+  "original": null,
+  "corrected": 100010
+ },
+ {
+  "id": "v-sql-instance",
+  "source": "sysmon1",
+  "fields": {
+   "win.eventdata.image": "C:\\Windows\\System32\\net.exe",
+   "win.eventdata.originalFileName": "net.exe",
+   "win.eventdata.commandLine": "net stop MSSQL$MEDCARE",
+   "win.eventdata.user": "MEDCARE\\t.demo",
+   "win.eventdata.parentImage": "C:\\Windows\\System32\\cmd.exe"
+  },
+  "original": null,
+  "corrected": 100031
+ },
+ {
+  "id": "v-other-service",
+  "source": "sysmon1",
+  "fields": {
+   "win.eventdata.image": "C:\\Windows\\System32\\sc.exe",
+   "win.eventdata.originalFileName": "sc.exe",
+   "win.eventdata.commandLine": "sc.exe stop Spooler",
+   "win.eventdata.user": "MEDCARE\\t.demo",
+   "win.eventdata.parentImage": "C:\\Windows\\System32\\cmd.exe"
+  },
+  "original": null,
+  "corrected": null
+ },
+ {
+  "id": "v-psexec32-local",
+  "source": "sysmon1",
+  "fields": {
+   "win.eventdata.image": "C:\\Tools\\PsExec.exe",
+   "win.eventdata.originalFileName": "psexec.c",
+   "win.eventdata.commandLine": "C:\\Tools\\PsExec.exe -i notepad.exe",
+   "win.eventdata.user": "MEDCARE\\t.demo",
+   "win.eventdata.parentImage": "C:\\Windows\\System32\\cmd.exe"
+  },
+  "original": null,
+  "corrected": null
+ },
+ {
+  "id": "v-union-encoded",
+  "source": "iis",
+  "fields": {
+   "url": "/search.aspx id=1%20UNION%20ALL%20SELECT%20name"
+  },
+  "original": null,
+  "corrected": 100061
+ },
+ {
+  "id": "v-union-all",
+  "source": "iis",
+  "fields": {
+   "url": "/search.aspx id=1+union+all+select+null,null"
+  },
+  "original": null,
+  "corrected": 100061
+ },
+ {
+  "id": "v-select-words",
+  "source": "iis",
+  "fields": {
+   "url": "/search.aspx q=select+department"
+  },
+  "original": null,
+  "corrected": null
+ },
+ {
+  "id": "v-url-space",
+  "source": "iis",
+  "fields": {
+   "url": "/search.aspx q=select+1 from patients"
+  },
+  "original": null,
+  "corrected": null
+ },
+ {
+  "id": "v-sql-guest",
+  "source": "mssql18456",
+  "fields": {
+   "win.eventdata.data": "Guest,  Reason: Password did not match that for the login provided.,  [CLIENT: 192.0.2.44]"
+  },
+  "original": null,
+  "corrected": 100030
+ },
+ {
+  "id": "v-sql-sa-prefix",
+  "source": "mssql18456",
+  "fields": {
+   "win.eventdata.data": "sa_reporting,  Reason: Password did not match that for the login provided.,  [CLIENT: 192.0.2.44]"
+  },
+  "original": null,
+  "corrected": null
+ },
+ {
+  "id": "v-sql-sa-hyphen",
+  "source": "mssql18456",
+  "fields": {
+   "win.eventdata.data": "sa-test,  Reason: Password did not match that for the login provided.,  [CLIENT: 192.0.2.44]"
+  },
+  "original": null,
+  "corrected": null
+ },
+ {
+  "id": "v-run-once",
+  "source": "sysmon13",
+  "fields": {
+   "win.eventdata.eventType": "SetValue",
+   "win.eventdata.image": "C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe",
+   "win.eventdata.targetObject": "HKLM\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\RunOnce\\Setup",
+   "win.eventdata.details": "C:\\Users\\Public\\u.exe",
+   "win.eventdata.user": "MEDCARE\\t.demo"
+  },
+  "original": null,
+  "corrected": 100051
+ },
+ {
+  "id": "v-run-mru",
+  "source": "sysmon13",
+  "fields": {
+   "win.eventdata.eventType": "SetValue",
+   "win.eventdata.image": "C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe",
+   "win.eventdata.targetObject": "HKU\\S-1-5-21-1000\\Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\RunMRU\\a",
+   "win.eventdata.details": "C:\\Users\\Public\\u.exe",
+   "win.eventdata.user": "MEDCARE\\t.demo"
+  },
+  "original": null,
+  "corrected": null
+ },
+ {
+  "id": "v-run-wow64",
+  "source": "sysmon13",
+  "fields": {
+   "win.eventdata.eventType": "SetValue",
+   "win.eventdata.image": "C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe",
+   "win.eventdata.targetObject": "HKLM\\SOFTWARE\\WOW6432Node\\Microsoft\\Windows\\CurrentVersion\\Run\\Updater",
+   "win.eventdata.details": "C:\\Users\\Public\\u.exe",
+   "win.eventdata.user": "MEDCARE\\t.demo"
+  },
+  "original": null,
+  "corrected": 100051
+ },
+ {
+  "id": "v-ashx",
+  "source": "sysmon11",
+  "fields": {
+   "win.eventdata.image": "C:\\Windows\\System32\\inetsrv\\w3wp.exe",
+   "win.eventdata.targetFilename": "C:\\inetpub\\wwwroot\\A.ASHX",
+   "win.eventdata.user": "IIS APPPOOL\\MedCare"
+  },
+  "original": null,
+  "corrected": 100060
+ },
+ {
+  "id": "v-editor-aspx",
+  "source": "sysmon11",
+  "fields": {
+   "win.eventdata.image": "C:\\Tools\\editor.exe",
+   "win.eventdata.targetFilename": "C:\\inetpub\\wwwroot\\a.aspx",
+   "win.eventdata.user": "IIS APPPOOL\\MedCare"
+  },
+  "original": null,
+  "corrected": null
+ },
+ {
+  "id": "v-folder-itself",
+  "source": "security4663",
+  "fields": {
+   "win.eventdata.subjectUserName": "t.demo",
+   "win.eventdata.subjectDomainName": "MEDCARE",
+   "win.eventdata.objectType": "File",
+   "win.eventdata.objectName": "D:\\patient_data",
+   "win.eventdata.accessList": "%%4416",
+   "win.eventdata.accessMask": "0x1",
+   "win.eventdata.processName": "C:\\Windows\\System32\\robocopy.exe"
+  },
+  "original": null,
+  "corrected": 100020
+ },
+ {
+  "id": "v-no-process",
+  "source": "security4663",
+  "fields": {
+   "win.eventdata.subjectUserName": "t.demo",
+   "win.eventdata.subjectDomainName": "MEDCARE",
+   "win.eventdata.objectType": "File",
+   "win.eventdata.objectName": "D:\\patient_data\\a.pdf",
+   "win.eventdata.accessList": "%%4416",
+   "win.eventdata.accessMask": "0x1",
+   "win.eventdata.processName": ""
+  },
+  "original": null,
+  "corrected": null
+ },
+ {
+  "id": "v-folder-similar",
+  "source": "security4663",
+  "fields": {
+   "win.eventdata.subjectUserName": "t.demo",
+   "win.eventdata.subjectDomainName": "MEDCARE",
+   "win.eventdata.objectType": "File",
+   "win.eventdata.objectName": "D:\\patient_data_test\\report.pdf",
+   "win.eventdata.accessList": "%%4416",
+   "win.eventdata.accessMask": "0x1",
+   "win.eventdata.processName": "C:\\Windows\\System32\\robocopy.exe"
+  },
+  "original": null,
+  "corrected": null
+ },
+ {
+  "id": "v-ncat",
+  "source": "sysmon1",
+  "fields": {
+   "win.eventdata.image": "C:\\Tools\\ncat.exe",
+   "win.eventdata.originalFileName": "ncat.exe",
+   "win.eventdata.commandLine": "ncat 10.20.0.8 443",
+   "win.eventdata.user": "MEDCARE\\t.demo",
+   "win.eventdata.parentImage": "C:\\Windows\\System32\\cmd.exe"
+  },
+  "original": null,
+  "corrected": 100070
+ },
+ {
+  "id": "v-winmap",
+  "source": "sysmon1",
+  "fields": {
+   "win.eventdata.image": "C:\\Tools\\WinMap.exe",
+   "win.eventdata.originalFileName": "WinMap.exe",
+   "win.eventdata.commandLine": "WinMap.exe",
+   "win.eventdata.user": "MEDCARE\\t.demo",
+   "win.eventdata.parentImage": "C:\\Windows\\System32\\cmd.exe"
+  },
+  "original": null,
+  "corrected": null
+ },
+ {
+  "id": "v-net-user",
+  "source": "sysmon1",
+  "fields": {
+   "win.eventdata.image": "C:\\Windows\\System32\\net.exe",
+   "win.eventdata.originalFileName": "net.exe",
+   "win.eventdata.commandLine": "net user /domain",
+   "win.eventdata.user": "MEDCARE\\t.demo",
+   "win.eventdata.parentImage": "C:\\Windows\\System32\\cmd.exe"
+  },
+  "original": null,
+  "corrected": 100071
+ },
+ {
+  "id": "v-net-user-local",
+  "source": "sysmon1",
+  "fields": {
+   "win.eventdata.image": "C:\\Windows\\System32\\net.exe",
+   "win.eventdata.originalFileName": "net.exe",
+   "win.eventdata.commandLine": "net user t.demo",
+   "win.eventdata.user": "MEDCARE\\t.demo",
+   "win.eventdata.parentImage": "C:\\Windows\\System32\\cmd.exe"
+  },
+  "original": null,
+  "corrected": null
+ },
+ {
+  "id": "v-ad-module",
+  "source": "sysmon1",
+  "fields": {
+   "win.eventdata.image": "C:\\Program Files\\PowerShell\\7\\pwsh.exe",
+   "win.eventdata.originalFileName": "pwsh.dll",
+   "win.eventdata.commandLine": "pwsh.exe Get-ADGroupMember \"Domain Admins\"",
+   "win.eventdata.user": "MEDCARE\\t.demo",
+   "win.eventdata.parentImage": "C:\\Windows\\System32\\cmd.exe"
+  },
+  "original": null,
+  "corrected": 100071
+ },
+ {
+  "id": "v-out-file",
+  "source": "sysmon1",
+  "fields": {
+   "win.eventdata.image": "C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe",
+   "win.eventdata.originalFileName": "PowerShell.EXE",
+   "win.eventdata.commandLine": "powershell.exe Get-Content D:\\Data\\medical_records\\list.csv | Out-File D:\\Temp\\l.csv",
+   "win.eventdata.user": "MEDCARE\\t.demo",
+   "win.eventdata.parentImage": "C:\\Windows\\System32\\cmd.exe"
+  },
+  "original": null,
+  "corrected": 100021
+ },
+ {
+  "id": "v-redirect",
+  "source": "sysmon1",
+  "fields": {
+   "win.eventdata.image": "C:\\Windows\\System32\\cmd.exe",
+   "win.eventdata.originalFileName": "Cmd.Exe",
+   "win.eventdata.commandLine": "cmd.exe /c type D:\\Data\\medical_records\\list.csv > D:\\Temp\\l.csv",
+   "win.eventdata.user": "MEDCARE\\t.demo",
+   "win.eventdata.parentImage": "C:\\Windows\\System32\\cmd.exe"
+  },
+  "original": null,
+  "corrected": 100021
+ },
+ {
+  "id": "v-no-break-space",
+  "source": "sysmon1",
+  "fields": {
+   "win.eventdata.image": "C:\\Windows\\System32\\schtasks.exe",
+   "win.eventdata.originalFileName": "schtasks.exe",
+   "win.eventdata.commandLine": "schtasks.exe /create /tn Demo",
+   "win.eventdata.user": "MEDCARE\\t.demo",
+   "win.eventdata.parentImage": "C:\\Windows\\System32\\cmd.exe"
+  },
+  "original": null,
+  "corrected": null
+ },
+ {
+  "id": "v-tab",
+  "source": "sysmon1",
+  "fields": {
+   "win.eventdata.image": "C:\\Windows\\System32\\schtasks.exe",
+   "win.eventdata.originalFileName": "schtasks.exe",
+   "win.eventdata.commandLine": "schtasks.exe\t/create /tn Demo",
+   "win.eventdata.user": "MEDCARE\\t.demo",
+   "win.eventdata.parentImage": "C:\\Windows\\System32\\cmd.exe"
+  },
+  "original": null,
+  "corrected": null
+ },
+ {
+  "id": "v-empty",
+  "source": "sysmon1",
+  "fields": {
+   "win.eventdata.image": "C:\\Windows\\System32\\cmd.exe",
+   "win.eventdata.originalFileName": "Cmd.Exe",
+   "win.eventdata.commandLine": "",
+   "win.eventdata.user": "MEDCARE\\t.demo",
+   "win.eventdata.parentImage": "C:\\Windows\\System32\\cmd.exe"
+  },
+  "original": null,
+  "corrected": null
+ },
+ {
+  "id": "v-plain-words",
+  "source": "sysmon1",
+  "fields": {
+   "win.eventdata.image": "C:\\Windows\\System32\\cmd.exe",
+   "win.eventdata.originalFileName": "Cmd.Exe",
+   "win.eventdata.commandLine": "echo medical records are ready",
+   "win.eventdata.user": "MEDCARE\\t.demo",
+   "win.eventdata.parentImage": "C:\\Windows\\System32\\cmd.exe"
+  },
+  "original": null,
+  "corrected": null
+ }
+]
