@@ -32,7 +32,7 @@ export const de: Dict = {
   projects: {
     title: 'Projekte',
     intro:
-      'Fünf Fallstudien, drei Live-Demos: von Full-Stack-Entwicklung über Qualitätssicherung bis Cybersicherheit. Die Diagramme sind vereinfachte Architekturschemata des tatsächlichen Codes.',
+      'Fünf Fallstudien, vier Live-Demos: von Full-Stack-Entwicklung über Qualitätssicherung bis Cybersicherheit. Die Diagramme sind vereinfachte Architekturschemata des tatsächlichen Codes.',
     archiveTitle: 'Weitere Arbeiten',
     listTitle: 'Weitere Studienprojekte',
     figure: 'Abb.',
@@ -172,7 +172,7 @@ export const de: Dict = {
           'Unit-Tests mit Grenzfall- und Fehlerpfadabdeckung (JUnit Jupiter, AssertJ)',
           'Coverage-Messung im Maven-Build (JaCoCo) und statische Analyse auf Abruf (SpotBugs)',
           'Funktions-, Last- und Kompatibilitätstests sowie API-Verifikation mit Postman',
-          'Diese Website: 44 End-to-End-Tests (Playwright) für Sprachparität, Tastaturbedienung, Theme, SEO, Datenschutz und Betrieb ohne JavaScript – in der CI bei jedem Push ausgeführt',
+          'Diese Website: 58 End-to-End-Tests (Playwright), je auf Desktop und Mobilgerät, für Sprachparität, Tastaturbedienung, Theme, SEO, Datenschutz und Betrieb ohne JavaScript – in der CI bei jedem Push ausgeführt',
         ],
         note: 'Der UANL-Projektbericht enthält personenbezogene Daten von Teammitgliedern und wird daher nicht veröffentlicht.',
         diagram: 'qa',
@@ -236,13 +236,13 @@ export const de: Dict = {
       {
         id: 'lstm',
         title: 'Spam-Erkennung mit einem LSTM-Netz',
-        period: '2025',
+        period: '2025, neu trainiert 12/2026',
         place: 'UANL, Mexiko, Künstliche Neuronale Netze, Teamprojekt',
         summary:
-          'Rekurrentes neuronales Netz (bidirektionales LSTM) zur Klassifikation von Spam-Nachrichten, umgesetzt in einem dokumentierten Jupyter-Notebook: Tokenisierung und Padding der Texte, Embedding-Schicht, Training mit dem Adam-Optimierer sowie Auswertung über einen Classification Report und Trainingskurven. Modell und Tokenizer werden persistiert und für die Inferenz wieder geladen.',
-        facts: ['Keras-Modell mit Embedding- und bidirektionaler LSTM-Schicht', 'Auswertung mit Precision, Recall und F1 (scikit-learn)', 'Persistenz von Modell (.h5) und Tokenizer (.pkl)'],
-        stack: ['Python', 'TensorFlow / Keras', 'scikit-learn', 'NumPy', 'Matplotlib', 'Jupyter'],
-        links: [],
+          'Bidirektionales LSTM-Netz, das Spam in englischen Kurznachrichten erkennt. Entstanden als Teamprojekt, 2026 mit bereinigten Daten neu trainiert und ausgewertet. Die Live-Demo rechnet direkt im Browser, ohne externe Bibliotheken und ohne den Text zu übertragen.',
+        facts: ['Nahezu gleiche Nachrichten vor der Aufteilung entfernt; Test mit 737 ungesehenen Nachrichten', 'F1 im Mittel 0,929; TF-IDF mit logistischer Regression erreicht 0,944', 'Inferenz in selbst geschriebenem JavaScript, deckungsgleich mit Keras'],
+        stack: ['Python', 'TensorFlow / Keras', 'scikit-learn', 'NumPy', 'Jupyter', 'JavaScript'],
+        links: [{ kind: 'demo', label: 'Live-Demo', href: '/demos/spam-erkennung/' }],
       },
       {
         id: 'wme',
@@ -505,11 +505,91 @@ export const de: Dict = {
     footnote:
       'Alle Werte stammen aus eigenen Lighthouse-Messungen gegen die veröffentlichte Seite, nicht aus dem Entwicklungsserver. Die Desktop-Messung wurde dreimal wiederholt.',
   },
+  spamDemo: {
+    back: 'Zurück zur Startseite',
+    title: 'Spam-Erkennung mit einem LSTM-Netz, live im Browser',
+    metaDescription: 'Live-Demo: Ein bidirektionales LSTM-Netz erkennt Spam in englischen Kurznachrichten direkt im Browser – mit ehrlicher Auswertung und klaren Grenzen.',
+    lead: 'Geben Sie eine englische Kurznachricht ein. Ein kleines neuronales Netz beurteilt, ob sie wie Spam klingt. Es läuft vollständig auf Ihrem Gerät: Ihr Text wird nicht übertragen.',
+    noScript: 'Die Demo braucht JavaScript, weil das Netz in Ihrem Browser rechnet. Auswertung und Grenzen des Modells stehen weiter unten.',
+    inputLabel: 'Englische Nachricht',
+    inputHint: 'Höchstens 480 Zeichen; das Netz liest die ersten 120 Wörter und Satzzeichen wie „!“.',
+    submit: 'Nachricht prüfen',
+    examplesTitle: 'Oder ein Beispiel ausprobieren',
+    examples: [
+      { label: 'Gewinnbenachrichtigung', text: 'Congratulations! You have won a £500 gift voucher. Call 0909 879 0123 now to claim your prize.' },
+      { label: 'Verabredung zum Essen', text: 'Hey, are you still coming to lunch today? I\'ll be there at 12:30.' },
+      { label: 'Frage nach Mitschriften', text: 'Can you send me the lecture notes from Tuesday? I missed the second half.' },
+      { label: 'Falsche Paketgebühr', text: 'Your parcel could not be delivered. Please pay the customs fee here: https://parcel-fee.example.com', note: 'Das ist eine typische Betrugsnachricht von heute, und das Netz übersieht sie: Solche Texte kommen in den alten Trainingsdaten nicht vor.' },
+      { label: '„Hallo Mama“-Betrug', text: 'Hi mum, I lost my phone, this is my new number. Can you send me some money?', note: 'Auch das ist eine Betrugsmasche, die das Netz übersieht: Der Text klingt wie eine normale private Nachricht, und genau solche Nachrichten hat es als harmlos gelernt.' },
+    ],
+    result: {
+      spam: 'Klingt nach Spam',
+      ham: 'Klingt nicht nach Spam',
+      score: 'Wert {score} auf einer Skala von 0 bis 1; ab {threshold} gilt eine Nachricht als Spam. Der Wert ist keine Wahrscheinlichkeit.',
+      towards: 'Spricht für Spam',
+      away: 'Spricht gegen Spam',
+      unknown: '{unknown} von {total} Wörtern und Satzzeichen kennt das Netz nicht. Es wurde nur mit englischen Texten trainiert; das Ergebnis ist hier wenig aussagekräftig.',
+      empty: 'Bitte zuerst eine Nachricht eingeben.',
+      unreadable: 'In dieser Nachricht erkennt das Netz kein Wort. Es liest nur lateinische Buchstaben.',
+      failed: 'Das Netz konnte nicht geladen werden. Bitte erneut versuchen.',
+      number: '[Zahl]',
+      link: '[Link]',
+      email: '[E-Mail-Adresse]',
+      none: 'nichts Auffälliges',
+    },
+    sections: [
+      {
+        heading: 'Warum neu trainiert wurde',
+        paragraphs: [
+          'Die erste Fassung, ein Teamprojekt von 2025, erreichte 97,3 % Genauigkeit. Eine spätere Prüfung zeigte den Grund: Die Datendateien überschnitten sich, und 96,5 % der Testnachrichten waren auch im Training vorgekommen. Der Wert misst also Wiedererkennen und nicht Erkennen. Dieses Modell wird deshalb nicht gezeigt.',
+        ],
+      },
+      {
+        heading: 'Wie jetzt gemessen wird',
+        paragraphs: [
+          'Verwendet wird nur noch ein öffentlicher Datensatz mit klarer Herkunft und Lizenz: 5.574 englische Kurznachrichten. Nahezu gleiche Nachrichten wurden vor der Aufteilung auf eine reduziert. Übrig bleiben 4.908, davon 446 Spam.',
+          'Der Wortschatz stammt nur aus den Trainingsdaten, die Schwelle nur aus den Validierungsdaten. Gemessen wird an 737 Nachrichten, die das Netz nie gesehen hat.',
+          'Eine Falle steckte in den Daten: 240 erwünschte Nachrichten enthielten einen Platzhalter aus der Anonymisierung, aber keine einzige Spam-Nachricht. Er hätte die Antwort verraten und wurde durch eine gewöhnliche Zahl ersetzt.',
+        ],
+      },
+      {
+        heading: 'Was das Netz nicht kann',
+        paragraphs: [
+          'Die Nachrichten sind von 2011 oder älter und stammen vor allem aus Großbritannien und Singapur. Klassische Gewinnspiele und teure Rufnummern erkennt das Netz gut. Die beiden heutigen Betrugsmaschen in den Beispielen übersieht es. Es ist eine Demonstration und kein Schutz vor Betrug.',
+        ],
+      },
+      {
+        heading: 'Wie es im Browser läuft',
+        paragraphs: [
+          'Die Berechnung ist in JavaScript ohne externe Bibliotheken geschrieben, die Gewichte sind 155 KB groß. Bei allen 737 Testnachrichten weicht das Ergebnis um weniger als 0,000001 vom Original in Keras ab. Welche Wörter den Ausschlag geben, wird ermittelt, indem jedes verschiedene Wort einmal aus dem Text entfernt und neu gerechnet wird.',
+        ],
+      },
+    ],
+    table: {
+      caption: 'Ergebnis für 737 ungesehene Nachrichten, davon 67 Spam',
+      head: ['', 'LSTM', 'TF-IDF + logistische Regression'],
+      precision: 'Precision',
+      recall: 'Recall',
+      falseAlarms: 'Fehlalarme',
+      missed: 'Übersehener Spam',
+      f1: 'F1',
+      f1Mean: 'F1, Mittel aus fünf Aufteilungen',
+    },
+    tableNote: 'Das einfachere Verfahren schneidet hier mindestens gleich gut ab: Bei so wenigen kurzen Texten bringt das LSTM keinen messbaren Vorteil. ± gibt die Standardabweichung an. Bei jeder Aufteilung wurden Netz und Schwelle neu bestimmt.',
+    source: 'Daten: SMS Spam Collection von Tiago A. Almeida und José María Gómez Hidalgo, UCI Machine Learning Repository, Lizenz CC BY 4.0, https://doi.org/10.24432/C5CC84. Duplikate wurden entfernt und Platzhalter ersetzt. Nachrichten aus dem Datensatz werden hier nicht veröffentlicht.',
+    remark: 'Ein guter Wert auf dem Papier war der Anlass, noch einmal genau hinzusehen.',
+    meta: [
+      { term: 'Zeitraum', value: '2025 (Teamprojekt), neu trainiert 12/2026' },
+      { term: 'Netz', value: 'Embedding (32), bidirektionales LSTM (2 × 32), Sigmoid-Ausgabe' },
+      { term: 'Größe', value: '77.473 Parameter in halber Genauigkeit (float16)' },
+      { term: 'Technik', value: 'Python, TensorFlow / Keras, scikit-learn, JavaScript' },
+    ],
+  },
   privacy: {
     title: 'Datenschutzerklärung',
     metaDescription:
       'Datenschutzerklärung: keine Cookies, kein Tracking, keine Analyse-Dienste – Hosting über Vercel, Kontakt ausschließlich per E-Mail.',
-    updated: 'Stand: November 2026',
+    updated: 'Stand: Dezember 2026',
     back: 'Zurück zur Startseite',
     sections: [
       {
@@ -532,6 +612,7 @@ export const de: Dict = {
         paragraphs: [
           'Diese Website setzt keine Cookies, verwendet keine Analyse- oder Tracking-Werkzeuge und bindet keine Inhalte von Drittanbietern ein. Alle Schriftarten werden lokal vom eigenen Server ausgeliefert; es findet keine Verbindung zu Google Fonts oder anderen CDNs statt.',
           'Ihre Auswahl für das helle oder dunkle Design wird ausschließlich im lokalen Speicher (localStorage) Ihres Browsers abgelegt und nicht übertragen. Diese Speicherung ist für die von Ihnen ausdrücklich gewünschte Funktion unbedingt erforderlich (§ 25 Abs. 2 Nr. 2 TDDDG) und kann jederzeit über die Browsereinstellungen gelöscht werden.',
+          'In der Demo zur Spam-Erkennung wird der eingegebene Text ausschließlich in Ihrem Browser verarbeitet. Er wird weder übertragen noch gespeichert.',
         ],
       },
       {

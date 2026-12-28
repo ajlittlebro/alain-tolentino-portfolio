@@ -32,7 +32,7 @@ export const en: Dict = {
   projects: {
     title: 'Projects',
     intro:
-      'Five case studies, three live demos: from full-stack development to quality assurance and cybersecurity. The diagrams are simplified architecture schematics of the actual code.',
+      'Five case studies, four live demos: from full-stack development to quality assurance and cybersecurity. The diagrams are simplified architecture schematics of the actual code.',
     archiveTitle: 'More work',
     listTitle: 'Other university projects',
     figure: 'Fig.',
@@ -172,7 +172,7 @@ export const en: Dict = {
           'Unit tests covering edge cases and failure paths (JUnit Jupiter, AssertJ)',
           'Coverage measured inside the Maven build (JaCoCo) and static analysis on demand (SpotBugs)',
           'Functional, load and compatibility testing, plus API verification with Postman',
-          'This site: 44 end-to-end tests (Playwright) covering language parity, keyboard access, theming, SEO, privacy and no-JavaScript operation – executed in CI on every push',
+          'This site: 58 end-to-end tests (Playwright), each on desktop and mobile, covering language parity, keyboard access, theming, SEO, privacy and no-JavaScript operation – executed in CI on every push',
         ],
         note: 'The UANL project report contains personal data of team members and is therefore not published.',
         diagram: 'qa',
@@ -236,13 +236,13 @@ export const en: Dict = {
       {
         id: 'lstm',
         title: 'Spam detection with an LSTM network',
-        period: '2025',
+        period: '2025, retrained 12/2026',
         place: 'UANL, Mexico, Artificial Neural Networks, Team project',
         summary:
-          'A recurrent neural network (bidirectional LSTM) for spam message classification, built in a documented Jupyter notebook: text tokenisation and padding, an embedding layer, training with the Adam optimiser, and evaluation through a classification report and training curves. Model and tokenizer are persisted and reloaded for inference.',
-        facts: ['Keras model with embedding and bidirectional LSTM layers', 'Evaluation with precision, recall and F1 (scikit-learn)', 'Persistence of model (.h5) and tokenizer (.pkl)'],
-        stack: ['Python', 'TensorFlow / Keras', 'scikit-learn', 'NumPy', 'Matplotlib', 'Jupyter'],
-        links: [],
+          'A bidirectional LSTM network that detects spam in English text messages. It began as a team project and was retrained and re-evaluated on cleaned data in 2026. The live demo runs directly in the browser, without external libraries and without sending the text anywhere.',
+        facts: ['Nearly identical messages removed before splitting; tested on 737 unseen messages', 'Mean F1 of 0.929; TF-IDF with logistic regression reaches 0.944', 'Inference in hand-written JavaScript, matching Keras'],
+        stack: ['Python', 'TensorFlow / Keras', 'scikit-learn', 'NumPy', 'Jupyter', 'JavaScript'],
+        links: [{ kind: 'demo', label: 'Live demo', href: '/en/demos/spam-detection/' }],
       },
       {
         id: 'wme',
@@ -502,11 +502,91 @@ export const en: Dict = {
     footnote:
       'All figures come from my own Lighthouse runs against the published site, not against the development server. The desktop measurement was repeated three times.',
   },
+  spamDemo: {
+    back: 'Back to home',
+    title: 'Spam detection with an LSTM network, live in your browser',
+    metaDescription: 'Live demo: a bidirectional LSTM network detects spam in English text messages directly in the browser, with an honest evaluation and clear limits.',
+    lead: 'Type an English text message. A small neural network decides whether it sounds like spam. It runs entirely on your device: your text is not sent anywhere.',
+    noScript: 'The demo needs JavaScript because the network runs in your browser. The evaluation and the limits of the model are described below.',
+    inputLabel: 'English message',
+    inputHint: 'Up to 480 characters; the network reads the first 120 words and punctuation marks such as “!”.',
+    submit: 'Check message',
+    examplesTitle: 'Or try an example',
+    examples: [
+      { label: 'Prize notification', text: 'Congratulations! You have won a £500 gift voucher. Call 0909 879 0123 now to claim your prize.' },
+      { label: 'Lunch plans', text: 'Hey, are you still coming to lunch today? I\'ll be there at 12:30.' },
+      { label: 'Asking for lecture notes', text: 'Can you send me the lecture notes from Tuesday? I missed the second half.' },
+      { label: 'Fake parcel fee', text: 'Your parcel could not be delivered. Please pay the customs fee here: https://parcel-fee.example.com', note: 'This is a typical present-day scam, and the network misses it: messages like this do not occur in the old training data.' },
+      { label: '“Hi mum” scam', text: 'Hi mum, I lost my phone, this is my new number. Can you send me some money?', note: 'This is another scam the network misses: it reads like an ordinary private message, and that is what the network was trained to accept.' },
+    ],
+    result: {
+      spam: 'Sounds like spam',
+      ham: 'Does not sound like spam',
+      score: 'Score {score} on a scale from 0 to 1; scores of {threshold} and above count as spam. The score is not a probability.',
+      towards: 'Points to spam',
+      away: 'Points away from spam',
+      unknown: 'The network does not know {unknown} of {total} words and punctuation marks. It was trained on English texts only, so this result is unreliable.',
+      empty: 'Please enter a message first.',
+      unreadable: 'The network finds no word it can read in this message. It reads Latin letters only.',
+      failed: 'The network could not be loaded. Please try again.',
+      number: '[number]',
+      link: '[link]',
+      email: '[email address]',
+      none: 'nothing notable',
+    },
+    sections: [
+      {
+        heading: 'Why it was retrained',
+        paragraphs: [
+          'The first version, a team project from 2025, reported 97.3% accuracy. A later check showed why: the data files overlapped, and 96.5% of the test messages had also been used for training. That figure measures recognition of known messages, not detection. This model is therefore not shown.',
+        ],
+      },
+      {
+        heading: 'How it is measured now',
+        paragraphs: [
+          'Only one public dataset with a clear origin and licence is used: 5,574 English text messages. Nearly identical messages were reduced to one before splitting. This leaves 4,908, of which 446 are spam.',
+          'The vocabulary comes from the training data only, the threshold from the validation data only. Results are measured on 737 messages the network has never seen.',
+          'The data contained a trap: 240 legitimate messages, but not a single spam message, included a placeholder left by anonymisation. It would have given the answer away and was replaced by an ordinary number.',
+        ],
+      },
+      {
+        heading: 'What the network cannot do',
+        paragraphs: [
+          'The messages date from 2011 or earlier and come mainly from the United Kingdom and Singapore. The network recognises classic prize draws and premium-rate numbers well. It misses the two present-day scams among the examples. It is a demonstration, not protection against fraud.',
+        ],
+      },
+      {
+        heading: 'How it runs in the browser',
+        paragraphs: [
+          'The computation is written in JavaScript without external libraries, and the weights take up 155 KB. Across all 737 test messages the result differs from the Keras original by less than 0.000001. To find the words that matter, each distinct word is removed from the text once and the score is computed again.',
+        ],
+      },
+    ],
+    table: {
+      caption: 'Results on 737 unseen messages, 67 of them spam',
+      head: ['', 'LSTM', 'TF-IDF + logistic regression'],
+      precision: 'Precision',
+      recall: 'Recall',
+      falseAlarms: 'False alarms',
+      missed: 'Missed spam',
+      f1: 'F1',
+      f1Mean: 'F1, mean of five splits',
+    },
+    tableNote: 'The simpler method does at least as well here: with so few short texts, the LSTM brings no measurable advantage. ± is the standard deviation. Network and threshold were chosen again for every split.',
+    source: 'Data: SMS Spam Collection by Tiago A. Almeida and José María Gómez Hidalgo, UCI Machine Learning Repository, licence CC BY 4.0, https://doi.org/10.24432/C5CC84. Duplicates were removed and placeholders replaced. No messages from the dataset are published here.',
+    remark: 'A good figure on paper was the reason to take a second, closer look.',
+    meta: [
+      { term: 'Period', value: '2025 (team project), retrained 12/2026' },
+      { term: 'Network', value: 'Embedding (32), bidirectional LSTM (2 × 32), sigmoid output' },
+      { term: 'Size', value: '77,473 parameters in half precision (float16)' },
+      { term: 'Built with', value: 'Python, TensorFlow / Keras, scikit-learn, JavaScript' },
+    ],
+  },
   privacy: {
     title: 'Privacy policy',
     metaDescription:
       'Privacy policy for Alain Tolentino’s application portfolio: no cookies, no tracking, no analytics – hosted on Vercel, contact by e-mail only.',
-    updated: 'Last updated: November 2026',
+    updated: 'Last updated: December 2026',
     back: 'Back to home',
     sections: [
       {
@@ -529,6 +609,7 @@ export const en: Dict = {
         paragraphs: [
           'This website sets no cookies, uses no analytics or tracking tools and embeds no third-party content. All fonts are served locally from this website’s own server; no connection to Google Fonts or other CDNs is made.',
           'Your choice of light or dark theme is stored exclusively in your browser’s local storage (localStorage) and is never transmitted. This storage is strictly necessary for the function you explicitly requested (Section 25(2) No. 2 TDDDG) and can be deleted at any time in your browser settings.',
+          'In the spam detection demo, the text you enter is processed only in your browser. It is neither transmitted nor stored.',
         ],
       },
       {

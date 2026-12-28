@@ -140,6 +140,26 @@ export interface Dict {
     table: { caption: string; head: string[]; rows: string[][] };
     footnote: string;
   };
+  spamDemo: {
+    back: string;
+    title: string;
+    metaDescription: string;
+    lead: string;
+    noScript: string;
+    inputLabel: string;
+    inputHint: string;
+    submit: string;
+    examplesTitle: string;
+    /** Messages stay in English in both languages: the network knows no other. */
+    examples: { label: string; text: string; note?: string }[];
+    result: Record<'spam' | 'ham' | 'score' | 'towards' | 'away' | 'unknown' | 'empty' | 'unreadable' | 'failed' | 'number' | 'link' | 'email' | 'none', string>;
+    sections: { heading: string; paragraphs: string[] }[];
+    table: { caption: string; head: string[] } & Record<'precision' | 'recall' | 'falseAlarms' | 'missed' | 'f1' | 'f1Mean', string>;
+    tableNote: string;
+    source: string;
+    remark: string;
+    meta: { term: string; value: string }[];
+  };
   privacy: {
     title: string;
     metaDescription: string;

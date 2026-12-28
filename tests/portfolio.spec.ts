@@ -1,6 +1,17 @@
 import { test, expect } from '@playwright/test';
 import { readFileSync } from 'node:fs';
 
+const PATHS = [
+  '/',
+  '/en/',
+  '/datenschutz/',
+  '/en/privacy/',
+  '/notizen/layout-shift/',
+  '/en/notes/layout-shift/',
+  '/demos/spam-erkennung/',
+  '/en/demos/spam-detection/',
+];
+
 /** Reads the gitignored list of strings that must never appear on the site. */
 function readLocalList(): string | undefined {
   try {
@@ -71,7 +82,7 @@ test.describe('Accessibility', () => {
   });
 
   test('every page has exactly one h1', async ({ page }) => {
-    for (const path of ['/', '/en/', '/datenschutz/', '/en/privacy/', '/notizen/layout-shift/', '/en/notes/layout-shift/']) {
+    for (const path of PATHS) {
       await page.goto(path);
       await expect(page.locator('h1'), `${path} must have one h1`).toHaveCount(1);
     }
@@ -119,7 +130,7 @@ test.describe('SEO and indexing', () => {
 
   test('indexable pages declare a canonical URL and a unique description', async ({ page }) => {
     const seen = new Set<string>();
-    for (const path of ['/', '/en/', '/datenschutz/', '/en/privacy/', '/notizen/layout-shift/', '/en/notes/layout-shift/']) {
+    for (const path of PATHS) {
       await page.goto(path);
       await expect(page.locator('link[rel="canonical"]')).toHaveCount(1);
       const desc = await page.locator('meta[name="description"]').getAttribute('content');
@@ -142,7 +153,7 @@ test.describe('Privacy', () => {
 
   test('no private or third-party personal data is published', async ({ page }) => {
     test.skip(forbidden.length === 0, 'PRIVATE_STRINGS not configured – nothing to check against');
-    for (const path of ['/', '/en/', '/datenschutz/', '/en/privacy/', '/notizen/layout-shift/', '/en/notes/layout-shift/']) {
+    for (const path of PATHS) {
       await page.goto(path);
       const html = await page.content();
       for (const needle of forbidden) {
@@ -157,7 +168,7 @@ test.describe('Resilience', () => {
   test('no page scrolls sideways, from small phones to wide screens', async ({ page }) => {
     for (const width of [320, 375, 768, 900, 1440]) {
       await page.setViewportSize({ width, height: 800 });
-      for (const path of ['/', '/en/', '/datenschutz/', '/notizen/layout-shift/']) {
+      for (const path of PATHS) {
         await page.goto(path);
         const overflow = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
         expect(overflow, `${path} at ${width}px`).toBe(0);

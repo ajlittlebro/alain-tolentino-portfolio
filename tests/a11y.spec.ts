@@ -8,6 +8,8 @@ const PAGES = [
   { name: 'Privacidad (en)', path: '/en/privacy/', status: 200 },
   { name: 'Nota layout-shift (de)', path: '/notizen/layout-shift/', status: 200 },
   { name: 'Nota layout-shift (en)', path: '/en/notes/layout-shift/', status: 200 },
+  { name: 'Demo spam (de)', path: '/demos/spam-erkennung/', status: 200 },
+  { name: 'Demo spam (en)', path: '/en/demos/spam-detection/', status: 200 },
   { name: '404', path: '/diese-seite-gibt-es-nicht/', status: 404 },
 ];
 

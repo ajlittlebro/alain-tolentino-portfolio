@@ -14,6 +14,7 @@ export const ROUTES = {
   home: { de: '/', en: '/en/' },
   privacy: { de: '/datenschutz/', en: '/en/privacy/' },
   note: { de: '/notizen/layout-shift/', en: '/en/notes/layout-shift/' },
+  spamDemo: { de: '/demos/spam-erkennung/', en: '/en/demos/spam-detection/' },
 } as const;
 
 export type RouteKey = keyof typeof ROUTES;

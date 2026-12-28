@@ -1,0 +1,322 @@
+---
+/** Live demo: the trained network runs in the visitor's browser. */
+import Base from '../layouts/Base.astro';
+import results from '../assets/spam/results.json';
+import model from '../assets/spam/spam-model.json';
+import { getDict, ROUTES, type Lang } from '../i18n';
+
+interface Props {
+  lang: Lang;
+}
+const { lang } = Astro.props;
+const t = getDict(lang).spamDemo;
+
+const fixed = (value: number, digits: number) => value.toLocaleString(lang, { minimumFractionDigits: digits, maximumFractionDigits: digits });
+const percent = (value: number) => value.toLocaleString(lang, { style: 'percent', minimumFractionDigits: 1, maximumFractionDigits: 1 });
+const both = (cell: (m: 'lstm' | 'baseline') => string) => [cell('lstm'), cell('baseline')];
+const rows = [
+  [t.table.precision, ...both((m) => percent(results[m].precision))],
+  [t.table.recall, ...both((m) => percent(results[m].recall))],
+  [t.table.falseAlarms, ...both((m) => `${results[m].fp}`)],
+  [t.table.missed, ...both((m) => `${results[m].fn}`)],
+  [t.table.f1, ...both((m) => fixed(results[m].f1, 3))],
+  [t.table.f1Mean, ...both((m) => `${fixed(results.mean[m].f1.mean, 3)} ± ${fixed(results.mean[m].f1.sd, 3)}`)],
+];
+const labels = { ...t.result, score: t.result.score.replace('{threshold}', fixed(model.threshold, 3)) };
+const parts = (text: string) => text.split(/(https?:\/\/\S+[^\s.,])/g).filter(Boolean);
+---
+
+<Base lang={lang} route="spamDemo" title={`${t.title} – Alain Tolentino`} description={t.metaDescription}>
+  <article class="wrap page">
+    <p class="no-print"><a href={ROUTES.home[lang]}>{t.back}</a></p>
+    <h1>{t.title}</h1>
+    <div class="split">
+      <div>
+        <p class="lead">{t.lead}</p>
+
+        <noscript><p class="noscript">{t.noScript}</p></noscript>
+        <form class="needs-js" data-spam-form data-labels={JSON.stringify(labels)}>
+          <label for="message">{t.inputLabel}</label>
+          <textarea id="message" lang="en" rows="4" maxlength="480" autocomplete="off" spellcheck="false" aria-describedby="message-hint"></textarea>
+          <p class="small" id="message-hint">{t.inputHint}</p>
+          <button class="primary" type="submit">{t.submit}</button>
+          <p class="examples-title" id="examples">{t.examplesTitle}</p>
+          <ul class="examples" aria-labelledby="examples">
+            {t.examples.map((e) => <li><button type="button" data-example={e.text} data-note={e.note}>{e.label}</button></li>)}
+          </ul>
+        </form>
+
+        <div class="result needs-js" role="status">
+          <div data-spam-result hidden>
+            <p class="verdict" data-verdict></p>
+            <div data-details>
+              <div class="bar" aria-hidden="true">
+                <span class="fill" data-fill></span>
+                <span class="threshold" style={`left: ${model.threshold * 100}%`}></span>
+              </div>
+              <p class="small" data-score></p>
+              <dl>
+                <div><dt>{t.result.towards}</dt><dd lang="en" data-towards></dd></div>
+                <div><dt>{t.result.away}</dt><dd lang="en" data-away></dd></div>
+              </dl>
+              <p data-note></p>
+            </div>
+          </div>
+        </div>
+
+        {
+          t.sections.map((s) => (
+            <section class="stack">
+              <h2>{s.heading}</h2>
+              {s.paragraphs.map((p) => <p>{p}</p>)}
+            </section>
+          ))
+        }
+
+        <table>
+          <caption>{t.table.caption}</caption>
+          <thead>
+            <tr>{t.table.head.map((h) => <th scope="col">{h}</th>)}</tr>
+          </thead>
+          <tbody>
+            {rows.map(([name, ...values]) => <tr><th scope="row">{name}</th>{values.map((v) => <td>{v}</td>)}</tr>)}
+          </tbody>
+        </table>
+        <p class="small foot">{t.tableNote}</p>
+        <p class="small foot">{parts(t.source).map((p) => (p.startsWith('http') ? <a href={p}>{p}</a> : p))}</p>
+      </div>
+      <div class="margin">
+        <p class="remark">{t.remark}</p>
+        <dl class="small">
+          {t.meta.map((m) => <div><dt>{m.term}</dt><dd>{m.value}</dd></div>)}
+        </dl>
+      </div>
+    </div>
+  </article>
+</Base>
+
+<script>
+  import '../scripts/spam-demo.ts';
+</script>
+
+<style>
+  .page {
+    padding-block: 2.5rem 6rem;
+  }
+
+  h1 {
+    max-width: 17em;
+    margin-block: 1.5rem 2.5rem;
+  }
+
+  h2 {
+    margin-bottom: 0;
+    font-size: 1.875rem;
+    font-stretch: 84%;
+    line-height: 1.12;
+  }
+
+  .lead {
+    font-size: 1.3125rem;
+    line-height: 1.45;
+  }
+
+  .lead,
+  section {
+    max-width: 40em;
+  }
+
+  section {
+    margin-top: 2.75rem;
+  }
+
+  .noscript,
+  form {
+    margin-top: 2rem;
+  }
+
+  label,
+  .examples-title {
+    display: block;
+    font-weight: 670;
+  }
+
+  textarea {
+    display: block;
+    width: 100%;
+    margin-block: 0.5rem;
+    padding: 0.8rem 1rem;
+    border: 2px solid var(--line);
+    border-radius: 0;
+    background: var(--bg);
+    color: inherit;
+    font: inherit;
+    resize: vertical;
+  }
+
+  .primary {
+    margin-top: 1rem;
+    padding: 0.6rem 1.5rem;
+    border: 2px solid var(--ink);
+    background: var(--yellow);
+    color: var(--ink);
+    font-weight: 670;
+  }
+
+  .primary:hover {
+    text-decoration: underline;
+    text-decoration-thickness: 2px;
+    text-underline-offset: 4px;
+  }
+
+  .examples-title {
+    margin-top: 1.75rem;
+  }
+
+  .examples {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.25rem 1.5rem;
+  }
+
+  .examples button {
+    padding-block: 0.35rem;
+    text-align: left;
+    text-decoration: underline;
+    text-decoration-color: var(--underline);
+    text-decoration-thickness: 2px;
+    text-underline-offset: 4px;
+  }
+
+  .examples button:hover {
+    text-decoration-thickness: 4px;
+  }
+
+  .result > div {
+    margin-top: 2rem;
+    padding-top: 1.25rem;
+    border-top: 2px solid var(--text);
+  }
+
+  .verdict {
+    font-size: 1.875rem;
+    font-stretch: 84%;
+    font-weight: 700;
+    line-height: 1.15;
+  }
+
+  .bar {
+    position: relative;
+    height: 1.5rem;
+    margin-block: 1rem 0.5rem;
+    border: 2px solid var(--line);
+  }
+
+  .fill {
+    position: absolute;
+    inset-block: 0;
+    left: 0;
+    min-width: 2px;
+    background: var(--yellow);
+  }
+
+  .threshold {
+    position: absolute;
+    inset-block: -0.5rem;
+    border-left: 2px solid var(--text);
+  }
+
+  .result dl {
+    margin-block: 1.25rem 1rem;
+  }
+
+  .result dl > div {
+    display: grid;
+    grid-template-columns: 15rem minmax(0, 1fr);
+    column-gap: 1rem;
+  }
+
+  .result dd {
+    font-weight: 670;
+  }
+
+  table {
+    width: 100%;
+    margin-top: 3rem;
+    border-collapse: collapse;
+    border-top: 2px solid var(--text);
+  }
+
+  caption {
+    padding-bottom: 0.6rem;
+    font-weight: 670;
+    text-align: left;
+  }
+
+  th,
+  td {
+    padding: 0.7rem 1rem 0.7rem 0;
+    border-bottom: 1px solid var(--hair);
+    font-weight: 400;
+    text-align: left;
+    vertical-align: top;
+  }
+
+  thead th {
+    color: var(--muted);
+    font-size: 1rem;
+  }
+
+  .foot {
+    margin-top: 1.25rem;
+  }
+
+  .margin dl {
+    margin-top: 1.9rem;
+  }
+
+  .margin dl > div {
+    display: grid;
+    grid-template-columns: 7rem 1fr;
+    column-gap: 1rem;
+  }
+
+  .margin dl > div + div {
+    margin-top: 0.4rem;
+  }
+
+  .margin dd {
+    color: var(--text);
+  }
+
+  @media (max-width: 56.24rem) {
+    .page {
+      padding-block: 1.5rem 4rem;
+    }
+
+    h1 {
+      margin-block: 1rem 1.5rem;
+      hyphens: auto;
+    }
+
+    h2 {
+      font-size: 1.5rem;
+    }
+  }
+
+  @media (max-width: 37.5rem) {
+    .result dl > div {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    .result dl > div + div {
+      margin-top: 0.75rem;
+    }
+
+    th,
+    td {
+      padding-right: 0.6rem;
+      font-size: 1rem;
+    }
+  }
+</style>
