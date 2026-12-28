@@ -2,15 +2,18 @@
  * Archivo by Omnibus-Type, SIL Open Font License (see src/assets/fonts/OFL.txt).
  * One variable file, cut down to Latin, weight 400–780 and width 72–100 %.
  *
- * `optional` instead of `swap`: the file is preloaded in Base.astro, and if it is
- * still late the system font stays for that visit. The headings are far too large
- * to be swapped after the first paint without moving the whole page.
+ * `?inline` puts the file into the stylesheet. As a separate file, even preloaded,
+ * it lost the race against the first paint on a first visit, and the visitor got
+ * the system font. The headings are far too large to be swapped in later without
+ * moving the whole page, so the font has to be there from the start.
+ * With the data at hand, `block` only waits for decoding, not for the network;
+ * `optional` gave up on the font even then.
  */
 @font-face {
   font-family: 'Archivo';
   font-style: normal;
-  font-display: optional;
+  font-display: block;
   font-weight: 400 780;
   font-stretch: 72% 100%;
-  src: url('../assets/fonts/archivo-latin.woff2') format('woff2');
+  src: url('../assets/fonts/archivo-latin.woff2?inline') format('woff2');
 }

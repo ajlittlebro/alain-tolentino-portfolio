@@ -172,7 +172,7 @@ export const en: Dict = {
           'Unit tests covering edge cases and failure paths (JUnit Jupiter, AssertJ)',
           'Coverage measured inside the Maven build (JaCoCo) and static analysis (SpotBugs)',
           'Functional, load and compatibility testing, plus API verification with Postman',
-          'This site: 42 end-to-end tests (Playwright) covering language parity, keyboard access, theming, SEO, privacy and no-JavaScript operation – executed in CI on every push',
+          'This site: 44 end-to-end tests (Playwright) covering language parity, keyboard access, theming, SEO, privacy and no-JavaScript operation – executed in CI on every push',
         ],
         note: 'The UANL project report contains personal data of team members and is therefore not published.',
         diagram: 'qa',
@@ -436,7 +436,7 @@ export const en: Dict = {
       'This site loaded fast and still scored only 79 on performance. The cause was not load time but font metrics. A debugging session in three steps.',
     back: 'Back to home',
     update:
-      'Update: this note describes the site before the redesign in late December 2026. Since then it has used a single font file (Archivo); font-display: optional and the preloading have stayed.',
+      'Update: this note describes the site before the redesign in late December 2026. Since then it has used a single typeface (Archivo), embedded in the stylesheet. That way it is there from the first paint, even on a slow connection.',
     meta: [
       { term: 'Stack', value: 'Astro 7, Tailwind 4, TypeScript' },
       { term: 'Measured with', value: 'Lighthouse 13' },

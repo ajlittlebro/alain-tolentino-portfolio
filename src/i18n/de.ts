@@ -172,7 +172,7 @@ export const de: Dict = {
           'Unit-Tests mit Grenzfall- und Fehlerpfadabdeckung (JUnit Jupiter, AssertJ)',
           'Coverage-Messung im Maven-Build (JaCoCo) und statische Analyse (SpotBugs)',
           'Funktions-, Last- und Kompatibilitätstests sowie API-Verifikation mit Postman',
-          'Diese Website: 42 End-to-End-Tests (Playwright) für Sprachparität, Tastaturbedienung, Theme, SEO, Datenschutz und Betrieb ohne JavaScript – in der CI bei jedem Push ausgeführt',
+          'Diese Website: 44 End-to-End-Tests (Playwright) für Sprachparität, Tastaturbedienung, Theme, SEO, Datenschutz und Betrieb ohne JavaScript – in der CI bei jedem Push ausgeführt',
         ],
         note: 'Der UANL-Projektbericht enthält personenbezogene Daten von Teammitgliedern und wird daher nicht veröffentlicht.',
         diagram: 'qa',
@@ -439,7 +439,7 @@ export const de: Dict = {
       'Diese Seite lud schnell und erreichte trotzdem nur einen Performance-Wert von 79. Die Ursache lag nicht in der Ladezeit, sondern in den Schriftmetriken. Eine Fehlersuche in drei Schritten.',
     back: 'Zurück zur Startseite',
     update:
-      'Nachtrag: Die Notiz beschreibt den Stand vor dem Redesign Ende Dezember 2026. Seitdem nutzt die Seite nur noch eine einzige Schriftdatei (Archivo); font-display: optional und das Preloading sind geblieben.',
+      'Nachtrag: Die Notiz beschreibt den Stand vor dem Redesign Ende Dezember 2026. Seitdem nutzt die Seite nur noch eine einzige Schrift (Archivo), die direkt im Stylesheet steckt. Damit ist sie schon beim ersten Anzeigen da, auch bei langsamer Verbindung.',
     meta: [
       { term: 'Stack', value: 'Astro 7, Tailwind 4, TypeScript' },
       { term: 'Messwerkzeug', value: 'Lighthouse 13' },

@@ -165,6 +165,26 @@ test.describe('Resilience', () => {
     }
   });
 
+  test('a first visit on a slow connection already shows the real typeface', async ({ page, context }) => {
+    const cdp = await context.newCDPSession(page);
+    await cdp.send('Network.enable');
+    await cdp.send('Network.emulateNetworkConditions', { offline: false, latency: 150, downloadThroughput: 200_000, uploadThroughput: 90_000 });
+    await page.goto('/');
+    const [shown, fallback] = await page.evaluate(() => {
+      // Width of the name as painted, compared with the same text in the fallback font.
+      const name = document.querySelector<HTMLElement>('h1 span')!;
+      const width = () => {
+        const range = document.createRange();
+        range.selectNodeContents(name.firstChild!);
+        return range.getBoundingClientRect().width;
+      };
+      const before = width();
+      name.style.fontFamily = "'Helvetica Neue', Arial, sans-serif";
+      return [before, width()];
+    });
+    expect(Math.abs(shown - fallback), 'the name is painted in the system font').toBeGreaterThan(3);
+  });
+
   test('the portrait never covers the name or the introduction', async ({ page }) => {
     await page.goto('/');
     for (const width of [320, 375, 430, 599, 601, 700, 768, 820, 899, 901, 1024, 1240, 1440]) {
