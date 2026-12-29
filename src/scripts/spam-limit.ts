@@ -44,4 +44,4 @@ resets.forEach((r) =>
     r.closest('[data-limit-control]')!.querySelector('input')!.focus();
   }),
 );
-show(sliders[0].valueAsNumber); // A reload may bring back the position the visitor left.
+show(0);

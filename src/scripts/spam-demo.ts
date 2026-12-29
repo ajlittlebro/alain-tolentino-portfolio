@@ -14,23 +14,29 @@ const input = form.querySelector('textarea')!;
 const template = chat.querySelector('template')!;
 const text = JSON.parse(chat.dataset.labels!) as Record<'spam' | 'ham' | 'score' | 'towards' | 'away' | 'unknown' | 'empty' | 'unreadable' | 'failed', string>;
 const number = new Intl.NumberFormat(document.documentElement.lang, { minimumFractionDigits: 3, maximumFractionDigits: 3 });
+const PATIENCE = 20_000; // milliseconds until a silent thread counts as failed
 const KEEP = 8; // messages that stay in the conversation
 
 /** Starts the network in its own thread. */
 async function start(meta: unknown, weights: ArrayBuffer): Promise<Model> {
   const worker = new Worker(new URL('./spam-worker.ts', import.meta.url), { type: 'module' });
-  const ask = (message: object, transfer: Transferable[] = []) =>
-    new Promise<Answer>((resolve, reject) => {
+  const ask = (message: object, transfer: Transferable[] = []) => {
+    let timer = 0;
+    return new Promise<Answer>((resolve, reject) => {
+      timer = window.setTimeout(() => reject(new Error('No answer')), PATIENCE);
       worker.onmessage = ({ data }) => (data.error ? reject(new Error(data.error)) : resolve(data.result));
       worker.onerror = (event) => reject(new Error(event.message));
+      worker.onmessageerror = () => reject(new Error('Unreadable answer'));
       worker.postMessage(message, transfer);
-    });
-  try {
-    await ask({ meta, weights }, [weights]);
-  } catch (error) {
-    worker.terminate();
-    throw error;
-  }
+    })
+      .catch((error) => {
+        worker.terminate();
+        loading = undefined; // The next message starts a new one.
+        throw error;
+      })
+      .finally(() => clearTimeout(timer));
+  };
+  await ask({ meta, weights }, [weights]);
   return { classify: (text) => ask({ text }) }; // Messages are checked one after the other, see enqueue.
 }
 

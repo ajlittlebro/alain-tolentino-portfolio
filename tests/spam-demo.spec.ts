@@ -130,6 +130,19 @@ for (const t of PAGES) {
       await expect(messages(page).last().locator('[data-verdict]')).toHaveText(t.spam);
     });
 
+    test('a thread that does not start is reported and replaced', async ({ page }) => {
+      await page.route('**/spam-worker*', (route) => route.abort());
+      await page.goto(t.path, { waitUntil: 'networkidle' });
+      const button = page.getByRole('button', { name: t.button, exact: true });
+      await page.getByLabel(t.label).fill('WINNER! Text WIN to 80000 for a free holiday');
+      await button.click();
+      await expect(messages(page)).toHaveCount(1);
+      await expect(messages(page).last()).toHaveClass(/plain/);
+      await page.unroute('**/spam-worker*');
+      await button.click();
+      await expect(messages(page).last().locator('[data-verdict]')).toHaveText(t.spam);
+    });
+
     test('on a phone the verdict is on screen after checking', async ({ page }) => {
       await page.setViewportSize({ width: 375, height: 667 });
       await open(page, t.path);

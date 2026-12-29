@@ -621,7 +621,7 @@ export const en: Dict = {
       of: 'of',
       kinds: { telecom: 'Mobile provider', banking: 'Bank', government: 'Government', spam: 'Advertising and prizes', delivery: 'Parcel delivery', others: 'Other', 'hey mum/dad': '“Hi mum”', 'wrong number': 'Supposed wrong number' },
       caveats: [
-        'This dataset contains reported messages only. It shows what is caught but no false alarms, and not every report is really a scam. Only about one in seven gives a year, mostly 2017 to 2023.',
+        'This dataset contains reported messages only. It shows what is caught but no false alarms, and not every report is really a scam. Fewer than one in five give a year, almost always between 2017 and 2023.',
         'Links, numbers and names have been replaced by placeholders in it. Each was turned into what the network would have read in its place. For dates this is ambiguous: depending on the assumption, {low} to {high} are caught.',
       ],
     },

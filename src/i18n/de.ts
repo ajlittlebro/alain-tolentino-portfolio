@@ -624,7 +624,7 @@ export const de: Dict = {
       of: 'von',
       kinds: { telecom: 'Mobilfunk', banking: 'Bank', government: 'Behörde', spam: 'Werbung und Gewinne', delivery: 'Paketdienst', others: 'Sonstige', 'hey mum/dad': '„Hallo Mama“', 'wrong number': 'Angeblich falsche Nummer' },
       caveats: [
-        'Dieser Datensatz enthält nur gemeldete Nachrichten. Er zeigt also, was erkannt wird, aber keine Fehlalarme, und nicht jede Meldung ist wirklich Betrug. Nur etwa jede siebte nennt ein Jahr, meist 2017 bis 2023.',
+        'Dieser Datensatz enthält nur gemeldete Nachrichten. Er zeigt also, was erkannt wird, aber keine Fehlalarme, und nicht jede Meldung ist wirklich Betrug. Nicht einmal jede fünfte nennt ein Jahr, dann fast immer 2017 bis 2023.',
         'Links, Nummern und Namen sind darin durch Platzhalter ersetzt. Dafür wurde eingesetzt, was das Netz an ihrer Stelle gelesen hätte. Bei Datumsangaben ist das nicht eindeutig: Je nach Annahme werden {low} bis {high} erkannt.',
       ],
     },

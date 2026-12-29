@@ -14,8 +14,10 @@ const limit = formats(lang).limit(at(0).limit);
 
 <div class="control needs-js" data-limit-control>
   <label for={id}>{t.slider} <b data-out="limit">{limit}</b></label>
-  <input type="range" id={id} min={LOW} max={HIGH} step="1" value="0" data-limit data-valuetext={t.valueText} />
-  <span class="origin" style={`left: ${(-LOW / (HIGH - LOW)) * 100}%`} aria-hidden="true"></span>
+  <div class="scale">
+    <input type="range" id={id} min={LOW} max={HIGH} step="1" value="0" autocomplete="off" data-limit data-valuetext={t.valueText} />
+    <span class="origin" style={`left: ${(-LOW / (HIGH - LOW)) * 100}%`} aria-hidden="true"></span>
+  </div>
   <p class="ends" aria-hidden="true"><span>{t.strict}</span><span>{t.lenient}</span></p>
   <button type="button" data-reset disabled>{t.reset.replace('{limit}', limit)}</button>
 </div>
@@ -23,16 +25,14 @@ const limit = formats(lang).limit(at(0).limit);
 <style>
   .control {
     --thumb: 1.75rem;
+  }
+
+  .scale {
     position: relative;
-    display: grid;
-    grid-template-columns: 1fr auto;
-    align-items: center;
-    gap: 0 1rem;
+    height: 2.75rem;
   }
 
   label {
-    grid-column: 1 / -1;
-    justify-self: start;
     font-weight: 700;
   }
 
@@ -41,7 +41,7 @@ const limit = formats(lang).limit(at(0).limit);
   }
 
   input {
-    grid-column: 1 / -1;
+    display: block;
     width: calc(100% + var(--thumb));
     height: 2.75rem;
     margin: 0 calc(var(--thumb) / -2);
@@ -59,6 +59,7 @@ const limit = formats(lang).limit(at(0).limit);
   }
 
   input::-moz-range-track {
+    width: calc(100% - var(--thumb));
     height: 0.5rem;
     border-radius: 1rem;
     background: var(--quiet);
@@ -100,7 +101,7 @@ const limit = formats(lang).limit(at(0).limit);
   /* Where the limit stood when the network was measured */
   .origin {
     position: absolute;
-    top: calc(1.55em + 2.2rem);
+    bottom: 0;
     width: 3px;
     height: 0.6rem;
     background: var(--ink);
@@ -109,7 +110,6 @@ const limit = formats(lang).limit(at(0).limit);
   }
 
   .ends {
-    grid-column: 1 / -1;
     display: flex;
     justify-content: space-between;
     gap: 1rem;
@@ -124,8 +124,6 @@ const limit = formats(lang).limit(at(0).limit);
   }
 
   button {
-    grid-column: 1 / -1;
-    justify-self: start;
     min-height: 2.75rem;
     padding: 0;
     border: 0;
