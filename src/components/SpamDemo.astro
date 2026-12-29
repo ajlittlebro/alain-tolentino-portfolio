@@ -4,6 +4,8 @@ import DemoBase from '../layouts/DemoBase.astro';
 import '../styles/spam-demo.css';
 import results from '../assets/spam/results.json';
 import model from '../assets/spam/spam-model.json';
+import SpamLimit from './SpamLimit.astro';
+import { at, COLUMNS, formats, ham, HAM, kindTotals, LOW, READINGS, REPORTED, spam, SPAM } from '../scripts/spam-limits';
 import { getDict, PROFILE, ROUTES, type Lang } from '../i18n';
 
 interface Props {
@@ -28,24 +30,30 @@ const rows = [
 const labels = { ...t.result, score: t.result.score.replace('{threshold}', fixed(model.threshold, 3)) };
 const parts = (text: string) => text.split(/(https?:\/\/\S+[^\s.,])/g).filter(Boolean);
 
-// One small speech bubble per test message, grouped by outcome.
-const outcomes = [
-  { name: 'caught', count: results.lstm.tp, label: t.figure.caught },
-  { name: 'missed', count: results.lstm.fn, label: t.figure.missed },
-  { name: 'alarm', count: results.lstm.fp, label: t.figure.falseAlarm },
-  { name: 'passed', count: results.lstm.tn, label: t.figure.passed },
-];
-const COLUMNS = 44;
-const total = outcomes.reduce((sum, o) => sum + o.count, 0);
-const BUBBLE = 'a1.5 1.5 0 0 1 1.5-1.5h5a1.5 1.5 0 0 1 1.5 1.5v2.5a1.5 1.5 0 0 1-1.5 1.5h-3l-2 2v-2a1.5 1.5 0 0 1-1.5-1.5z';
-let index = 0;
-const shapes = outcomes.map((o) => ({
-  ...o,
-  d: Array.from({ length: o.count }, () => {
-    const at = index++;
-    return `M${(at % COLUMNS) * 10 + 1} ${Math.floor(at / COLUMNS) * 10 + 2.5}${BUBBLE}`;
-  }).join(''),
+// One dot per test message: spam above the axis, legitimate messages below, two side by side.
+const f = formats(lang);
+const start = at(0);
+const DOT = 10;
+const height = (counts: number[]) => Math.ceil(Math.max(...counts) / 2) * DOT;
+const AXIS = height(spam) + DOT;
+const size = { width: COLUMNS * 2 * DOT, height: AXIS + DOT + height(ham) };
+const dots = (count: number, column: number, y: (row: number) => number) =>
+  Array.from({ length: count }, (_, i) => `M${(column * 2 + (i % 2)) * DOT + 1} ${y(Math.floor(i / 2)) + 1}h8v8h-8z`).join('');
+const columns = ham.map((count, c) => ({
+  position: c + LOW,
+  spam: dots(spam[c], c, (row) => AXIS - (row + 1) * DOT),
+  ham: dots(count, c, (row) => AXIS + (row + 1) * DOT),
 }));
+const fill = (text: string, values: Record<string, string>) => text.replace(/\{(\w+)\}/g, (all, key) => values[key] ?? all);
+/** Splits a text at the numbers that follow the slider. */
+const live = (text: string, n: number) =>
+  text.replace('{n}', f.whole(n)).split(/\{(\w+)\}/).map((part, i) => (i % 2 ? { out: part as 'baseline' | 'alarms', text: f.whole(start[part as 'baseline' | 'alarms']) } : { text: part }));
+const bars = [
+  { key: 'test', name: t.recent.test, part: start.caught, all: SPAM },
+  { key: 'recent', name: t.recent.all, part: start.recent, all: REPORTED },
+  ...Object.entries(t.recent.kinds).map(([key, name]) => ({ key, name, part: start.found[key], all: kindTotals[key] })),
+];
+const [least, , most] = [...READINGS].sort((a, b) => a - b);
 ---
 
 <DemoBase lang={lang} route="spamDemo" title={`${t.title} – Alain Tolentino`} description={t.metaDescription} themeColor="#1d5a47">
@@ -107,22 +115,61 @@ const shapes = outcomes.map((o) => ({
       </div>
     </div>
 
-    <section class="wrap outcome" aria-labelledby="outcome">
-      <div>
-        <h2 id="outcome">{t.figure.title}</h2>
-        <p>{t.figure.text}</p>
+    <section class="wrap test" aria-labelledby="limit">
+      <div class="words">
+        <h2 id="limit">{t.limit.title}</h2>
+        <p>{t.limit.text} <span class="needs-js">{t.limit.move}</span></p>
+      </div>
+
+      <div class="plot">
+        <p class="lane" aria-hidden="true">{fill(t.limit.spam, { n: f.whole(SPAM) })}</p>
+        <div class="field" style={`--limit: var(--moved, ${-LOW / COLUMNS})`}>
+          <div class="folder"><span>{t.limit.folder}</span></div>
+          <svg viewBox={`0 0 ${size.width} ${size.height}`} aria-hidden="true">
+            {columns.map((c) => (
+              <g data-column={c.position} class:list={{ over: c.position >= 0 }}>
+                <path class="spam-dot" d={c.spam} />
+                <path class="ham-dot" d={c.ham} />
+              </g>
+            ))}
+          </svg>
+        </div>
+        <p class="lane" aria-hidden="true">{fill(t.limit.ham, { n: f.whole(HAM) })}</p>
+        <SpamLimit lang={lang} t={t.limit} id="limit-test" />
+      </div>
+
+      <div class="counts">
         <ul>
-          {shapes.map((s) => (
-            <li>
-              <svg class={s.name} viewBox="0 0 10 10" width="22" height="22" aria-hidden="true"><path d={`M1 2.5${BUBBLE}`} /></svg>
-              <b>{s.count}</b> {s.label}
+          <li class="caught"><b data-out="caught">{f.whole(start.caught)}</b> {fill(t.limit.caught, { n: f.whole(SPAM) })}</li>
+          <li class="alarms"><b data-out="alarms">{f.whole(start.alarms)}</b> {fill(t.limit.alarms, { n: f.whole(HAM) })}</li>
+          <li class="missed"><b data-out="missed">{f.whole(start.missed)}</b> {t.limit.missed}</li>
+          <li class="passed"><b data-out="passed">{f.whole(start.passed)}</b> {t.limit.passed}</li>
+        </ul>
+        <p>{live(t.limit.baseline, SPAM).map((p) => (p.out ? <b data-out={p.out}>{p.text}</b> : p.text))}</p>
+        <p class="aside">{fill(t.limit.note, { limit: f.limit(start.limit) })}</p>
+      </div>
+    </section>
+
+    <section class="wrap recent" aria-labelledby="recent">
+      <div class="words">
+        <h2 id="recent">{t.recent.title}</h2>
+        <p>{fill(t.recent.text, { n: f.whole(REPORTED), share: f.percent(start.recent, REPORTED) })}</p>
+      </div>
+      <div class="result">
+        <SpamLimit lang={lang} t={t.limit} id="limit-recent" />
+        <p class="needs-js cost">{live(t.recent.cost, HAM).map((p) => (p.out ? <b data-out={p.out}>{p.text}</b> : p.text))}</p>
+        <ul class="bars">
+          {bars.map((b) => (
+            <li data-bar={b.key} style={`--share: ${b.part / b.all}`}>
+              <span class="name">{b.name}</span>
+              <b data-share>{f.percent(b.part, b.all)}</b>
+              <span class="part"><span data-part>{f.whole(b.part)}</span> {t.recent.of} {f.whole(b.all)}</span>
+              <span class="bar" aria-hidden="true"></span>
             </li>
           ))}
         </ul>
+        {t.recent.caveats.map((c) => <p class="aside">{fill(c, { low: f.percent(least, 1), high: f.percent(most, 1) })}</p>)}
       </div>
-      <svg class="field" viewBox={`0 0 ${COLUMNS * 10} ${Math.ceil(total / COLUMNS) * 10}`} aria-hidden="true">
-        {shapes.map((s) => <path class={s.name} d={s.d} />)}
-      </svg>
     </section>
 
     <div class="wrap answers">
@@ -166,6 +213,7 @@ const shapes = outcomes.map((o) => ({
 
 <script>
   import '../scripts/spam-demo.ts';
+  import '../scripts/spam-limit.ts';
 </script>
 
 <style>
@@ -459,61 +507,180 @@ const shapes = outcomes.map((o) => ({
     line-height: 1.12;
   }
 
-  .outcome {
+  .test,
+  .recent {
     display: grid;
     grid-template-columns: minmax(0, 22rem) minmax(0, 1fr);
-    gap: 4rem;
-    align-items: center;
+    gap: 1.5rem 4rem;
     padding-bottom: 5.5rem;
   }
 
-  .outcome p {
+  .test {
+    grid-template-rows: auto 1fr;
+  }
+
+  .plot {
+    grid-column: 2;
+    grid-row: 1 / 3;
+  }
+
+  .words p,
+  .counts p,
+  .result > p {
     margin-top: 0.75rem;
   }
 
-  .outcome ul {
-    margin-top: 1.5rem;
-  }
-
-  .outcome li {
-    display: grid;
-    grid-template-columns: 22px 2.75rem 1fr;
-    gap: 0.6rem;
-    align-items: center;
-    padding-block: 0.2rem;
-  }
-
-  .outcome b {
-    font-weight: 850;
-    font-variant-numeric: tabular-nums;
-    text-align: right;
-  }
-
-  .outcome svg {
-    display: block;
-  }
-
   .field {
+    position: relative;
+    margin-block: 0.4rem;
+  }
+
+  .field + .lane {
+    margin-bottom: 1.25rem;
+  }
+
+  .field svg {
+    position: relative;
+    display: block;
     width: 100%;
     height: auto;
   }
 
-  .caught {
-    fill: var(--green);
+  /* Everything from the limit to the right edge */
+  .folder {
+    position: absolute;
+    inset: 0 0 0 calc(var(--limit) * 100%);
+    border-left: 3px solid var(--ink);
+    background: var(--bubble);
+    overflow: clip;
   }
 
-  .passed {
+  .folder span {
+    position: absolute;
+    bottom: 0.4rem;
+    left: 0.6rem;
+    color: var(--ink);
+    font-weight: 800;
+    white-space: nowrap;
+  }
+
+  .lane {
+    color: var(--muted);
+    font-size: 0.9375rem;
+    font-weight: 650;
+    line-height: 1.25;
+  }
+
+  .ham-dot {
     fill: var(--quiet);
   }
 
-  .alarm {
+  .over .ham-dot {
     fill: var(--spam);
   }
 
-  .missed {
+  .spam-dot {
     fill: var(--paper);
     stroke: var(--spam);
-    stroke-width: 1.4;
+    stroke-width: 2;
+  }
+
+  .over .spam-dot {
+    fill: var(--green);
+    stroke: none;
+  }
+
+  .counts li {
+    position: relative;
+    padding-left: 1.6rem;
+    line-height: 1.35;
+  }
+
+  .counts li + li {
+    margin-top: 0.6rem;
+  }
+
+  .counts li::before {
+    position: absolute;
+    top: 0.3em;
+    left: 0;
+    width: 0.8rem;
+    height: 0.8rem;
+    background: var(--quiet);
+    content: '';
+  }
+
+  .counts .caught::before {
+    background: var(--green);
+  }
+
+  .counts .alarms::before {
+    background: var(--spam);
+  }
+
+  .counts .missed::before {
+    border: 2px solid var(--spam);
+    background: none;
+  }
+
+  .test b,
+  .recent b {
+    font-weight: 850;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .caught b,
+  .alarms b {
+    display: block;
+    font-size: 2.75rem;
+    line-height: 1;
+  }
+
+  .counts .caught::before,
+  .counts .alarms::before {
+    top: 1rem;
+  }
+
+  .aside {
+    color: var(--muted);
+    font-size: 0.9375rem;
+  }
+
+  .bars {
+    margin-block: 1.5rem;
+  }
+
+  .bars li {
+    display: grid;
+    grid-template-columns: 14rem 3.5rem 7.5rem minmax(0, 1fr);
+    gap: 0 0.75rem;
+    align-items: center;
+    padding-block: 0.4rem;
+  }
+
+  .bars li:nth-child(2) {
+    margin-bottom: 0.6rem;
+    padding-bottom: 1rem;
+    border-bottom: 1px solid var(--rule);
+  }
+
+  .bars li:nth-child(-n + 2) .name {
+    font-weight: 800;
+  }
+
+  .bars b {
+    text-align: right;
+  }
+
+  .part {
+    color: var(--muted);
+    font-size: 0.9375rem;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .bar {
+    height: 0.8rem;
+    background: linear-gradient(var(--green), var(--green)) 0 0 / calc(var(--share) * 100%) 100% no-repeat var(--rule);
   }
 
   /* ---------- Explanations ---------- */
@@ -597,7 +764,8 @@ const shapes = outcomes.map((o) => ({
 
   @media (max-width: 60rem) {
     .stage,
-    .outcome,
+    .test,
+    .recent,
     .answers section,
     .compare .wrap {
       grid-template-columns: minmax(0, 1fr);
@@ -613,8 +781,25 @@ const shapes = outcomes.map((o) => ({
       gap: 0.9rem;
     }
 
-    .outcome {
+    .test,
+    .recent {
       padding-bottom: 3.5rem;
+    }
+
+    .plot {
+      grid-column: 1;
+      grid-row: auto;
+    }
+
+    /* Both figures stay in view next to the slider */
+    .counts ul {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 0.75rem 1.25rem;
+    }
+
+    .counts li + li {
+      margin-top: 0;
     }
 
     .intro p {
@@ -655,6 +840,15 @@ const shapes = outcomes.map((o) => ({
     th,
     td {
       padding-right: 0.6rem;
+    }
+
+    .bars li {
+      grid-template-columns: minmax(0, 1fr) auto auto;
+    }
+
+    .bar {
+      grid-column: 1 / -1;
+      margin-top: 0.25rem;
     }
   }
 

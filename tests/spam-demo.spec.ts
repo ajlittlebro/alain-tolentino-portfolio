@@ -153,6 +153,71 @@ for (const t of PAGES) {
       await context.close();
     });
 
+    test('the limit starts where it was measured and moves both sections', async ({ page }) => {
+      await open(page, t.path);
+      const [first, second] = [page.locator('#limit-test'), page.locator('#limit-recent')];
+      const counts = () => page.locator('.counts li b').allTextContents();
+      const dots = () => page.evaluate(() => ['.over .spam-dot', '.over .ham-dot', ':not(.over) > .spam-dot', ':not(.over) > .ham-dot'].map((s) => [...document.querySelectorAll(`[data-column]${s}`)].reduce((n, p) => n + (p.getAttribute('d')!.match(/M/g)?.length ?? 0), 0)));
+      expect(await counts()).toEqual(['62', '6', '5', '664']);
+      expect(await dots()).toEqual([62, 6, 5, 664]);
+      await expect(page.locator('[data-bar="recent"] [data-share]')).toHaveText(/^60/);
+
+      await first.focus();
+      for (let i = 0; i < 8; i++) await page.keyboard.press('ArrowLeft');
+      expect(await counts()).toEqual(['64', '34', '3', '636']);
+      expect(await dots()).toEqual([64, 34, 3, 636]);
+      await expect(second).toHaveValue('-8');
+      await expect(second).toHaveAttribute('aria-valuetext', /64 .* 67 .*34 .* 670 .*85/);
+
+      await second.focus();
+      await page.keyboard.press('End');
+      expect(await counts()).toEqual(['0', '0', '67', '670']);
+      await page.keyboard.press('Home');
+      expect(await counts()).toEqual(['67', '670', '0', '0']);
+      await page.locator('[data-reset]').last().click();
+      expect(await counts()).toEqual(['62', '6', '5', '664']);
+      await expect(second).toBeFocused();
+      await expect(page.locator('[data-reset]').first()).toBeDisabled();
+    });
+
+    test('the line in the diagram stands above the thumb of the slider', async ({ page }) => {
+      for (const width of [375, 1440]) {
+        await page.setViewportSize({ width, height: 800 });
+        await open(page, t.path);
+        const slider = page.locator('#limit-test');
+        for (const value of [-25, 0, 20]) {
+          await slider.fill(`${value}`);
+          const gap = await page.evaluate((v) => {
+            const box = document.querySelector('#limit-test')!.getBoundingClientRect();
+            const thumb = 28;
+            const center = box.left + thumb / 2 + ((v + 25) / 45) * (box.width - thumb);
+            return Math.abs(center - document.querySelector('.folder')!.getBoundingClientRect().left);
+          }, value);
+          expect(gap).toBeLessThan(1);
+        }
+      }
+    });
+
+    test('the page stays responsive while a long message is checked', async ({ page }) => {
+      await open(page, t.path);
+      const words = 'free call now claim prize text win cash mobile phone week award guaranteed reply stop customer service urgent holiday tone chat dating contact offer latest video camera delivery tomorrow account';
+      await page.getByLabel(t.label).fill(`${words} ${words}`.slice(0, 480));
+      const longest = await page.evaluate(async () => {
+        let worst = 0;
+        let last = performance.now();
+        const count = document.querySelectorAll('.message').length;
+        document.querySelector<HTMLFormElement>('[data-chat] form')!.requestSubmit();
+        while (document.querySelectorAll('.message').length === count) {
+          await new Promise((r) => setTimeout(r));
+          worst = Math.max(worst, performance.now() - last);
+          last = performance.now();
+        }
+        return worst;
+      });
+      expect(longest).toBeLessThan(200);
+      await expect(messages(page).last().locator('[data-verdict]')).toHaveText(t.spam);
+    });
+
     for (const theme of ['light', 'dark'] as const) {
       test(`the conversation meets WCAG A/AA and does not overflow (${theme})`, async ({ page }) => {
         await page.emulateMedia({ reducedMotion: 'reduce' });

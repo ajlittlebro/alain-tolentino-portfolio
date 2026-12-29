@@ -1,0 +1,152 @@
+---
+/** The slider for the limit. Its track is exactly as wide as the diagram above it. */
+import { at, formats, HIGH, LOW } from '../scripts/spam-limits';
+import type { Dict, Lang } from '../i18n';
+
+interface Props {
+  lang: Lang;
+  t: Dict['spamDemo']['limit'];
+  id: string;
+}
+const { lang, t, id } = Astro.props;
+const limit = formats(lang).limit(at(0).limit);
+---
+
+<div class="control needs-js" data-limit-control>
+  <label for={id}>{t.slider} <b data-out="limit">{limit}</b></label>
+  <input type="range" id={id} min={LOW} max={HIGH} step="1" value="0" data-limit data-valuetext={t.valueText} />
+  <span class="origin" style={`left: ${(-LOW / (HIGH - LOW)) * 100}%`} aria-hidden="true"></span>
+  <p class="ends" aria-hidden="true"><span>{t.strict}</span><span>{t.lenient}</span></p>
+  <button type="button" data-reset disabled>{t.reset.replace('{limit}', limit)}</button>
+</div>
+
+<style>
+  .control {
+    --thumb: 1.75rem;
+    position: relative;
+    display: grid;
+    grid-template-columns: 1fr auto;
+    align-items: center;
+    gap: 0 1rem;
+  }
+
+  label {
+    grid-column: 1 / -1;
+    justify-self: start;
+    font-weight: 700;
+  }
+
+  b {
+    font-variant-numeric: tabular-nums;
+  }
+
+  input {
+    grid-column: 1 / -1;
+    width: calc(100% + var(--thumb));
+    height: 2.75rem;
+    margin: 0 calc(var(--thumb) / -2);
+    background: none;
+    appearance: none;
+    cursor: ew-resize;
+    touch-action: pan-y;
+  }
+
+  input::-webkit-slider-runnable-track {
+    height: 0.5rem;
+    margin-inline: calc(var(--thumb) / 2);
+    border-radius: 1rem;
+    background: var(--quiet);
+  }
+
+  input::-moz-range-track {
+    height: 0.5rem;
+    border-radius: 1rem;
+    background: var(--quiet);
+  }
+
+  input::-webkit-slider-thumb {
+    width: var(--thumb);
+    height: var(--thumb);
+    margin-top: -0.625rem;
+    border: 0.45rem solid var(--ink);
+    border-radius: 50%;
+    background: var(--panel);
+    appearance: none;
+  }
+
+  input::-moz-range-thumb {
+    box-sizing: border-box;
+    width: var(--thumb);
+    height: var(--thumb);
+    border: 0.45rem solid var(--ink);
+    border-radius: 50%;
+    background: var(--panel);
+  }
+
+  input:focus-visible {
+    outline: none;
+  }
+
+  input:focus-visible::-webkit-slider-thumb {
+    outline: 3px solid var(--green);
+    outline-offset: 3px;
+  }
+
+  input:focus-visible::-moz-range-thumb {
+    outline: 3px solid var(--green);
+    outline-offset: 3px;
+  }
+
+  /* Where the limit stood when the network was measured */
+  .origin {
+    position: absolute;
+    top: calc(1.55em + 2.2rem);
+    width: 3px;
+    height: 0.6rem;
+    background: var(--ink);
+    transform: translateX(-50%);
+    pointer-events: none;
+  }
+
+  .ends {
+    grid-column: 1 / -1;
+    display: flex;
+    justify-content: space-between;
+    gap: 1rem;
+    margin-top: 0.25rem;
+    color: var(--muted);
+    font-size: 0.9375rem;
+    line-height: 1.35;
+  }
+
+  .ends span:last-child {
+    text-align: right;
+  }
+
+  button {
+    grid-column: 1 / -1;
+    justify-self: start;
+    min-height: 2.75rem;
+    padding: 0;
+    border: 0;
+    background: none;
+    color: var(--green);
+    font-weight: 700;
+    text-decoration: underline 2px;
+    text-underline-offset: 0.2em;
+  }
+
+  button:disabled {
+    visibility: hidden;
+  }
+
+  @media (max-width: 60rem) {
+    .control {
+      margin-bottom: -0.75rem;
+    }
+  }
+
+  button:hover {
+    color: var(--ink);
+  }
+</style>

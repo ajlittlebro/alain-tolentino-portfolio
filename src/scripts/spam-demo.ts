@@ -1,10 +1,11 @@
 // The conversation on the spam demo page. Nothing typed here leaves the page.
-import { createModel } from './spam-model.js';
+import type { createModel } from './spam-model.js';
 import metaUrl from '../assets/spam/spam-model.json?url';
 import weightsUrl from '../assets/spam/spam-weights.bin?url';
 
-type Model = ReturnType<typeof createModel>;
-type Result = NonNullable<ReturnType<Model['classify']>>;
+type Answer = ReturnType<ReturnType<typeof createModel>['classify']>;
+type Result = NonNullable<Answer>;
+type Model = { classify: (text: string) => Promise<Answer> };
 
 const chat = document.querySelector<HTMLElement>('[data-chat]')!;
 const thread = chat.querySelector<HTMLElement>('[data-thread]')!;
@@ -15,6 +16,24 @@ const text = JSON.parse(chat.dataset.labels!) as Record<'spam' | 'ham' | 'score'
 const number = new Intl.NumberFormat(document.documentElement.lang, { minimumFractionDigits: 3, maximumFractionDigits: 3 });
 const KEEP = 8; // messages that stay in the conversation
 
+/** Starts the network in its own thread. */
+async function start(meta: unknown, weights: ArrayBuffer): Promise<Model> {
+  const worker = new Worker(new URL('./spam-worker.ts', import.meta.url), { type: 'module' });
+  const ask = (message: object, transfer: Transferable[] = []) =>
+    new Promise<Answer>((resolve, reject) => {
+      worker.onmessage = ({ data }) => (data.error ? reject(new Error(data.error)) : resolve(data.result));
+      worker.onerror = (event) => reject(new Error(event.message));
+      worker.postMessage(message, transfer);
+    });
+  try {
+    await ask({ meta, weights }, [weights]);
+  } catch (error) {
+    worker.terminate();
+    throw error;
+  }
+  return { classify: (text) => ask({ text }) }; // Messages are checked one after the other, see enqueue.
+}
+
 let loading: Promise<Model> | undefined;
 const load = () =>
   (loading ??= Promise.all([metaUrl, weightsUrl].map(async (url) => {
@@ -22,7 +41,7 @@ const load = () =>
     if (!response.ok) throw new Error(`${url}: ${response.status}`);
     return response;
   }))
-    .then(async ([meta, weights]) => createModel(await meta.json(), await weights.arrayBuffer()))
+    .then(async ([meta, weights]) => start(await meta.json(), await weights.arrayBuffer()))
     .catch((error) => {
       loading = undefined; // The next message tries again.
       throw error;
@@ -79,7 +98,7 @@ async function check(message: string, { note = '', scroll = true, restore = fals
     fail(text.empty);
   } else {
     try {
-      const r = (await load()).classify(message);
+      const r = await (await load()).classify(message);
       if (!r) {
         fail(text.unreadable);
       } else {

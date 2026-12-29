@@ -161,7 +161,12 @@ export interface Dict {
     examples: { label: string; text: string; note?: string }[];
     result: Record<'spam' | 'ham' | 'score' | 'towards' | 'away' | 'threshold' | 'unknown' | 'empty' | 'unreadable' | 'failed', string>;
     sections: { heading: string; paragraphs: string[] }[];
-    figure: Record<'title' | 'text' | 'caught' | 'missed' | 'falseAlarm' | 'passed', string>;
+    /** Words in braces are replaced by numbers that follow the slider. */
+    limit: Record<
+      'title' | 'text' | 'move' | 'folder' | 'spam' | 'ham' | 'caught' | 'alarms' | 'missed' | 'passed' | 'baseline' | 'note' | 'slider' | 'strict' | 'lenient' | 'reset' | 'valueText',
+      string
+    >;
+    recent: { title: string; text: string; cost: string; test: string; all: string; of: string; kinds: Record<string, string>; caveats: string[] };
     table: { title: string; caption: string; head: string[] } & Record<'precision' | 'recall' | 'falseAlarms' | 'missed' | 'f1' | 'f1Mean', string>;
     tableNote: string;
     source: string;
