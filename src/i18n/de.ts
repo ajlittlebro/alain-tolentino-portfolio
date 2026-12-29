@@ -202,7 +202,7 @@ export const de: Dict = {
         place: 'UANL, Mexiko, Scrum-Team',
         summary:
           'Frontend-Architektur und responsives UI/UX-Design einer interaktiven Lern-Brettspiel-Webanwendung in agilen Sprints (Scrum). Im Teamprojekt eines virtuellen 3D-Fakultätsrundgangs war meine Rolle Software-QA: Funktions-, Performance- und Hardware-Kompatibilitätstests inklusive Fehlerdokumentation.',
-        facts: ['Allein gegen den Bären oder zu viert an einem Gerät', '46 Quizfragen auf Deutsch, Englisch und Spanisch', 'Spielbrett als SVG, auf dem Handy folgt die Karte der Figur', 'Mit der Tastatur spielbar, Spielstand bleibt im Browser'],
+        facts: ['Allein gegen den Bären oder mit bis zu vier Personen an einem Gerät', '46 Quizfragen auf Deutsch, Englisch und Spanisch', 'Spielbrett als SVG, auf dem Handy folgt die Karte der Figur', 'Mit der Tastatur spielbar, Spielstand bleibt im Browser'],
         stack: ['JavaScript (ES6+)', 'HTML5', 'CSS3', 'Responsive UI/UX', 'Scrum', 'Software-Testing (QA)'],
         links: [
           { kind: 'demo', label: 'Live-Demo', href: `${REPOS.boardGameDemo}?lang=de` },
