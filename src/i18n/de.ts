@@ -5,7 +5,7 @@ export const de: Dict = {
   meta: {
     title: 'Alain Tolentino – Software & Web Engineering · Pflichtpraktikum ab März 2027',
     description:
-      'Portfolio von Alain Josué Tolentino Ibarra: DAAD-KOSPIE-Stipendiat an der TU Dresden, B.Sc. Software Technology Engineering (Note 1,3). Verfügbar für ein 5–6-monatiges Pflichtpraktikum ab Ende März 2027.',
+      'Portfolio von Alain Josué Tolentino Ibarra: DAAD-KOSPIE-Stipendiat an der TU Dresden, B.Sc. Software Technology Engineering (Note 1,3). Verfügbar für ein 6-monatiges Pflichtpraktikum ab März 2027.',
     ogLocale: 'de_DE',
     ogAlt: 'Alain Josué Tolentino Ibarra – DAAD-KOSPIE Scholar @ TU Dresden | Web & Software Engineering',
   },
@@ -182,7 +182,7 @@ export const de: Dict = {
           'Unit-Tests mit Grenzfall- und Fehlerpfadabdeckung (JUnit Jupiter, AssertJ)',
           'Coverage-Messung im Maven-Build (JaCoCo) und statische Analyse auf Abruf (SpotBugs)',
           'Funktions-, Last- und Kompatibilitätstests sowie API-Verifikation mit Postman',
-          'Diese Website: 100 End-to-End-Tests (Playwright), je auf Desktop und Mobilgerät, für Sprachparität, Tastaturbedienung, Theme, SEO, Datenschutz und Betrieb ohne JavaScript – in der CI bei jedem Push ausgeführt',
+          'Diese Website: 131 End-to-End-Tests (Playwright), je auf Desktop und Mobilgerät, für Sprachparität, Tastaturbedienung, Theme, SEO, Datenschutz und Betrieb ohne JavaScript – in der CI bei jedem Push ausgeführt',
         ],
         note: 'Der UANL-Projektbericht enthält personenbezogene Daten von Teammitgliedern und wird daher nicht veröffentlicht.',
         diagram: 'qa',
@@ -426,7 +426,7 @@ export const de: Dict = {
   },
   contact: {
     title: 'Kontakt',
-    lead: 'Offen für ein Pflichtpraktikum ab Ende März 2027.',
+    lead: 'Offen für ein Pflichtpraktikum ab März 2027.',
     text: 'Über eine Nachricht oder die Einladung zu einem persönlichen oder virtuellen Vorstellungsgespräch freue ich mich sehr. Ich antworte auf Deutsch oder Englisch.',
     cvTitle: 'Lebenslauf',
     cvNote: 'Öffentliche, DSGVO-optimierte Fassungen: ohne Anschrift, Telefonnummer und Geburtsdatum.',
@@ -436,7 +436,7 @@ export const de: Dict = {
       {
         term: 'Zeitraum & Umfang',
         value:
-          'Ende März / Anfang April bis August/September 2027 – 5 bis 6 Monate in Vollzeit (40 Std./Woche), ohne parallele Lehrveranstaltungen. Der genaue Beginn richtet sich nach Ihrer Ausschreibung.',
+          'Ab März 2027 – 6 Monate in Vollzeit (35–40 Std./Woche), ohne parallele Lehrveranstaltungen. Der genaue Beginn richtet sich nach Ihrer Ausschreibung.',
       },
       {
         term: 'Mindestlohn',

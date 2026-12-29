@@ -5,7 +5,7 @@ export const en: Dict = {
   meta: {
     title: 'Alain Tolentino – Software & Web Engineering · Internship from March 2027',
     description:
-      'Portfolio of Alain Josué Tolentino Ibarra: DAAD-KOSPIE scholar at TU Dresden, B.Sc. Software Technology Engineering (German grade 1.3). Available for a 5–6 month mandatory internship starting late March 2027.',
+      'Portfolio of Alain Josué Tolentino Ibarra: DAAD-KOSPIE scholar at TU Dresden, B.Sc. Software Technology Engineering (German grade 1.3). Available for a 6-month mandatory internship starting March 2027.',
     ogLocale: 'en_US',
     ogAlt: 'Alain Josué Tolentino Ibarra – DAAD-KOSPIE Scholar @ TU Dresden | Web & Software Engineering',
   },
@@ -182,7 +182,7 @@ export const en: Dict = {
           'Unit tests covering edge cases and failure paths (JUnit Jupiter, AssertJ)',
           'Coverage measured inside the Maven build (JaCoCo) and static analysis on demand (SpotBugs)',
           'Functional, load and compatibility testing, plus API verification with Postman',
-          'This site: 100 end-to-end tests (Playwright), each on desktop and mobile, covering language parity, keyboard access, theming, SEO, privacy and no-JavaScript operation – executed in CI on every push',
+          'This site: 131 end-to-end tests (Playwright), each on desktop and mobile, covering language parity, keyboard access, theming, SEO, privacy and no-JavaScript operation – executed in CI on every push',
         ],
         note: 'The UANL project report contains personal data of team members and is therefore not published.',
         diagram: 'qa',
@@ -423,7 +423,7 @@ export const en: Dict = {
   },
   contact: {
     title: 'Contact',
-    lead: 'Open to a mandatory internship from late March 2027.',
+    lead: 'Open to a mandatory internship from March 2027.',
     text: 'I would be glad to hear from you – and to discuss my background in a personal or virtual interview. I reply in English or German.',
     cvTitle: 'CV',
     cvNote: 'Public, GDPR-optimized versions: without street address, phone number or date of birth.',
@@ -433,7 +433,7 @@ export const en: Dict = {
       {
         term: 'Period & scope',
         value:
-          'Late March / early April to August/September 2027 – five to six months full-time (40 hrs/week), with no parallel coursework. The exact start date follows your job posting.',
+          'From March 2027 – six months full-time (35–40 hrs/week), with no parallel coursework. The exact start date follows your job posting.',
       },
       {
         term: 'Minimum wage',
