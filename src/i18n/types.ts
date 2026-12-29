@@ -237,7 +237,11 @@ export interface Dict {
     controls: Record<'title' | 'undo' | 'run' | 'pause' | 'restart' | 'step' | 'start' | 'finished' | 'stuck' | 'undone', string>;
     marking: Record<'title' | 'none' | 'job' | 'printer' | 'run' | 'sheets' | 'front', string>;
     invariants: Record<'title' | 'slots' | 'printers' | 'jobs' | 'holds' | 'broken', string>;
-    space: Record<'title' | 'text' | 'check' | 'markings' | 'steps' | 'finished' | 'stuck' | 'allFinish' | 'allStuck' | 'nothing' | 'play' | 'fresh', string>;
+    /** The state graph. `counts` and `waits` describe one strategy, `row` one marking. */
+    space: Record<'title' | 'text' | 'allFinish' | 'allStuck' | 'nothing' | 'play' | 'legend' | 'counts' | 'waits' | 'waitsOne' | 'noWaits' | 'jumped' | 'now', string> & {
+      key: Record<'here' | 'walked' | 'finished' | 'stuck' | 'held' | 'ghost', string>;
+      table: Record<'title' | 'number' | 'state' | 'go' | 'goTo' | 'row' | 'next' | 'idle' | 'run' | 'finished' | 'stuck' | 'held' | 'here', string>;
+    };
     sections: { heading: string; paragraphs: string[] }[];
     plate: { term: string; value: string }[];
     privacyLink: string;

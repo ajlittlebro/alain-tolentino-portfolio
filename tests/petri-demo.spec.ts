@@ -1,5 +1,6 @@
 import { test, expect } from '@playwright/test';
-import { closed, enabled, fire, invariants, open, SCENARIOS, stateSpace, type Binding, type Marking, type Strategy } from '../src/scripts/petri-engine';
+import AxeBuilder from '@axe-core/playwright';
+import { closed, enabled, fire, held, invariants, key, open, SCENARIOS, stateGraph, stateSpace, wayTo, type Binding, type Marking, type Strategy } from '../src/scripts/petri-engine';
 
 const of = (m: Marking, s: Strategy, t: Binding['t']) => enabled(m, s).filter((b) => b.t === t);
 const papers = (m: Marking) => m.queue.reduce((n, j) => n + j.pages, 0) + m.printing.reduce((n, r) => n + r.left, 0);
@@ -47,9 +48,43 @@ test('long random runs keep the invariants, and the search agrees with the paper
   }
 });
 
+test('the graph holds exactly what the search finds, for both rules', () => {
+  let seed = 11;
+  const random = (n: number) => (seed = (seed * 48271) % 2147483647) % n;
+  const starts: Marking[] = [...Object.values(SCENARIOS), { ...SCENARIOS.full, paper: 6 }];
+  for (let m: Marking = SCENARIOS.empty, i = 0; i < 300; i++) {
+    const options = enabled(m, 'fit');
+    m = fire(m, options[random(options.length)]);
+    if (i % 6 === 0) starts.push(m);
+  }
+  for (const start of starts) {
+    const graph = stateGraph(start);
+    for (const strategy of ['fifo', 'fit'] as const) {
+      const r = stateSpace(start, strategy);
+      const nodes = graph.nodes.flatMap((n, i) => (strategy === 'fit' || n.fifo ? [i] : []));
+      expect(nodes.length).toBe(r.markings);
+      expect(graph.edges.filter((e) => strategy === 'fit' || e.fifo).length).toBe(r.steps);
+      expect(nodes.filter((i) => held(graph.nodes[i].m, strategy)).length).toBe(r.held);
+      if (strategy === 'fit') expect(r.held).toBe(0);
+      // The way really leads there, one layer per step, using only what the rule allows.
+      const wrong = nodes.filter((i) => {
+        const way = wayTo(graph, i, strategy);
+        let m = start;
+        for (const { by } of way) {
+          if (!closed(m, strategy).some((b) => JSON.stringify(b) === JSON.stringify(by))) return true;
+          m = fire(m, by);
+        }
+        return way.length !== graph.nodes[i].depth || key(m) !== key(graph.nodes[i].m);
+      });
+      expect(wrong).toEqual([]);
+    }
+    expect(graph.edges.filter((e) => graph.nodes[e.to].depth !== graph.nodes[e.from].depth + 1)).toEqual([]);
+  }
+});
+
 const PAGES = [
-  { path: '/demos/petri-netz/', paper: 'Papier reicht nicht', fit: 'erster passender Auftrag', take: 'Drucker A nimmt Auftrag 3', needsB: 'frei ist nur Drucker A', undo: 'Schritt zurück', undone: 'Schritt 1 zurückgenommen', name: 'Blockierte Schlange', rule: 'Zuteilung: erster passender Auftrag', check: 'Alle Abläufe prüfen', stuck: 'Jeder Ablauf bleibt', play: /Kürzesten Weg/, end: 'Stillstand', run: 'Laufen lassen', pause: 'Anhalten', done: 'Ende erreicht' },
-  { path: '/en/demos/petri-net/', paper: 'Not enough paper', fit: 'first suitable job', take: 'Printer A takes job 3', needsB: 'only printer A is free', undo: 'Step back', undone: 'Step 1 taken back', name: 'Blocked queue', rule: 'Assignment: first suitable job', check: 'Check every run', stuck: 'Every run gets stuck', play: /shortest way/, end: 'Stuck', run: 'Let it run', pause: 'Pause', done: 'The end' },
+  { path: '/demos/petri-netz/', paper: 'Papier reicht nicht', fit: 'erster passender Auftrag', take: 'Drucker A nimmt Auftrag 3', needsB: 'frei ist nur Drucker A', undo: 'Schritt zurück', undone: 'Schritt 1 zurückgenommen', name: 'Blockierte Schlange', rule: 'Zuteilung: erster passender Auftrag', jumped: 'Sprung zu Markierung', table: 'Alle Markierungen als Tabelle', stuck: 'Jeder Ablauf bleibt', play: /Kürzesten Weg/, end: 'Stillstand', run: 'Laufen lassen', pause: 'Anhalten', done: 'Ende erreicht' },
+  { path: '/en/demos/petri-net/', paper: 'Not enough paper', fit: 'first suitable job', take: 'Printer A takes job 3', needsB: 'only printer A is free', undo: 'Step back', undone: 'Step 1 taken back', name: 'Blocked queue', rule: 'Assignment: first suitable job', jumped: 'Jumped to marking', table: 'All markings as a table', stuck: 'Every run gets stuck', play: /shortest way/, end: 'Stuck', run: 'Let it run', pause: 'Pause', done: 'The end' },
 ];
 
 for (const t of PAGES) {
@@ -58,7 +93,7 @@ for (const t of PAGES) {
       await page.goto(t.path);
       await expect(page.locator('[data-fire="start"]')).toContainText(t.needsB);
       await expect(page.getByRole('status')).toContainText(t.name);
-      await page.getByLabel(t.fit).check();
+      await page.locator('[name=strategy]').and(page.getByLabel(t.fit)).check();
       await expect(page.getByRole('status')).toContainText(t.rule);
       const take = page.getByRole('button', { name: t.take });
       await take.focus();
@@ -73,12 +108,14 @@ for (const t of PAGES) {
       await expect(take).toBeVisible();
     });
 
-    test('the check finds the dead end and plays the way there', async ({ page }) => {
+    test('the graph shows the dead ends and plays the way there', async ({ page }) => {
       await page.goto(t.path);
       await page.getByLabel(t.paper).check();
-      await page.getByRole('button', { name: t.check }).click();
-      await expect(page.locator('[data-space] .answer')).toContainText(t.stuck);
-      await expect(page.locator('[data-space] dd')).toHaveText(['5', '4', '0', '2']);
+      await expect(page.locator('[data-answer]')).toContainText(t.stuck);
+      await expect(page.locator('.map .node')).toHaveCount(5);
+      await expect(page.locator('.map .node.stuck')).toHaveCount(2);
+      await expect(page.locator('.map .node.finished')).toHaveCount(0);
+      await expect(page.locator('[data-count="fifo"]')).toContainText(/5 .* 4 /);
       await page.getByRole('button', { name: t.play }).click();
       await expect(page.getByRole('status')).toContainText(t.end);
       await expect(page.locator('[data-marking="paper"]')).toHaveText(/^0/);
@@ -111,5 +148,107 @@ for (const t of PAGES) {
       await expect(page.getByRole('button', { name: t.run })).toBeDisabled();
       await expect(page.locator('[data-restart]')).toBeFocused();
     });
+
+    test('the rules are compared in one drawing, and a dot takes the net there', async ({ page }) => {
+      await page.goto(t.path);
+      const node = (kind: string) => page.locator(`.map .node.${kind}`);
+      const places = () => page.locator('.map .node').evaluateAll((all) => all.map((n) => n.getAttribute('transform')));
+      await expect(page.locator('.map .node')).toHaveCount(107);
+      await expect(node('ghost')).toHaveCount(40);
+      await expect(node('held')).toHaveCount(5);
+      const before = await places();
+      await page.locator('[name=compare][value=fit]').check();
+      await expect(page.locator('[name=strategy][value=fit]')).toBeChecked();
+      await expect(node('ghost')).toHaveCount(0);
+      await expect(node('held')).toHaveCount(0);
+      expect(await places(), 'the dots stay where they are').toEqual(before);
+
+      await node('finished').click();
+      await expect(page.locator('[data-now]')).toContainText(/ 107: /);
+      await expect(page.getByRole('status')).toContainText(t.jumped);
+      await expect(page.getByRole('status')).toContainText(t.done);
+      await expect(page.locator('[data-marking="slots"]')).toHaveText('4');
+      await expect(page.locator('[data-marking="paper"]')).toHaveText(/^1 /);
+      await page.getByRole('button', { name: t.undo }).click();
+      await expect(page.getByRole('status')).toContainText(/ 16 /);
+      await page.locator('[data-restart]').click();
+
+      // A3 is only possible with the second rule. Back in order, the graph starts again from here.
+      await page.getByRole('button', { name: t.take }).click();
+      await page.locator('[name=strategy][value=fifo]').check();
+      await expect(page.locator('.map .walked')).toHaveAttribute('d', '');
+      await expect(page.locator('.map .node').first()).not.toHaveClass(/ghost/);
+      await page.getByRole('button', { name: t.undo }).click();
+      await expect(page.locator('.map .node')).toHaveCount(107);
+    });
+
+    test('a jump keeps the order in which the jobs were done, and a dot out of reach does nothing', async ({ page }) => {
+      await page.goto(t.path);
+      // Job 1 frees printer B, so in order it is always done before job 3.
+      for (const node of await page.locator('.map .node:not(.ghost)').evaluateAll((all) => all.map((n) => n.getAttribute('data-node')))) {
+        await page.locator(`.map [data-node="${node}"]`).dispatchEvent('click', await page.locator(`.map [data-node="${node}"]`).evaluate((n) => {
+          const box = n.getBoundingClientRect();
+          return { clientX: box.x + box.width / 2, clientY: box.y + box.height / 2 };
+        }));
+        const done = (await page.locator('[data-marking="done"]').textContent())!;
+        if (/ 3 \(/.test(done)) expect(done).toMatch(/ 1 \(.* 3 \(/);
+      }
+      await page.locator('[data-restart]').click();
+      const status = await page.getByRole('status').textContent();
+      for (const ghost of await page.locator('.map .node.ghost circle').all()) await ghost.click({ force: true });
+      await expect(page.getByRole('status')).toHaveText(status!);
+    });
+
+    test('the line that stays in view never covers the text around the graph', async ({ page }) => {
+      await page.goto(t.path);
+      const overlaps = await page.evaluate(async () => {
+        const now = document.querySelector('[data-now]')!;
+        const others = [...document.querySelectorAll('.space > :not(:has([data-now]))')];
+        const top = document.querySelector('.space')!.getBoundingClientRect().top + scrollY;
+        const found: number[] = [];
+        for (let y = top - innerHeight; y < top + 1200; y += 60) {
+          scrollTo({ top: y, behavior: 'instant' });
+          await new Promise(requestAnimationFrame);
+          const a = now.getBoundingClientRect();
+          if (others.some((o) => { const b = o.getBoundingClientRect(); return b.height > 0 && a.top < b.bottom - 1 && b.top < a.bottom - 1; })) found.push(y);
+        }
+        return found;
+      });
+      expect(overlaps).toEqual([]);
+    });
+
+    test('a new job starts a new graph, and taking it back returns to the old one', async ({ page }) => {
+      await page.goto(t.path);
+      await page.locator('[data-fire="page"] button').click();
+      await page.locator('[data-fire="submit"] button').first().click();
+      await expect(page.locator('.map .walked')).toHaveAttribute('d', '');
+      const bigger = await page.locator('.map .node').count();
+      expect(bigger).toBeGreaterThan(107);
+      await page.getByRole('button', { name: t.undo }).click();
+      await expect(page.locator('.map .node')).toHaveCount(107);
+      await expect(page.locator('.map .walked')).toHaveAttribute('d', /^M.+L/);
+    });
+
+    for (const theme of ['light', 'dark'] as const) {
+      test(`the table reaches every marking by keyboard and meets WCAG A/AA (${theme})`, async ({ page }) => {
+        await page.addInitScript((value) => localStorage.setItem('theme', value), theme);
+        await page.setViewportSize({ width: 320, height: 800 });
+        await page.goto(t.path);
+        await page.getByText(t.table).focus();
+        await page.keyboard.press('Enter');
+        const rows = page.locator('[data-table] tbody tr');
+        await expect(rows).toHaveCount(67);
+        await expect(rows.first().locator('td').first()).toContainText(/ 2\.$/);
+        const last = rows.last().getByRole('button');
+        await last.focus();
+        await page.keyboard.press('Enter');
+        await expect(page.getByRole('status')).toContainText(t.done);
+        await expect(last).toBeFocused();
+        await expect(rows.last()).toHaveAttribute('aria-current', 'step');
+        const results = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa']).analyze();
+        expect(results.violations).toEqual([]);
+        expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBe(0);
+      });
+    }
   });
 }

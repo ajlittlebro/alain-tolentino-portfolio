@@ -4,6 +4,7 @@ import DemoBase from '../layouts/DemoBase.astro';
 import PetriNet from './PetriNet.astro';
 import '../styles/petri-demo.css';
 import { PLACES, SCENARIOS, TRANSITIONS, type ScenarioId } from '../scripts/petri-engine';
+import { mark } from '../scripts/petri-graph';
 import { getDict, ROUTES, type Lang } from '../i18n';
 
 interface Props {
@@ -51,8 +52,8 @@ const scenarios = Object.keys(SCENARIOS) as ScenarioId[];
         </fieldset>
         <fieldset>
           <legend>{t.strategy.legend}</legend>
-          <label><input type="radio" name="strategy" value="fifo" checked /> {t.strategy.fifo}</label>
-          <label><input type="radio" name="strategy" value="fit" /> {t.strategy.fit}</label>
+          <label><input type="radio" name="strategy" value="fifo" checked data-strategy /> {t.strategy.fifo}</label>
+          <label><input type="radio" name="strategy" value="fit" data-strategy /> {t.strategy.fit}</label>
         </fieldset>
         <p class="hint" data-hint>{t.scenario.items.blocked.hint}</p>
       </div>
@@ -62,16 +63,61 @@ const scenarios = Object.keys(SCENARIOS) as ScenarioId[];
         <PetriNet size="tall" t={t} />
         <p class="simulation">{t.simulation}</p>
       </div>
-      <p class="status needs-js" role="status" data-status>{t.controls.start.replace('{name}', t.scenario.items.blocked.name)}</p>
+      <div class="bar needs-js">
+        <p class="status" role="status" data-status>{t.controls.start.replace('{name}', t.scenario.items.blocked.name)}</p>
+        <div class="controls">
+          <button type="button" data-run>{t.controls.run}</button>
+          <button type="button" data-undo>{t.controls.undo}</button>
+          <button type="button" data-restart>{t.controls.restart}</button>
+        </div>
+      </div>
+
+      <section class="space needs-js" aria-labelledby="space">
+        <div class="about">
+          <h2 id="space">{t.space.title}</h2>
+          <p>{t.space.text}</p>
+        </div>
+        <fieldset class="compare">
+          <legend>{t.space.legend}</legend>
+          {(['fifo', 'fit'] as const).map((id, i) => (
+            <label>
+              <input type="radio" name="compare" value={id} checked={i === 0} data-strategy />
+              <span>{t.strategy[id]} <small data-count={id}></small></span>
+            </label>
+          ))}
+        </fieldset>
+        <div class="answer"><p data-answer></p><button type="button" data-play hidden>{t.space.play}</button></div>
+        <div>
+          <div class="map" role="group" aria-labelledby="space" data-map></div>
+          <p class="now" data-now></p>
+        </div>
+        <ul class="marks">
+          {(['here', 'walked', 'finished', 'stuck', 'held', 'ghost'] as const).map((id) => (
+            <li data-mark={id}>
+              <svg class={id === 'finished' || id === 'stuck' || id === 'held' ? 'node ' + id : id === 'ghost' ? 'node ghost' : ''} viewBox="-14 -14 28 28" width="28" height="28" aria-hidden="true">
+                {id === 'here' && <><circle class="here" r="12" /><g class="node plain"><circle r="5" /></g></>}
+                {id === 'walked' && <path class="walked" d="M-13 0H13" />}
+                {id === 'ghost' && <circle r="3.5" />}
+                {(id === 'finished' || id === 'stuck' || id === 'held') && <Fragment set:html={mark(id)} />}
+              </svg>
+              {t.space.key[id]}
+            </li>
+          ))}
+        </ul>
+        <details data-table>
+          <summary>{t.space.table.title}</summary>
+          <div class="scroll">
+            <table>
+              <thead><tr><th scope="col">{t.space.table.number}</th><th scope="col">{t.space.table.state}</th><th scope="col">{t.space.table.go}</th></tr></thead>
+              <tbody></tbody>
+            </table>
+          </div>
+        </details>
+      </section>
 
       <div class="panels needs-js">
         <section class="fire" aria-labelledby="fire">
           <h2 id="fire">{t.controls.title}</h2>
-          <div class="controls">
-            <button type="button" data-run>{t.controls.run}</button>
-            <button type="button" data-undo>{t.controls.undo}</button>
-            <button type="button" data-restart>{t.controls.restart}</button>
-          </div>
           <ul>
             {TRANSITIONS.map((id) => (
               <li data-fire={id}>
@@ -101,15 +147,6 @@ const scenarios = Object.keys(SCENARIOS) as ScenarioId[];
           </section>
         </div>
       </div>
-
-      <section class="space needs-js" aria-labelledby="space">
-        <div>
-          <h2 id="space">{t.space.title}</h2>
-          <p>{t.space.text}</p>
-          <button type="button" data-check>{t.space.check}</button>
-        </div>
-        <div data-space aria-live="polite"></div>
-      </section>
 
       <ul class="key">{t.key.map((k) => <li>{k}</li>)}</ul>
       <dl class="plate">{t.plate.map((p) => <div><dt>{p.term}</dt><dd>{p.value}</dd></div>)}</dl>

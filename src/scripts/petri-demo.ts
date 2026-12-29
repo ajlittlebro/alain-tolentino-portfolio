@@ -1,7 +1,8 @@
 import {
-  closed, enabled, fire, invariants, open, SCENARIOS, stateSpace, TRANSITIONS,
-  type Binding, type Job, type Marking, type Run, type ScenarioId, type Strategy, type TransitionId,
+  closed, enabled, fire, invariants, key, open, SCENARIOS, stateGraph, stateSpace, TRANSITIONS, wayTo,
+  type Binding, type Graph, type Job, type Marking, type Run, type ScenarioId, type Strategy, type TransitionId,
 } from './petri-engine';
+import { arrange, createMap, kindOf } from './petri-graph';
 import type { PlaceId } from './petri-layout';
 import type { Dict } from '../i18n';
 
@@ -20,6 +21,8 @@ let strategy: Strategy = 'fifo';
 let scenario: ScenarioId = 'blocked';
 let marking: Marking = SCENARIOS.blocked;
 let history: Marking[] = [];
+/** Where in the history the state graph starts. New jobs, a refill or an unreachable marking start a new one; taking them back returns to the old one. */
+let starts = [0];
 let timer = 0;
 
 const pages = (n: number) => (n === 1 ? l.bindings.page1 : fill(l.bindings.pages, { n }));
@@ -167,6 +170,7 @@ const render = (animate = false) => {
   const undo = $<HTMLButtonElement>('[data-undo]');
   const active = document.activeElement;
   undo.disabled = history.length === 0;
+  chart();
   const run = $<HTMLButtonElement>('[data-run]');
   run.textContent = timer ? l.controls.pause : l.controls.run;
   run.disabled = !timer && closed(marking, strategy).length === 0;
@@ -176,7 +180,6 @@ const render = (animate = false) => {
 
 /* Moves */
 
-const forget = () => $('[data-space]').replaceChildren();
 const stop = () => {
   clearInterval(timer);
   timer = 0;
@@ -184,13 +187,13 @@ const stop = () => {
 const apply = (b: Binding) => {
   history.push(marking);
   marking = fire(marking, b);
+  if (b.t === 'submit' || b.t === 'refill') starts.push(history.length);
   fly(b.t);
   say(fill(l.controls.step, { n: history.length, transition: l.transitions[b.t], binding: describe(b) }));
 };
 /** One step made by hand. */
 const step = (b: Binding) => {
   stop();
-  forget();
   apply(b);
   render(true);
 };
@@ -208,53 +211,137 @@ const play = (next: () => Binding | undefined) => {
 };
 const reset = () => {
   stop();
-  forget();
   marking = SCENARIOS[scenario];
   history = [];
+  starts = [0];
   $('[data-hint]').textContent = l.scenario.items[scenario].hint;
   say(fill(l.controls.start, { name: l.scenario.items[scenario].name }));
   render();
 };
 
-const check = () => {
-  stop();
-  render();
-  const box = $('[data-space]');
-  const add = (tag: string, text: string, parent: Element = box) => {
-    const node = document.createElement(tag);
-    node.textContent = text;
-    parent.append(node);
-    return node;
+/* The state graph */
+
+const upright = matchMedia('(max-width: 59.99rem)');
+const table = $<HTMLDetailsElement>('[data-table]');
+let drawn = '';
+let listed = '';
+let graph: Graph;
+/** Number of each node as shown to the reader: layer by layer, in the order of the drawing. */
+let numbers: number[] = [];
+let trace: Binding[] | null = null;
+
+const start = () => history[starts[starts.length - 1]] ?? marking;
+const reachable = (node: number | undefined) => node !== undefined && (strategy === 'fit' || graph.nodes[node].fifo);
+
+const situation = (node: number) => {
+  const { m } = graph.nodes[node];
+  const s = l.space.table;
+  const printer = (p: 'A' | 'B') => {
+    const run = m.printing.find((r) => r.printer === p);
+    return run ? fill(s.run, { printer: p, id: run.job.id, pages: pages(run.left) }) : fill(s.idle, { printer: p });
   };
-  box.replaceChildren();
-  if (open(marking) === 0) {
-    add('p', l.space.nothing);
+  const text = fill(s.row, { queue: list(m.queue.map((j) => `${j.id}`)), a: printer('A'), b: printer('B'), paper: m.paper });
+  const kind = kindOf(graph, node, strategy);
+  return kind === 'plain' ? text : `${text} (${s[kind]})`;
+};
+
+const jump = (node: number) => {
+  if (!reachable(node)) return;
+  stop();
+  const from = starts[starts.length - 1];
+  const way = wayTo(graph, node, strategy);
+  marking = start();
+  history = history.slice(0, from);
+  // Fired step by step: a node stands for every order of finished jobs, but this way has only one.
+  for (const { by } of way) {
+    history.push(marking);
+    marking = fire(marking, by);
+  }
+  say(fill(l.space.jumped, { id: numbers[node], n: graph.nodes[node].depth, state: situation(node) }));
+  render();
+};
+const map = createMap($('[data-map]'), (node) => `${numbers[node]}. ${situation(node)}`, jump);
+
+/** The lines of the drawing in words. */
+const following = (node: number) => {
+  const next = graph.edges.filter((e) => e.from === node && (strategy === 'fit' || e.fifo)).map((e) => numbers[e.to]);
+  return next.length ? fill(l.space.table.next, { list: next.sort((a, b) => a - b).join(', ') }) : '';
+};
+
+/** The same markings as text, for the keyboard and for screen readers. Only built when it is open. */
+const tabulate = () => {
+  if (!table.open) return;
+  const body = table.querySelector('tbody')!;
+  // Turning the phone changes the drawing only. The table and the focus in it stay.
+  const content = `${JSON.stringify(start())} ${strategy}`;
+  if (listed !== content) {
+    listed = content;
+    const order = numbers.map((n, node) => [n, node]).sort((a, b) => a[0] - b[0]).map(([, node]) => node);
+    body.replaceChildren(
+      ...order.filter(reachable).map((node) => {
+        const row = document.createElement('tr');
+        row.dataset.row = `${node}`;
+        const number = Object.assign(document.createElement('th'), { scope: 'row', textContent: `${numbers[node]}` });
+        const text = Object.assign(document.createElement('td'), { textContent: `${situation(node)}. ${following(node)}` });
+        const go = Object.assign(document.createElement('button'), { type: 'button', textContent: l.space.table.go, ariaLabel: fill(l.space.table.goTo, { id: numbers[node] }) });
+        go.addEventListener('click', () => jump(node));
+        const cell = document.createElement('td');
+        cell.append(go);
+        row.append(number, text, cell);
+        return row;
+      }),
+    );
+  }
+  body.querySelector('[aria-current]')?.removeAttribute('aria-current');
+  body.querySelector(`[data-row="${graph.index.get(key(marking))}"]`)?.setAttribute('aria-current', 'step');
+};
+
+/** Brings the graph up to date with the net. It is only drawn again when it is a different one. */
+function chart() {
+  const from = start();
+  // The whole marking, not its key: the same numbers can stand for other kinds of jobs.
+  const id = `${JSON.stringify(from)} ${strategy} ${upright.matches}`;
+  if (id !== drawn) {
+    drawn = id;
+    graph = stateGraph(from);
+    const layers = arrange(graph);
+    layers.flat().forEach((node, i) => (numbers[node] = i + 1));
+    numbers.length = graph.nodes.length;
+    map.draw(graph, layers, strategy, upright.matches);
+    for (const name of ['fifo', 'fit'] as const) {
+      const r = stateSpace(from, name);
+      const waits = r.held === 0 ? l.space.noWaits : r.held === 1 ? l.space.waitsOne : fill(l.space.waits, { n: r.held });
+      $(`[data-count="${name}"]`).textContent = open(from) === 0 ? '' : `${fill(l.space.counts, { markings: r.markings, steps: r.steps })} ${waits}`;
+      if (name !== strategy) continue;
+      // Never a mix: no step but printing uses paper, so sheets minus open pages stays the same in every run.
+      $('[data-answer]').textContent = open(from) === 0 ? l.space.nothing : r.stuck === 0 ? l.space.allFinish : l.space.allStuck;
+      trace = r.trace?.length ? r.trace : null;
+      $('[data-play]').hidden = !trace;
+      const has = { stuck: r.stuck > 0, finished: r.finished > 0, held: r.held > 0, ghost: graph.nodes.some((n) => !n.fifo) && name === 'fifo' };
+      for (const [mark, shown] of Object.entries(has)) $(`[data-mark="${mark}"]`).hidden = !shown;
+    }
+  }
+  if (!reachable(graph.index.get(key(marking)))) {
+    // The rule does not lead here from the start of this graph, so a new one starts here.
+    starts.push(history.length);
+    chart();
     return;
   }
-  const r = stateSpace(marking, strategy);
-  // Never a mix: no step but printing uses paper, so sheets minus open pages stays the same in every run.
-  add('p', r.stuck === 0 ? l.space.allFinish : l.space.allStuck).className = 'answer';
-  const dl = add('dl', '');
-  for (const k of ['markings', 'steps', 'finished', 'stuck'] as const) {
-    const row = add('div', '', dl);
-    add('dt', l.space[k], row);
-    add('dd', `${r[k]}`, row);
-  }
-  add('p', l.space.fresh);
-  if (r.trace?.length) {
-    const button = add('button', l.space.play) as HTMLButtonElement;
-    button.type = 'button';
-    const start = marking;
-    const past = [...history];
-    button.addEventListener('click', () => {
-      // The way belongs to the marking that was checked, so playing it again starts there again.
-      marking = start;
-      history = [...past];
-      const way = [...r.trace!];
-      play(() => way.shift());
-    });
-  }
-};
+  map.move([...history.slice(starts[starts.length - 1]), marking].map((m) => graph.index.get(key(m))!));
+  const at = graph.index.get(key(marking))!;
+  $('[data-now]').textContent = fill(l.space.now, { id: numbers[at], state: situation(at) });
+  tabulate();
+}
+table.addEventListener('toggle', tabulate);
+upright.addEventListener('change', chart);
+$('[data-play]').addEventListener('click', () => {
+  // Every playback begins where the graph begins.
+  const from = starts[starts.length - 1];
+  marking = start();
+  history = history.slice(0, from);
+  const way = [...trace!];
+  play(() => way.shift());
+});
 
 $('[data-run]').addEventListener('click', () => {
   if (timer) {
@@ -262,7 +349,6 @@ $('[data-run]').addEventListener('click', () => {
     render();
     return;
   }
-  forget();
   play(() => {
     const options = closed(marking, strategy);
     return options[Math.floor(Math.random() * options.length)];
@@ -270,22 +356,21 @@ $('[data-run]').addEventListener('click', () => {
 });
 $('[data-undo]').addEventListener('click', () => {
   stop();
-  forget();
   marking = history.pop() ?? marking;
+  if (starts[starts.length - 1] > history.length) starts.pop();
   say(fill(l.controls.undone, { n: history.length + 1 }));
   render();
 });
 $('[data-restart]').addEventListener('click', reset);
-$('[data-check]').addEventListener('click', check);
 root.addEventListener('change', (e) => {
   const input = e.target as HTMLInputElement;
   if (input.name === 'scenario') {
     scenario = input.value as ScenarioId;
     reset();
-  } else if (input.name === 'strategy') {
+  } else if (input.matches('[data-strategy]')) {
     strategy = input.value as Strategy;
     stop();
-    forget();
+    same();
     // The other rule can block the net or set it free.
     say(`${l.strategy.legend}: ${l.strategy[strategy]}.`);
     render();
@@ -300,7 +385,11 @@ for (const g of all<SVGGElement>('[data-transition]')) {
   });
 }
 
+/** The rule can be chosen in two places. */
+const same = () => all<HTMLInputElement>('[data-strategy]').forEach((i) => (i.checked = i.value === strategy));
+
 // A reload may bring back the choices made before.
 scenario = $<HTMLInputElement>('[name=scenario]:checked').value as ScenarioId;
 strategy = $<HTMLInputElement>('[name=strategy]:checked').value as Strategy;
+same();
 reset();

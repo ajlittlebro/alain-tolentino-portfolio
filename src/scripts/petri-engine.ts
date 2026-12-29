@@ -115,8 +115,14 @@ export function invariants(m: Marking) {
   };
 }
 
-/** Finished jobs never come back, so the open ones and the paper identify a marking within one search. */
-const key = (m: Marking) => `${m.queue.map((j) => j.id)}|${m.printing.map((r) => `${r.printer}${r.job.id}:${r.left}`)}|${m.paper}`;
+/** The rule leaves a free printer waiting although a job in the queue suits it. That is no deadlock: the other one goes on. */
+export const held = (m: Marking, strategy: Strategy) => m.free.some((p) => !pick(m, p, strategy) && m.queue.some((j) => suits(p, j)));
+
+/**
+ * Finished jobs never come back, so the open ones and the paper identify a marking within one search.
+ * The order in which jobs were finished makes no difference to what can happen next.
+ */
+export const key = (m: Marking) => `${m.queue.map((j) => j.id)}|${m.printing.map((r) => `${r.printer}${r.job.id}:${r.left}`)}|${m.paper}`;
 
 /** Enabled bindings when nobody hands in new jobs or refills the paper. */
 export const closed = (m: Marking, strategy: Strategy) => enabled(m, strategy).filter((b) => b.t !== 'submit' && b.t !== 'refill');
@@ -125,11 +131,12 @@ export const closed = (m: Marking, strategy: Strategy) => enabled(m, strategy).f
 export function stateSpace(start: Marking, strategy: Strategy) {
   const seen = new Set([key(start)]);
   const queue: { m: Marking; from?: number; by?: Binding }[] = [{ m: start }];
-  const result = { markings: 0, steps: 0, finished: 0, stuck: 0, trace: null as Binding[] | null };
+  const result = { markings: 0, steps: 0, finished: 0, stuck: 0, held: 0, trace: null as Binding[] | null };
   for (let i = 0; i < queue.length; i++) {
     const { m } = queue[i];
     const next = closed(m, strategy);
     result.steps += next.length;
+    if (held(m, strategy)) result.held++;
     if (next.length === 0) {
       if (open(m) === 0) result.finished++;
       else if (result.stuck++ === 0) {
@@ -149,6 +156,56 @@ export function stateSpace(start: Marking, strategy: Strategy) {
   }
   result.markings = queue.length;
   return result;
+}
+
+export interface Node {
+  m: Marking;
+  /** Steps from the start. Every step moves a job on, so all ways to a marking have the same length. */
+  depth: number;
+  /** Can also be reached when jobs are taken in order. */
+  fifo: boolean;
+}
+export interface Edge {
+  from: number;
+  to: number;
+  by: Binding;
+  fifo: boolean;
+}
+
+/** The state space as a graph, for both strategies at once: whatever works in order also works with the first suitable job. */
+export function stateGraph(start: Marking) {
+  const index = new Map([[key(start), 0]]);
+  const nodes: Node[] = [{ m: start, depth: 0, fifo: true }];
+  const edges: Edge[] = [];
+  for (let from = 0; from < nodes.length; from++) {
+    const { m, depth, fifo } = nodes[from];
+    const inOrder = closed(m, 'fifo');
+    for (const by of closed(m, 'fit')) {
+      const after = fire(m, by);
+      const k = key(after);
+      let to = index.get(k);
+      if (to === undefined) {
+        to = nodes.push({ m: after, depth: depth + 1, fifo: false }) - 1;
+        index.set(k, to);
+      }
+      const both = fifo && inOrder.some((b) => b.t === by.t && b.printer === by.printer && b.job!.id === by.job!.id);
+      if (both) nodes[to].fifo = true;
+      edges.push({ from, to, by, fifo: both });
+    }
+  }
+  return { nodes, edges, index };
+}
+export type Graph = ReturnType<typeof stateGraph>;
+
+/** One way from the start to a node, as steps. */
+export function wayTo(graph: Graph, node: number, strategy: Strategy): Edge[] {
+  const way: Edge[] = [];
+  while (node !== 0) {
+    const edge = graph.edges.find((e) => e.to === node && (strategy === 'fit' || e.fifo))!;
+    way.unshift(edge);
+    node = edge.from;
+  }
+  return way;
 }
 
 const bw = (id: number, pages: number): Job => ({ id, color: false, pages });
