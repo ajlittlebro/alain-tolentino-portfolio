@@ -201,7 +201,7 @@ export const de: Dict = {
         period: '10/2024 – 08/2025',
         place: 'UANL, Mexiko, Scrum-Team',
         summary:
-          'Frontend-Architektur und responsives UI/UX-Design einer interaktiven Lern-Brettspiel-Webanwendung in agilen Sprints (Scrum). Im Teamprojekt eines virtuellen 3D-Fakultätsrundgangs war meine Rolle Software-QA: Funktions-, Performance- und Hardware-Kompatibilitätstests inklusive Fehlerdokumentation.',
+          'Frontend-Architektur und responsives UI/UX-Design einer interaktiven Lern-Brettspiel-Webanwendung in agilen Sprints (Scrum). Im Teamprojekt eines virtuellen 3D-Fakultätsrundgangs waren meine Rollen Projektkoordination und Software-QA: Funktions-, Performance- und Hardware-Kompatibilitätstests inklusive Fehlerdokumentation.',
         facts: ['Allein gegen den Bären oder mit bis zu vier Personen an einem Gerät', '46 Quizfragen auf Deutsch, Englisch und Spanisch', 'Spielbrett als SVG, auf dem Handy folgt die Karte der Figur', 'Mit der Tastatur spielbar, Spielstand bleibt im Browser'],
         stack: ['JavaScript (ES6+)', 'HTML5', 'CSS3', 'Responsive UI/UX', 'Scrum', 'Software-Testing (QA)'],
         links: [
@@ -374,8 +374,8 @@ export const de: Dict = {
       {
         period: '07/2021 – 08/2021',
         place: 'Reynosa, Mexiko',
-        title: 'Studentische Hilfskraft im Projektingenieurwesen (Project Engineering Assistant)',
-        org: 'Secretaría de Agricultura y Desarrollo Rural (SAGARPA)',
+        title: 'Praktikant im Projektingenieurwesen (Project Engineering Assistant)',
+        org: 'Secretaría de Agricultura y Desarrollo Rural (SADER)',
         details: ['Prüfung technischer Projektunterlagen, Nachverfolgung von Genehmigungen und Aktualisierung von Kostenkalkulationen.'],
       },
     ],

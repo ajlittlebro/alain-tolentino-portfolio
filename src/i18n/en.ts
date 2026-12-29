@@ -201,7 +201,7 @@ export const en: Dict = {
         period: '10/2024 – 08/2025',
         place: 'UANL, Mexico, Scrum team',
         summary:
-          'Frontend architecture and responsive UI/UX design of an interactive educational board game web app built in agile sprints (Scrum). In a team project for a 3D virtual campus tour my role was Software QA: functional, performance and hardware compatibility testing, including bug documentation.',
+          'Frontend architecture and responsive UI/UX design of an interactive educational board game web app built in agile sprints (Scrum). In a team project for a 3D virtual campus tour my roles were project coordination and Software QA: functional, performance and hardware compatibility testing, including bug documentation.',
         facts: ['Alone against the bear or up to four players on one device', '46 quiz questions in German, English and Spanish', 'Board drawn as SVG; on phones the map follows the token', 'Playable with the keyboard, game saved in the browser'],
         stack: ['JavaScript (ES6+)', 'HTML5', 'CSS3', 'Responsive UI/UX', 'Scrum', 'Software testing (QA)'],
         links: [
@@ -372,7 +372,7 @@ export const en: Dict = {
         period: '07/2021 – 08/2021',
         place: 'Reynosa, Mexico',
         title: 'Project Engineering Assistant (Intern)',
-        org: 'Secretaría de Agricultura y Desarrollo Rural (SAGARPA)',
+        org: 'Secretaría de Agricultura y Desarrollo Rural (SADER)',
         details: ['Reviewed technical project documentation, tracked approval workflows and updated cost estimates.'],
       },
     ],
