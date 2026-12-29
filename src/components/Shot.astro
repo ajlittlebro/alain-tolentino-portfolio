@@ -2,7 +2,8 @@
 /** Screenshot of real work, looked up by the key used in the texts. */
 import { Picture } from 'astro:assets';
 import ajschool from '../assets/demos/ajschool.webp';
-import boardgame from '../assets/demos/boardgame.webp';
+import boardgameDe from '../assets/demos/boardgame-de.webp';
+import boardgameEn from '../assets/demos/boardgame-en.webp';
 import shopDe from '../assets/demos/shop-de.webp';
 import shopEn from '../assets/demos/shop-en.webp';
 import sustainability from '../assets/demos/sustainability.webp';
@@ -15,7 +16,7 @@ interface Props {
   sizes: string;
 }
 const { id, alt, sizes } = Astro.props;
-const image = { ajschool, boardgame, sustainability, wme, 'shop-de': shopDe, 'shop-en': shopEn }[id];
+const image = { ajschool, 'boardgame-de': boardgameDe, 'boardgame-en': boardgameEn, sustainability, wme, 'shop-de': shopDe, 'shop-en': shopEn }[id];
 ---
 
 <Picture fallbackFormat="webp" src={image} alt={alt} formats={['avif', 'webp']} widths={[400, 750, 960, 1440].filter((w) => w <= image.width)} sizes={sizes} />

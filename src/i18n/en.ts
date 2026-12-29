@@ -202,13 +202,13 @@ export const en: Dict = {
         place: 'UANL, Mexico, Scrum team',
         summary:
           'Frontend architecture and responsive UI/UX design of an interactive educational board game web app built in agile sprints (Scrum). In a team project for a 3D virtual campus tour my role was Software QA: functional, performance and hardware compatibility testing, including bug documentation.',
-        facts: ['Dice, player tokens and quiz questions', 'Board drawn with Canvas 2D', 'Sound effects via the Web Audio API', 'Game state in localStorage'],
+        facts: ['Alone against the bear or up to four players on one device', '46 quiz questions in German, English and Spanish', 'Board drawn as SVG; on phones the map follows the token', 'Playable with the keyboard, game saved in the browser'],
         stack: ['JavaScript (ES6+)', 'HTML5', 'CSS3', 'Responsive UI/UX', 'Scrum', 'Software testing (QA)'],
         links: [
-          { kind: 'demo', label: 'Live demo', href: REPOS.boardGameDemo },
+          { kind: 'demo', label: 'Live demo', href: `${REPOS.boardGameDemo}?lang=en` },
           { kind: 'repo', label: 'GitHub', href: REPOS.boardGame },
         ],
-        shot: 'boardgame',
+        shot: 'boardgame-en',
         shotAlt: 'Screenshot of the educational board game Pensamiento Fimeño',
       },
       {
