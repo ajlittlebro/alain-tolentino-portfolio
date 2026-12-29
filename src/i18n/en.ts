@@ -71,8 +71,10 @@ export const en: Dict = {
         period: '11/2024 – 08/2025',
         place: 'UANL, Mexico, Team project',
         badge: 'University project',
-        margin: 'A purchase runs in a single transaction: if a price or stock level changes, nothing is booked and the cart stays intact.',
-        caption: 'Three layers: client, REST API and persistence.',
+        margin: 'Two customers cannot buy the same last copy: a purchase locks the product rows and runs in a single transaction. If a price or stock level changes, nothing is booked and the cart stays intact.',
+        shot: 'shop-en',
+        shotAlt: 'Home page of the fictitious videogame store in English with search, language switch and three featured games.',
+        caption: 'Home page of the live demo and the three layers behind it: client, REST API and persistence.',
         role: 'Designed and built a multi-tier web application for an online videogame store that clearly separates the public storefront from a protected admin CRUD dashboard.',
         architecture:
           'React 18 frontend with 13 independent state providers (Context API, e.g. for authentication, cart, wishlist and catalog), combined multi-criteria filtering (min/max price, platform, genre, search) and admin tables built with @tanstack/react-table v8 (column sorting, global filter, pagination) and react-hook-form. RESTful backend in Node.js/Express.js connected to MySQL through a connection pool, JWT authentication in HTTP cookies, bcryptjs password hashing, server-side schema validation with Zod for account and checkout data, and image storage in Cloudinary. The simulated checkout writes order, line items and shipping in one transaction.',
@@ -80,16 +82,17 @@ export const en: Dict = {
           'Data integrity across 17 relational MySQL tables: Zod validates account and checkout data in the API, and Express middleware trims leading and trailing spaces from all text fields except passwords. Tests cover roles, rollback and stock conflicts and run in CI. Cart and wishlist are stored per user in the database.',
         stack: ['React 18', 'Vite', 'Tailwind CSS', 'TanStack Table v8', 'React Hook Form', 'Node.js', 'Express.js', 'MySQL', 'REST API', 'JWT', 'bcryptjs', 'Zod', 'Cloudinary'],
         links: [
-          { kind: 'demo', label: 'Live demo', href: REPOS.shopDemo },
+          { kind: 'demo', label: 'Live demo', href: REPOS.shopDemo + '?lang=en' },
           { kind: 'repo', label: 'Repository on GitHub', href: REPOS.shop },
         ],
-        note: 'The live demo is a fictitious store in Spanish: no sign-up, no real payment, and fictitious customer data. Its admin area is read-only.',
+        note: 'The live demo is a fictitious store in German, English and Spanish: no sign-up, no real payment, and fictitious customer data. Its admin area is read-only.',
         specsTitle: 'Technical details from the code',
         specs: [
           'client/src/context/: 13 providers (AuthContext, CarritoContext, WishlistContext, ProductosContext …)',
           'client/src/pages/crud/: getSortedRowModel, getFilteredRowModel, getPaginationRowModel, globalFilter',
           'server/middlewares/validateToken.js: authRequired guards private routes; requireRole.js reads the role from MySQL on every request',
           'server/setup.js: creates the 17 tables and adds sample data if the store is empty',
+          'client/src/textos/: dictionaries for German and English; an automated test reports missing translations',
           'Live demo: Vercel Functions and TiDB Cloud (MySQL-compatible) over TLS; the server refuses every change except cart, wishlist and test purchases',
           'Secrets via environment variables (.env.example), never in the repository',
         ],
@@ -1038,7 +1041,7 @@ export const en: Dict = {
         heading: '5. External links',
         paragraphs: [
           'This website contains links to external services (e.g. GitHub, LinkedIn, Netlify). Data is only transferred when you click such a link. The respective providers are responsible for their own data processing.',
-          'The linked store demo (tienda-videojuegos-demo.vercel.app) is run by me, also on Vercel. When you enter it, it sets one strictly necessary session cookie (24 hours). When you enter as a customer, a randomly generated, fictitious visitor and its cart, wishlist and test orders are stored in a TiDB Cloud database (Frankfurt region). A daily clean-up removes all visitors older than 24 hours together with this data. No personal details are needed.',
+          'The linked store demo (tienda-videojuegos-demo.vercel.app) is run by me, also on Vercel. When you enter it, it sets one strictly necessary session cookie (24 hours). When you enter as a customer, a randomly generated, fictitious visitor and its cart, wishlist and test orders are stored in a TiDB Cloud database (Frankfurt region). A daily clean-up removes all visitors older than 24 hours together with this data. If you change the language there, your browser stores the choice in its local storage (localStorage). No personal details are needed.',
         ],
       },
       {

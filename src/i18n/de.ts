@@ -71,8 +71,10 @@ export const de: Dict = {
         period: '11/2024 – 08/2025',
         place: 'UANL, Mexiko, Teamprojekt',
         badge: 'Studienprojekt',
-        margin: 'Der Kauf läuft in einer einzigen Transaktion: Ändern sich Preis oder Bestand, wird nichts gebucht und der Warenkorb bleibt erhalten.',
-        caption: 'Drei Schichten: Client, REST-API und Persistenz.',
+        margin: 'Zwei Kunden können nicht dasselbe letzte Exemplar kaufen: Der Kauf sperrt die Produktzeilen und läuft in einer einzigen Transaktion. Ändern sich Preis oder Bestand, wird nichts gebucht und der Warenkorb bleibt erhalten.',
+        shot: 'shop-de',
+        shotAlt: 'Startseite des fiktiven Videospielshops auf Deutsch mit Suche, Sprachauswahl und drei hervorgehobenen Spielen.',
+        caption: 'Startseite der Live-Demo und die drei Schichten dahinter: Client, REST-API und Persistenz.',
         role: 'Konzeption und Umsetzung einer mehrschichtigen Webanwendung für einen Online-Videospielshop, die das öffentliche Storefront klar von einem geschützten Admin-CRUD-Dashboard trennt.',
         architecture:
           'React-18-Frontend mit 13 unabhängigen State-Providern (Context API, u. a. für Authentifizierung, Warenkorb, Wishlist und Katalog), kombinierter Mehrfachfilterung (Preis min./max., Plattform, Genre, Suche) sowie Admin-Tabellen mit @tanstack/react-table v8 (Spaltensortierung, globaler Filter, Paginierung) und react-hook-form. RESTful Backend in Node.js/Express.js über einen Connection-Pool an MySQL, JWT-Authentifizierung in HTTP-Cookies, Passwort-Hashing mit bcryptjs, serverseitige Schemavalidierung mit Zod für Konto und Kasse sowie Bildspeicherung in Cloudinary. Der simulierte Checkout schreibt Bestellung, Positionen und Versand in einer Transaktion.',
@@ -80,16 +82,17 @@ export const de: Dict = {
           'Datenintegrität in 17 relationalen MySQL-Tabellen: Zod prüft Konto- und Kassendaten in der API, eine Express-Middleware entfernt Leerzeichen am Anfang und Ende aller Textfelder außer Passwörtern. Tests decken Rollen, Rollback und Bestandskonflikte ab und laufen in der CI. Warenkorb und Wishlist werden pro Nutzer in der Datenbank gespeichert.',
         stack: ['React 18', 'Vite', 'Tailwind CSS', 'TanStack Table v8', 'React Hook Form', 'Node.js', 'Express.js', 'MySQL', 'REST API', 'JWT', 'bcryptjs', 'Zod', 'Cloudinary'],
         links: [
-          { kind: 'demo', label: 'Live-Demo', href: REPOS.shopDemo },
+          { kind: 'demo', label: 'Live-Demo', href: REPOS.shopDemo + '?lang=de' },
           { kind: 'repo', label: 'Repository auf GitHub', href: REPOS.shop },
         ],
-        note: 'Die Live-Demo ist ein fiktiver Shop auf Spanisch: ohne Registrierung, ohne echte Zahlung, mit fiktiven Kundendaten. Der Admin-Bereich ist dort schreibgeschützt.',
+        note: 'Die Live-Demo ist ein fiktiver Shop auf Deutsch, Englisch und Spanisch: ohne Registrierung, ohne echte Zahlung, mit fiktiven Kundendaten. Der Admin-Bereich ist dort schreibgeschützt.',
         specsTitle: 'Technische Details aus dem Code',
         specs: [
           'client/src/context/: 13 Provider (AuthContext, CarritoContext, WishlistContext, ProductosContext …)',
           'client/src/pages/crud/: getSortedRowModel, getFilteredRowModel, getPaginationRowModel, globalFilter',
           'server/middlewares/validateToken.js: authRequired schützt private Routen; requireRole.js liest die Rolle bei jeder Anfrage aus MySQL',
           'server/setup.js: legt die 17 Tabellen an und ergänzt Beispieldaten, wenn der Shop leer ist',
+          'client/src/textos/: Wörterbücher für Deutsch und Englisch; ein automatischer Test meldet fehlende Übersetzungen',
           'Live-Demo: Vercel Functions und TiDB Cloud (MySQL-kompatibel), Verbindung per TLS; der Server lehnt alle Änderungen außer Warenkorb, Wishlist und Testkauf ab',
           'Secrets über Umgebungsvariablen (.env.example), nicht im Repository',
         ],
@@ -1041,7 +1044,7 @@ export const de: Dict = {
         heading: '5. Externe Links',
         paragraphs: [
           'Diese Website enthält Links zu externen Angeboten (z. B. GitHub, LinkedIn, Netlify). Daten werden erst übertragen, wenn Sie einen solchen Link anklicken. Für die dortige Datenverarbeitung sind die jeweiligen Anbieter verantwortlich.',
-          'Die verlinkte Shop-Demo (tienda-videojuegos-demo.vercel.app) betreibe ich selbst, ebenfalls bei Vercel. Beim Einstieg setzt sie ein technisch notwendiges Sitzungs-Cookie (24 Stunden). Beim Einstieg als Kunde werden ein zufällig erzeugter, fiktiver Besucher sowie Warenkorb, Wishlist und Testbestellungen in einer Datenbank bei TiDB Cloud (Region Frankfurt) gespeichert. Ein täglicher Löschlauf entfernt alle Besucher, die älter als 24 Stunden sind, samt diesen Daten. Persönliche Angaben sind nicht nötig.',
+          'Die verlinkte Shop-Demo (tienda-videojuegos-demo.vercel.app) betreibe ich selbst, ebenfalls bei Vercel. Beim Einstieg setzt sie ein technisch notwendiges Sitzungs-Cookie (24 Stunden). Beim Einstieg als Kunde werden ein zufällig erzeugter, fiktiver Besucher sowie Warenkorb, Wishlist und Testbestellungen in einer Datenbank bei TiDB Cloud (Region Frankfurt) gespeichert. Ein täglicher Löschlauf entfernt alle Besucher, die älter als 24 Stunden sind, samt diesen Daten. Wenn Sie dort die Sprache wechseln, speichert Ihr Browser die Auswahl im lokalen Speicher (localStorage). Persönliche Angaben sind nicht nötig.',
         ],
       },
       {

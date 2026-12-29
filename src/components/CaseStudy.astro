@@ -20,7 +20,7 @@ const Diagram = c.diagram && { shop: ShopDiagram, tud: TudDiagram, soc: SocDiagr
   <h3 id={`case-${c.id}`}>{c.title}</h3>
 
   <div>
-    <figure>
+    <figure class:list={{ both: c.shot && Diagram }}>
       {c.shot && <Shot id={c.shot} alt={c.shotAlt ?? ''} sizes="(min-width: 1240px) 744px, (min-width: 900px) 62vw, 92vw" />}
       {Diagram && <Diagram title={c.diagramTitle ?? ''} desc={c.diagramDesc ?? ''} labels={c.diagramLabels ?? {}} />}
       <figcaption>{figure}: {c.caption}</figcaption>
@@ -57,6 +57,11 @@ const Diagram = c.diagram && { shop: ShopDiagram, tud: TudDiagram, soc: SocDiagr
     grid-column: 1 / -1;
     max-width: 24em;
     margin-bottom: 1.4rem;
+  }
+
+  .both > :global(picture) {
+    display: block;
+    margin-bottom: 1.75rem;
   }
 
   .text {

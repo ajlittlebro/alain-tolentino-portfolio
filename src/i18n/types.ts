@@ -10,7 +10,7 @@ export interface ProjectLink {
 export type DiagramId = 'shop' | 'tud' | 'soc' | 'qa';
 
 /** Screenshot keys, see src/components/Shot.astro. */
-export type ShotId = 'ajschool' | 'wme' | 'boardgame' | 'sustainability';
+export type ShotId = 'ajschool' | 'shop-de' | 'shop-en' | 'wme' | 'boardgame' | 'sustainability';
 
 /** Section anchors – language specific, mapped 1:1 for the language switch. */
 export type SectionKey = 'projects' | 'about' | 'journey' | 'stack' | 'contact';
