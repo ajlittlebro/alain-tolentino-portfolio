@@ -47,3 +47,15 @@ for (const { path, demos, estimate, verified } of PAGES) {
     });
   });
 }
+
+for (const { path, team, others } of [
+  { path: '/berichte/qa-liste/', team: /Fünferteam/, others: /Tests und die Reparatur stammen von anderen Teammitgliedern/ },
+  { path: '/en/reports/qa-list/', team: /team of five/, others: /tests and the repair were written by other team members/ },
+]) {
+  test(`the linked list report says who did what ${path}`, async ({ page }) => {
+    await page.goto(path);
+    await expect(page.locator('main')).toContainText(team);
+    await expect(page.locator('main')).toContainText(others);
+    await expect(page.locator('main')).not.toContainText(/meine Reparatur|my repair\b/i);
+  });
+}

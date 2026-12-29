@@ -162,15 +162,15 @@ export const en: Dict = {
         id: 'qa',
         title: 'Quality assurance: unit testing, coverage, static analysis & API verification',
         period: '2025 – 2026',
-        place: 'TU Dresden & UANL',
+        place: 'TU Dresden & UANL, Team projects',
         badge: 'Academic project',
-        margin: 'All 9 tests pass, and every line and branch of the list is covered.',
+        margin: 'Result of a team of five: all 9 tests pass, and every line and branch of the list is covered.',
         caption: 'Test volume, drawn to scale, and the quality chain in the Maven project.',
-        role: 'Two complementary pieces of work on software quality: finding and fixing the defects of a broken data structure at TU Dresden, and the systematic verification of a mobile application with its own REST API at UANL.',
+        role: 'Two team projects on software quality. At TU Dresden, in a team of five, I set up the quality checks for the repair of a broken data structure. At UANL, the work was the systematic verification of a mobile application with its own REST API.',
         architecture:
-          'At TU Dresden (Softwaretechnologie II), a provided, faulty linked list in Java, repaired using Maven and a four-stage quality chain: JUnit Jupiter for unit tests, AssertJ for readable assertions, JaCoCo for code coverage and SpotBugs for static defect analysis. At UANL (Software Verification and Validation), test design and execution for an Android application with its own REST API, verified with Postman.',
+          'At TU Dresden (Softwaretechnologie II), the team repaired a provided, faulty linked list in Java. My part was the quality chain in Maven with compiler warnings, JaCoCo for code coverage and SpotBugs for static defect analysis, plus the README. The unit tests with JUnit Jupiter and AssertJ and the repair were written by other team members. At UANL (Software Verification and Validation), test design and execution for an Android application with its own REST API, verified with Postman.',
         outcome:
-          'More test code than implementation: 107 lines of tests against 81 lines of production code, a ratio of roughly 1.3 to 1. All 9 tests pass; JaCoCo reports 100% line and branch coverage for the list. For the mobile application, the deliverables included a technical manual and a user manual alongside the test cases.',
+          'The team wrote more test code than implementation: 107 lines of tests against 81 lines of production code. All 9 tests pass; JaCoCo reports 100% line and branch coverage for the list. I later added a mutation test and the test report. For the mobile application, the deliverables included a technical manual and a user manual alongside the test cases.',
         stack: ['Java', 'Maven', 'JUnit Jupiter', 'AssertJ', 'JaCoCo', 'SpotBugs', 'Playwright', 'Postman', 'REST API', 'Android'],
         links: [
           { kind: 'demo', label: 'Test report: linked list', href: '/en/reports/qa-list/' },
@@ -1006,7 +1006,7 @@ export const en: Dict = {
     summary: 'The class as handed out failed on the very first insert. Three defects were behind it, and the first one hid another. After the repair all nine tests pass. The price: on long lists, inserting is much slower than it needs to be.',
     facts: [
       { term: 'Item under test', value: 'one class with an iterator, 81 lines after the repair' },
-      { term: 'Origin', value: 'exercise in Softwaretechnologie II, TU Dresden' },
+      { term: 'Origin', value: 'exercise in a team of five, Softwaretechnologie II, TU Dresden' },
       { term: 'Measured again', value: '28 December 2026' },
       { term: 'Result', value: '9 of 9 tests passed, 1 of 9 before' },
     ],
@@ -1016,7 +1016,8 @@ export const en: Dict = {
         heading: 'Subject and scope',
         paragraphs: [
           'The task was to examine and repair a list class that was faulty on purpose. This was debugging someone else’s code, not test-driven development from scratch.',
-          'The class is teaching material of TU Dresden. This report therefore only describes how it behaves and shows no source code. The tests, the repair and the measurements are my work.',
+          'The class is teaching material of TU Dresden. This report therefore only describes how it behaves and shows no source code.',
+          'Five of us worked on the exercise. I set up the quality checks: Maven with compiler warnings, JaCoCo and SpotBugs, plus the README. The nine tests and the repair were written by other team members. I added the mutation test, the new measurements and this report later.',
         ],
       },
       defects: { heading: 'Defects found', paragraphs: [] },
@@ -1037,7 +1038,7 @@ export const en: Dict = {
       cost: {
         heading: 'What the repair costs',
         paragraphs: [
-          'The class as given kept track of its last element. My repair does without that and walks from start to end on every insert. That is simpler and correct, but slow: with twice as many elements, building the list takes about four times as long.',
+          'The class as given kept track of its last element. The repair does without that and walks from start to end on every insert. That is simpler and correct, but slow: with twice as many elements, building the list takes about four times as long.',
           'For comparison I measured a second version that keeps the last element. For short lists the difference does not matter. In a code review today I would ask for that second version.',
         ],
       },

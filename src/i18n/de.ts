@@ -162,15 +162,15 @@ export const de: Dict = {
         id: 'qa',
         title: 'Qualitätssicherung: Unit-Tests, Coverage, statische Analyse & API-Verifikation',
         period: '2025 – 2026',
-        place: 'TU Dresden & UANL',
+        place: 'TU Dresden & UANL, Teamprojekte',
         badge: 'Studienprojekt',
-        margin: 'Alle 9 Tests bestehen, jede Zeile und jeder Zweig der Liste ist abgedeckt.',
+        margin: 'Ergebnis im Fünferteam: Alle 9 Tests bestehen, jede Zeile und jeder Zweig der Liste ist abgedeckt.',
         caption: 'Testumfang, maßstäblich, und Prüfkette im Maven-Projekt.',
-        role: 'Zwei aufeinander aufbauende Arbeiten zur Softwarequalität: die Fehlersuche und Reparatur einer defekten Datenstruktur an der TU Dresden und die systematische Verifikation einer mobilen Anwendung samt eigener REST-API an der UANL.',
+        role: 'Zwei Teamarbeiten zur Softwarequalität. An der TU Dresden habe ich in einem Fünferteam die Qualitätsprüfung für die Reparatur einer defekten Datenstruktur eingerichtet. An der UANL ging es um die systematische Verifikation einer mobilen Anwendung samt eigener REST-API.',
         architecture:
-          'An der TU Dresden (Softwaretechnologie II) eine vorgegebene, fehlerhafte verkettete Liste in Java, repariert mit Maven und vierstufiger Qualitätskette: JUnit Jupiter für Unit-Tests, AssertJ für lesbare Assertions, JaCoCo für Code-Coverage und SpotBugs für statische Fehleranalyse. An der UANL (Verifikation und Validierung von Software) Testentwurf und -durchführung für eine Android-Anwendung mit eigener REST-API, verifiziert mit Postman.',
+          'An der TU Dresden (Softwaretechnologie II) reparierte das Team eine vorgegebene, fehlerhafte verkettete Liste in Java. Mein Teil war die Prüfkette in Maven mit Compiler-Warnungen, JaCoCo für Code-Coverage und SpotBugs für statische Fehleranalyse, dazu das README. Die Unit-Tests mit JUnit Jupiter und AssertJ und die Reparatur stammen von anderen Teammitgliedern. An der UANL (Verifikation und Validierung von Software) Testentwurf und -durchführung für eine Android-Anwendung mit eigener REST-API, verifiziert mit Postman.',
         outcome:
-          'Mehr Testcode als Implementierung: 107 Zeilen Tests auf 81 Zeilen Produktivcode, also ein Verhältnis von rund 1,3 zu 1. Alle 9 Tests bestehen; JaCoCo misst für die Liste 100 % Zeilen- und Zweigabdeckung. Für die mobile Anwendung entstanden neben den Testfällen ein Technisches Handbuch und ein Benutzerhandbuch.',
+          'Das Team schrieb mehr Testcode als Implementierung: 107 Zeilen Tests auf 81 Zeilen Produktivcode. Alle 9 Tests bestehen; JaCoCo misst für die Liste 100 % Zeilen- und Zweigabdeckung. Später habe ich einen Mutationstest und den Prüfbericht ergänzt. Für die mobile Anwendung entstanden neben den Testfällen ein Technisches Handbuch und ein Benutzerhandbuch.',
         stack: ['Java', 'Maven', 'JUnit Jupiter', 'AssertJ', 'JaCoCo', 'SpotBugs', 'Playwright', 'Postman', 'REST-API', 'Android'],
         links: [
           { kind: 'demo', label: 'Prüfbericht: verkettete Liste', href: '/berichte/qa-liste/' },
@@ -1009,7 +1009,7 @@ export const de: Dict = {
     summary: 'Die vorgegebene Klasse brach schon beim ersten Einfügen ab. Dahinter steckten drei Defekte, von denen der erste einen anderen verdeckte. Nach der Reparatur bestehen alle neun Tests. Der Preis dafür: Das Einfügen ist bei langen Listen deutlich langsamer, als es sein müsste.',
     facts: [
       { term: 'Prüfgegenstand', value: 'eine Klasse mit Iterator, 81 Zeilen nach der Reparatur' },
-      { term: 'Herkunft', value: 'Übung zu Softwaretechnologie II, TU Dresden' },
+      { term: 'Herkunft', value: 'Übung im Fünferteam, Softwaretechnologie II, TU Dresden' },
       { term: 'Nachgemessen', value: '28.12.2026' },
       { term: 'Ergebnis', value: '9 von 9 Tests bestanden, vorher 1 von 9' },
     ],
@@ -1019,7 +1019,8 @@ export const de: Dict = {
         heading: 'Gegenstand und Abgrenzung',
         paragraphs: [
           'Aufgabe war, eine absichtlich fehlerhafte Listenklasse zu untersuchen und zu reparieren. Es handelt sich also um Fehlersuche an fremdem Code, nicht um eine testgetriebene Neuentwicklung.',
-          'Die Klasse gehört zum Lehrmaterial der TU Dresden. Dieser Bericht beschreibt deshalb nur ihr Verhalten und zeigt keinen Quelltext. Die Tests, die Reparatur und die Messungen sind meine Arbeit.',
+          'Die Klasse gehört zum Lehrmaterial der TU Dresden. Dieser Bericht beschreibt deshalb nur ihr Verhalten und zeigt keinen Quelltext.',
+          'Die Übung haben wir zu fünft bearbeitet. Ich habe die Qualitätsprüfung eingerichtet: Maven mit Compiler-Warnungen, JaCoCo und SpotBugs, dazu das README. Die neun Tests und die Reparatur stammen von anderen Teammitgliedern. Den Mutationstest, die Nachmessungen und diesen Bericht habe ich später ergänzt.',
         ],
       },
       defects: { heading: 'Gefundene Defekte', paragraphs: [] },
@@ -1040,7 +1041,7 @@ export const de: Dict = {
       cost: {
         heading: 'Was die Reparatur kostet',
         paragraphs: [
-          'Die Vorgabe merkte sich das letzte Element. Meine Reparatur verzichtet darauf und läuft bei jedem Einfügen vom Anfang bis zum Ende. Das ist einfacher und richtig, aber langsam: Bei doppelt so vielen Elementen dauert der Aufbau etwa viermal so lange.',
+          'Die Vorgabe merkte sich das letzte Element. Die Reparatur verzichtet darauf und läuft bei jedem Einfügen vom Anfang bis zum Ende. Das ist einfacher und richtig, aber langsam: Bei doppelt so vielen Elementen dauert der Aufbau etwa viermal so lange.',
           'Zum Vergleich habe ich eine zweite Fassung gemessen, die das letzte Element behält. Für kurze Listen ist der Unterschied egal. In einer Codeprüfung würde ich heute diese zweite Fassung verlangen.',
         ],
       },
