@@ -1,6 +1,6 @@
 {
  "wazuh": "4.12.0",
- "tested": 63,
+ "tested": 68,
  "wrong": 0,
  "hits": {
   "original": [],
@@ -920,6 +920,91 @@
     "win.eventdata.image": "C:\\Windows\\System32\\net.exe",
     "win.eventdata.originalFileName": "net.exe",
     "win.eventdata.commandLine": "net use Z: \\\\FS01\\share",
+    "win.eventdata.user": "MEDCARE\\t.demo",
+    "win.eventdata.parentImage": "C:\\Windows\\System32\\cmd.exe"
+   }
+  }
+ ],
+ "steps": [
+  [
+   "nmap",
+   "scan-renamed"
+  ],
+  [
+   "net-domain",
+   "group-powershell"
+  ],
+  [
+   "mimikatz",
+   "tool-rebuilt"
+  ],
+  [
+   "psexec-remote",
+   "ps-remoting"
+  ],
+  [
+   "records-copy",
+   "records-user"
+  ],
+  [
+   "shadow-delete",
+   "shadow-wmic"
+  ]
+ ],
+ "other": [
+  {
+   "id": "scan-renamed",
+   "source": "sysmon1",
+   "fields": {
+    "win.eventdata.image": "C:\\Tools\\netdiag.exe",
+    "win.eventdata.originalFileName": "nmap.exe",
+    "win.eventdata.commandLine": "netdiag.exe -sS 10.20.0.0/24",
+    "win.eventdata.user": "MEDCARE\\t.demo",
+    "win.eventdata.parentImage": "C:\\Windows\\System32\\cmd.exe"
+   }
+  },
+  {
+   "id": "group-powershell",
+   "source": "sysmon1",
+   "fields": {
+    "win.eventdata.image": "C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe",
+    "win.eventdata.originalFileName": "PowerShell.EXE",
+    "win.eventdata.commandLine": "powershell.exe Get-ADGroupMember \"Domain Admins\"",
+    "win.eventdata.user": "MEDCARE\\t.demo",
+    "win.eventdata.parentImage": "C:\\Windows\\System32\\cmd.exe"
+   }
+  },
+  {
+   "id": "tool-rebuilt",
+   "source": "sysmon1",
+   "fields": {
+    "win.eventdata.image": "C:\\Users\\t.demo\\Downloads\\update.exe",
+    "win.eventdata.originalFileName": "update.exe",
+    "win.eventdata.commandLine": "update.exe",
+    "win.eventdata.user": "MEDCARE\\t.demo",
+    "win.eventdata.parentImage": "C:\\Windows\\System32\\cmd.exe"
+   }
+  },
+  {
+   "id": "records-user",
+   "source": "security4663",
+   "fields": {
+    "win.eventdata.subjectUserName": "t.demo",
+    "win.eventdata.subjectDomainName": "MEDCARE",
+    "win.eventdata.objectType": "File",
+    "win.eventdata.objectName": "D:\\Data\\medical_records\\2025\\case-0417.pdf",
+    "win.eventdata.accessList": "%%4416",
+    "win.eventdata.accessMask": "0x1",
+    "win.eventdata.processName": "C:\\Program Files\\MedCare\\MedCareApp.exe"
+   }
+  },
+  {
+   "id": "shadow-wmic",
+   "source": "sysmon1",
+   "fields": {
+    "win.eventdata.image": "C:\\Windows\\System32\\wbem\\WMIC.exe",
+    "win.eventdata.originalFileName": "wmic.exe",
+    "win.eventdata.commandLine": "wmic.exe shadowcopy delete",
     "win.eventdata.user": "MEDCARE\\t.demo",
     "win.eventdata.parentImage": "C:\\Windows\\System32\\cmd.exe"
    }

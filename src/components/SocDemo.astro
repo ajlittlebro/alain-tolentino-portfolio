@@ -15,10 +15,10 @@ const other: Lang = lang === 'de' ? 'en' : 'de';
 const fill = (text: string) => text.replace('{events}', `${data.tested}`).replace('{wazuh}', data.wazuh);
 
 const names = Object.fromEntries(Object.entries(t.rules.items).map(([id, r]) => [id, r.name]));
-const labels = { names, count: t.count, sources: t.sources, verdict: t.verdict, condition: t.condition, chain: t.chain };
+const labels = { names, incident: t.incident, count: t.count, sources: t.sources, verdict: t.verdict, condition: t.condition, chain: t.chain };
 const versions = (['original', 'renumbered', 'corrected'] as const).map((key) => {
   const hits: number[] = data.hits[key];
-  return { key, label: t.versions[key], hits };
+  return { key, ...t.versions[key], hits };
 });
 ---
 
@@ -36,8 +36,9 @@ const versions = (['original', 'renumbered', 'corrected'] as const).map((key) =>
     </div>
 
     <div class="console needs-js" data-console data-labels={JSON.stringify(labels)}>
+      <p class="origin">{t.simulation}</p>
       <div class="bar">
-        <p>{t.simulation}</p>
+        <p data-summary></p>
         <fieldset>
           <legend>{t.ruleset.legend}</legend>
           <label><input type="radio" name="ruleset" value="original" /> {t.ruleset.original}</label>
@@ -45,8 +46,49 @@ const versions = (['original', 'renumbered', 'corrected'] as const).map((key) =>
         </fieldset>
       </div>
 
+      <section class="incident" aria-labelledby="incident">
+        <h2 id="incident" class="sr-only">{t.incident.title}</h2>
+        <div class="lanes">
+          <p aria-hidden="true">{t.incident.lanes.attacker}</p>
+          <p aria-hidden="true">{t.incident.lanes.soc}</p>
+          <ol>
+            {t.incident.steps.map((s, i) => (
+              <li>
+                <button type="button" data-step aria-pressed={i === 0 ? 'true' : 'false'}>
+                  <span class="move"><b>{i + 1}</b> <span class="wide">{s.name}</span></span>
+                  <span class="seen" data-seen></span>
+                </button>
+              </li>
+            ))}
+          </ol>
+        </div>
+        <div class="step">
+          <div class="move-detail">
+            <p class="tactic" data-tactic></p>
+            <h3 data-title></h3>
+            <fieldset data-ways>
+              <legend>{t.incident.way}</legend>
+              {[0, 1].map((w) => <label><input type="radio" name="way" value={w} checked={w === 0} /> <span data-way></span></label>)}
+            </fieldset>
+          </div>
+          <section class="verdict" data-answer></section>
+          <p class="turns">
+            <button type="button" data-next>{t.incident.next}</button>
+            <button type="button" data-dodge>{t.incident.dodge}</button>
+          </p>
+          <section class="entry" aria-labelledby="entry">
+            <h3 id="entry">{t.incident.entry}</h3>
+            <p data-origin></p>
+            <dl data-entry></dl>
+          </section>
+        </div>
+      </section>
+
+      <details class="explorer">
+      <summary><h2>{t.explorer.title}</h2> <span>{t.explorer.hint}</span></summary>
+      <div class="bench">
       <section class="log" aria-labelledby="log">
-        <h2 id="log">{t.list}</h2>
+        <h3 id="log">{t.list}</h3>
         <p data-count></p>
         <ul>
           {data.events.map((e, i) => (
@@ -63,7 +105,7 @@ const versions = (['original', 'renumbered', 'corrected'] as const).map((key) =>
 
       <div class="detail" data-detail>
         <section class="event" aria-labelledby="event">
-          <h2 id="event" tabindex="-1">{t.event}</h2>
+          <h3 id="event" tabindex="-1">{t.event}</h3>
           <p data-source></p>
           <div class="fields" data-fields></div>
           <p class="hint">{t.editHint}</p>
@@ -72,11 +114,13 @@ const versions = (['original', 'renumbered', 'corrected'] as const).map((key) =>
         <div class="result">
           <section class="verdict" data-verdict></section>
           <section class="chain">
-            <h2>{t.chain.title}</h2>
+            <h3>{t.chain.title}</h3>
             <div data-chain></div>
           </section>
         </div>
       </div>
+      </div>
+      </details>
       <p class="sr-only" role="status" data-status></p>
     </div>
 
@@ -89,7 +133,8 @@ const versions = (['original', 'renumbered', 'corrected'] as const).map((key) =>
         {versions.map((v) => (
           <div>
             <dt>{v.label}</dt>
-            <dd>
+            <dd class="why">{v.why}</dd>
+            <dd class="score">
               <b>{v.hits.length} / {data.rules.length}</b>
               {v.hits.length > 0 && <em class="sr-only">{t.versions.hit}: {v.hits.join(', ')}</em>}
               <span aria-hidden="true">{data.rules.map((r) => <i class={v.hits.includes(r.id) ? 'hit' : ''} title={`${r.id}: ${v.hits.includes(r.id) ? t.versions.hit : t.versions.miss}`} />)}</span>
@@ -109,13 +154,12 @@ const versions = (['original', 'renumbered', 'corrected'] as const).map((key) =>
           const text = t.rules.items[r.id];
           return (
             <li>
-              <h3><span>{r.id}</span> {text.name}</h3>
-              <dl>
-                <div><dt>{t.rules.before}</dt><dd>{text.before}</dd></div>
-                <div><dt>{t.rules.now}</dt><dd>{text.now}</dd></div>
-              </dl>
               <details>
-                <summary>{t.rules.show.replace('{id}', `${r.id}`)}</summary>
+                <summary><h3><span>{r.id}</span> {text.name}</h3></summary>
+                <dl>
+                  <div><dt>{t.rules.before}</dt><dd>{text.before}</dd></div>
+                  <div><dt>{t.rules.now}</dt><dd>{text.now}</dd></div>
+                </dl>
                 <div>
                   <figure><figcaption>{t.rules.before}</figcaption><pre lang="en"><code>{data.original[i].xml}</code></pre></figure>
                   <figure><figcaption>{t.rules.now}</figcaption><pre lang="en"><code>{r.xml}</code></pre></figure>

@@ -8,8 +8,8 @@ const data = read('../src/assets/soc/soc.json');
 const checks: { id: string; source: string; fields: Record<string, string>; original: number | null; corrected: number | null }[] = read('./soc-checks.json');
 
 const PAGES = [
-  { path: '/demos/soc-regeln/', fires: (id: number) => `Regel ${id} schlägt an`, none: 'Keine Regel schlägt an', original: '2025', reset: 'Werte zurücksetzen' },
-  { path: '/en/demos/soc-rules/', fires: (id: number) => `Rule ${id} fires`, none: 'No rule fires', original: '2025', reset: 'Reset values' },
+  { path: '/demos/soc-regeln/', fires: (id: number) => `Regel ${id} schlägt an`, none: 'Keine Regel schlägt an', original: '2025', reset: 'Werte zurücksetzen', explorer: 'Einzelne Ereignisse prüfen', next: 'Nächster Schritt', dodge: 'Überall ausweichen', restore: 'Ursprünglicher Angriff' },
+  { path: '/en/demos/soc-rules/', fires: (id: number) => `Rule ${id} fires`, none: 'No rule fires', original: '2025', reset: 'Reset values', explorer: 'Check single events', next: 'Next step', dodge: 'Dodge at every step', restore: 'Original attack' },
 ];
 
 test('the evaluation in the browser agrees with the real Wazuh engine', () => {
@@ -20,12 +20,62 @@ test('the evaluation in the browser agrees with the real Wazuh engine', () => {
   }
 });
 
-const verdict = (page: Page) => page.locator('[data-verdict] h2');
+const verdict = (page: Page) => page.locator('[data-verdict] h3');
+/** The single events are folded away below the incident. */
+const openEvents = async (page: Page, t: { path: string; explorer: string }) => {
+  await page.goto(t.path, { waitUntil: 'networkidle' });
+  await page.getByRole('heading', { name: t.explorer }).click();
+};
+const answer = (id: string) => checks.find((c) => c.id === id)!;
 
 for (const t of PAGES) {
   test.describe(`SOC demo ${t.path}`, () => {
-    test('every listed event shows the result of the real engine', async ({ page }) => {
+    test('every step and both ways of the attacker show the result of the real engine', async ({ page }) => {
       await page.goto(t.path);
+      const steps = page.locator('[data-step]');
+      const shown = page.locator('[data-answer] h3');
+      await expect(steps).toHaveCount(data.steps.length);
+      for (const [i, ways] of data.steps.entries()) {
+        await steps.nth(i).click();
+        for (const [w, id] of ways.entries()) {
+          await page.locator('[name="way"]').nth(w).check();
+          const expected = answer(id).corrected;
+          await expect(shown).toHaveText(expected ? t.fires(expected) : t.none);
+          await expect(steps.nth(i).locator('[data-seen]')).toContainText(expected ? `${expected}` : /keine Meldung|no alert/);
+        }
+      }
+    });
+
+    test('the summary counts the alerts of the attack, the dodged attack and the rules of 2025', async ({ page }) => {
+      await page.goto(t.path);
+      const summary = page.locator('[data-summary]');
+      const count = (way: number) => data.steps.filter((ids: string[]) => answer(ids[way]).corrected).length;
+      await expect(summary).toHaveText(new RegExp(`^${count(0)} .* 6 .*1.* 15\\.$`));
+      await page.getByRole('button', { name: t.dodge }).click();
+      await expect(summary).toHaveText(new RegExp(`^${count(1)} .* 6 .*2.* 15\\.$`));
+      await page.getByRole('radio', { name: t.original }).check();
+      await expect(summary).toHaveText(/^0 /);
+      await expect(page.locator('.seen.silent')).toHaveCount(6);
+      await page.getByRole('button', { name: t.restore }).click();
+      await expect(summary).toHaveText(/^0 /);
+      await page.getByRole('radio', { name: t.original }).focus();
+      await page.keyboard.press('ArrowRight');
+      await expect(summary).toHaveText(new RegExp(`^${count(0)} `));
+    });
+
+    test('the next button walks through the attack and starts over', async ({ page }) => {
+      await page.goto(t.path);
+      const next = page.locator('[data-next]');
+      await expect(next).toHaveText(t.next);
+      for (const i of [1, 2, 3, 4, 5, 0]) {
+        await next.press('Enter');
+        await expect(page.locator('[data-step]').nth(i)).toHaveAttribute('aria-pressed', 'true');
+      }
+      await expect(next).toBeFocused();
+    });
+
+    test('every listed event shows the result of the real engine', async ({ page }) => {
+      await openEvents(page, t);
       const events = page.locator('[data-event]');
       await expect(events).toHaveCount(data.events.length);
       for (const [i, { id }] of data.events.entries()) {
@@ -39,7 +89,7 @@ for (const t of PAGES) {
 
     test('an edited value is checked at once, marked, and can be reset', async ({ page }) => {
       const requests: string[] = [];
-      await page.goto(t.path, { waitUntil: 'networkidle' });
+      await openEvents(page, t);
       page.on('request', (r) => requests.push(r.url()));
       await page.locator('[data-event]').nth(data.events.findIndex((e: { id: string }) => e.id === 'service-query')).click();
       const reset = page.getByRole('button', { name: t.reset });
@@ -62,16 +112,16 @@ for (const t of PAGES) {
     });
 
     test('the first version of the rules detects nothing', async ({ page }) => {
-      await page.goto(t.path);
+      await openEvents(page, t);
       await page.getByRole('radio', { name: t.original }).check();
       await expect(page.locator('[data-count]')).toContainText('0');
       await expect(page.locator('[data-tag]')).toHaveText(data.events.map(() => '–'));
       await expect(verdict(page)).toHaveText(t.none);
-      await expect(page.getByRole('status')).toContainText('23');
+      await expect(page.getByRole('status')).toContainText(t.none);
     });
 
     test('works with the keyboard and brings the result into view', async ({ page }) => {
-      await page.goto(t.path);
+      await openEvents(page, t);
       await page.locator('[data-event]').nth(1).focus();
       await page.keyboard.press('Enter');
       await expect(verdict(page)).toHaveText(t.fires(100011));
@@ -87,7 +137,7 @@ for (const t of PAGES) {
     test('fits narrow and wide screens, also with long values', async ({ page }) => {
       for (const width of [320, 375, 768, 1024, 1440]) {
         await page.setViewportSize({ width, height: 800 });
-        await page.goto(t.path);
+        await openEvents(page, t);
         await page.getByLabel('commandLine').fill('x'.repeat(400));
         expect(await page.evaluate(() => document.documentElement.scrollWidth), `${width} px`).toBeLessThanOrEqual(width);
       }
@@ -100,7 +150,7 @@ for (const t of PAGES) {
       await page.goto(t.path);
       await expect(page.locator('[data-console]')).toBeHidden();
       await expect(page.locator('.noscript')).toBeVisible();
-      await page.locator('summary').first().click();
+      await page.locator('.rules summary').first().click();
       await expect(page.locator('pre').first()).toContainText('<if_sid>657</if_sid>');
     });
   });

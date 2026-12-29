@@ -177,6 +177,26 @@ export interface Dict {
     lead: string;
     noScript: string;
     ruleset: Record<'legend' | 'original' | 'corrected', string>;
+    incident: {
+      title: string;
+      lanes: Record<'attacker' | 'soc', string>;
+      step: string;
+      way: string;
+      entry: string;
+      next: string;
+      again: string;
+      silent: string;
+      rule: string;
+      missed: string;
+      summary: string;
+      first: string;
+      never: string;
+      dodge: string;
+      restore: string;
+      /** In the order of data.steps; the two ways in the order of the events there. */
+      steps: { name: string; title: string; tactic: string; ways: { label: string; technique: string; why: string }[] }[];
+    };
+    explorer: { title: string; hint: string };
     list: string;
     count: string;
     events: Record<string, string>;
@@ -186,9 +206,9 @@ export interface Dict {
     reset: string;
     verdict: Record<'fires' | 'none' | 'level' | 'medium' | 'high' | 'critical' | 'original' | 'closest' | 'nothingClose', string>;
     condition: Record<'met' | 'unmet' | 'exception' | 'exceptionUnmet' | 'parent' | 'empty', string>;
-    chain: Record<'title' | 'none' | 'wazuh' | 'shuffle' | 'file' | 'noFile' | 'thehive' | 'caseTitle' | 'severity' | 'tags', string>;
-    versions: Record<'title' | 'text' | 'original' | 'renumbered' | 'corrected' | 'hit' | 'miss', string>;
-    rules: { title: string; text: string; before: string; now: string; show: string; items: Record<string, { name: string; before: string; now: string }> };
+    chain: Record<'title' | 'none' | 'wazuh' | 'shuffle' | 'file' | 'noFile' | 'thehive' | 'caseTitle' | 'severity' | 'tags' | 'renamed', string>;
+    versions: Record<'title' | 'text' | 'hit' | 'miss', string> & Record<'original' | 'renumbered' | 'corrected', { label: string; why: string }>;
+    rules: { title: string; text: string; before: string; now: string; items: Record<string, { name: string; before: string; now: string }> };
     sections: { heading: string; paragraphs: string[] }[];
     privacyLink: string;
     meta: { term: string; value: string }[];

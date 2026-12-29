@@ -1,4 +1,4 @@
-// Evaluates the 14 Wazuh rules of the demo the way wazuh-analysisd does. tests/soc.spec.ts compares both.
+// Evaluates the 14 Wazuh rules of the demo the way wazuh-analysisd does. tests/soc-demo.spec.ts compares both.
 
 /**
  * @typedef {{ field: string, pattern: string, negate?: boolean }} Condition
@@ -81,7 +81,7 @@ function reaches(parent, event) {
 /**
  * The first matching rule wins; higher levels are tried first, equal levels in the order of the file.
  * @param {{ parents: Record<string, Parent> }} data @param {Rule[]} rules @param {Event} event
- * @returns {{ fired?: Attempt, closest?: Attempt }}
+ * @returns {{ fired?: Attempt, closest?: Attempt, attempts: Attempt[] }} attempts: every rule the event got to
  */
 export function evaluate(data, rules, event) {
   const attempts = [...rules]
@@ -92,11 +92,11 @@ export function evaluate(data, rules, event) {
       return { rule, checks, ok: checks.every((c) => c.ok) };
     });
   const fired = attempts.find((a) => a.ok);
-  if (fired) return { fired };
+  if (fired) return { fired, attempts };
   // An exception that does not apply is no sign of a match.
   const hits = (/** @type {Attempt} */ a) => a.checks.filter((c) => c.ok && !c.negate && c.field !== 'win.system.eventID').length;
   const closest = attempts.filter(hits).sort((a, b) => hits(b) - hits(a))[0];
-  return { closest };
+  return { closest, attempts };
 }
 
 /** Fills in the values of an event; without brackets around the name Wazuh leaves the text alone. @param {Rule} rule @param {Event} event */

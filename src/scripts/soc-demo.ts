@@ -16,6 +16,14 @@ const buttons = [...app.querySelectorAll<HTMLButtonElement>('[data-event]')];
 let current = events[0];
 let corrected = true;
 
+/** The two ways of every step of the incident. */
+const listed = [...data.events, ...data.other] as unknown as Event[];
+const ways = data.steps.map((ids) => ids.map((id) => listed.find((e) => e.id === id)!));
+const chosen = ways.map(() => 0);
+const stepButtons = [...app.querySelectorAll<HTMLButtonElement>('[data-step]')];
+const wayInputs = [...app.querySelectorAll<HTMLInputElement>('[name="way"]')];
+let step = 0;
+
 const run = (event: Event) => evaluate(data as never, (corrected ? data.rules : data.original) as never, event);
 
 function el(tag: string, className = '', ...children: (string | Node)[]) {
@@ -39,6 +47,9 @@ function marked(check: Check) {
 
 const short = (field: string) => field.replace(/^win\.(eventdata|system)\./, '');
 
+/** Wazuh 4.12 only knows the old number, so the rule keeps it. */
+const RENAMED: Record<string, string> = { 'T1562.001': 'T1685' };
+
 /** One line per condition: field, value with the match, expression, result. */
 function evidence(attempt: Attempt) {
   return el(
@@ -57,6 +68,62 @@ function evidence(attempt: Attempt) {
   );
 }
 
+/** The upper part of a verdict: rule, level and what the rule is for. */
+function heading({ rule }: Attempt, tag = 'h3') {
+  const level = severity(rule.level);
+  return [
+    el(tag, '', fill(t.verdict.fires, { id: rule.id })),
+    el('p', `severity ${level}`, fill(t.verdict.level, { level: rule.level, severity: t.verdict[level] })),
+    el('p', 'about', t.names[rule.id]),
+  ];
+}
+
+function showIncident() {
+  const results = ways.map((pair, i) => run(pair[chosen[i]]).fired);
+  const hits = results.filter((r) => r !== undefined);
+  stepButtons.forEach((button, i) => {
+    const fired = results[i];
+    const seen = button.querySelector<HTMLElement>('[data-seen]')!;
+    seen.className = fired ? `seen ${severity(fired.rule.level)}` : 'seen silent';
+    seen.replaceChildren(
+      ...(fired
+        ? [el('b', '', fill(t.incident.rule, { id: fired.rule.id })), ' ', el('span', '', fill(t.verdict.level, { level: fired.rule.level, severity: t.verdict[severity(fired.rule.level)] }))]
+        : [t.incident.silent]),
+    );
+    button.setAttribute('aria-pressed', `${i === step}`);
+  });
+  const summary = fill(t.incident.summary, { hits: hits.length, total: ways.length });
+  const first = hits.length ? fill(t.incident.first, { n: results.findIndex((r) => r) + 1, level: Math.max(...hits.map((h) => h.rule.level)) }) : t.incident.never;
+  $('summary').replaceChildren(el('b', '', summary), ` ${first}`);
+
+  const text = t.incident.steps[step];
+  const way = chosen[step];
+  const event = ways[step][way];
+  const fired = results[step];
+  $('tactic').textContent = `${fill(t.incident.step, { n: step + 1 })} · ${text.tactic}, ${text.ways[way].technique}`;
+  $('title').textContent = text.title;
+  wayInputs.forEach((input, i) => {
+    input.checked = i === way;
+    input.parentElement!.querySelector('[data-way]')!.textContent = text.ways[i].label;
+  });
+  $('origin').textContent = t.sources[event.source];
+  $('entry').replaceChildren(...Object.entries(event.fields).map(([field, value]) => el('div', '', el('dt', '', short(field)), el('dd', '', value))));
+
+  const answer = $('answer');
+  answer.classList.toggle('quiet', !fired);
+  if (fired) answer.replaceChildren(...heading(fired), el('p', 'why', text.ways[way].why), evidence(fired));
+  else {
+    answer.replaceChildren(el('h3', '', t.verdict.none), el('p', 'why', corrected ? text.ways[way].why : t.verdict.original));
+    // The rule that reports the other way of this step shows what is missing here.
+    const id = run(ways[step][1 - way]).fired?.rule.id;
+    const missed = run(event).attempts.find((a) => a.rule.id === id);
+    if (missed) answer.append(el('p', 'missed', fill(t.incident.missed, { id: missed.rule.id, name: t.names[missed.rule.id] })), evidence(missed));
+  }
+  $('next').textContent = step === ways.length - 1 ? t.incident.again : t.incident.next;
+  $('dodge').textContent = chosen.every(Boolean) ? t.incident.restore : t.incident.dodge;
+  return `${summary}. ${fired ? fill(t.verdict.fires, { id: fired.rule.id }) : t.verdict.none}`;
+}
+
 function showVerdict() {
   const { fired, closest } = run(current);
   const verdict = $('verdict');
@@ -65,33 +132,27 @@ function showVerdict() {
     const { rule } = fired;
     const level = severity(rule.level);
     const text = describe(rule, current);
-    verdict.replaceChildren(
-      el('h2', '', fill(t.verdict.fires, { id: rule.id })),
-      el('p', `severity ${level}`, fill(t.verdict.level, { level: rule.level, severity: t.verdict[level] })),
-      el('p', 'about', t.names[rule.id]),
-      evidence(fired),
-      el('p', 'base', fill(t.condition.parent, { id: rule.parent })),
-    );
-    const step = (name: string, ...content: (string | Node)[]) => el('li', '', el('b', '', name), el('div', '', ...content));
+    verdict.replaceChildren(...heading(fired), evidence(fired), el('p', 'base', fill(t.condition.parent, { id: rule.parent })));
+    const link = (name: string, ...content: (string | Node)[]) => el('li', '', el('b', '', name), el('div', '', ...content));
     const program = current.source === 'sysmon1' ? current.fields['win.eventdata.image'].split('\\').pop()! : '';
     const facts: [string, string][] = [
       [t.chain.caseTitle, text],
       [t.chain.severity, t.verdict[level]],
-      [t.chain.tags, [...rule.mitre, ...rule.groups].join(', ')],
+      [t.chain.tags, [...rule.mitre.map((id) => (RENAMED[id] ? fill(t.chain.renamed, { old: id, now: RENAMED[id] }) : id)), ...rule.groups].join(', ')],
     ];
     const list = el('dl', '', ...facts.map(([term, value]) => el('div', '', el('dt', '', term), el('dd', '', value))));
     chain.replaceChildren(
       el(
         'ol',
         '',
-        step('Wazuh', fill(t.chain.wazuh, { id: rule.id, level: rule.level })),
-        step('Shuffle', t.chain.shuffle),
-        step('VirusTotal', program ? fill(t.chain.file, { file: program }) : t.chain.noFile),
-        step('TheHive', t.chain.thehive, list),
+        link('Wazuh', fill(t.chain.wazuh, { id: rule.id, level: rule.level })),
+        link('Shuffle', t.chain.shuffle),
+        link('VirusTotal', program ? fill(t.chain.file, { file: program }) : t.chain.noFile),
+        link('TheHive', t.chain.thehive, list),
       ),
     );
   } else {
-    verdict.replaceChildren(el('h2', '', t.verdict.none));
+    verdict.replaceChildren(el('h3', '', t.verdict.none));
     if (!corrected) verdict.append(el('p', 'about', t.verdict.original));
     else if (closest) verdict.append(el('p', 'about', fill(t.verdict.closest, { id: closest.rule.id, name: t.names[closest.rule.id] })), evidence(closest));
     else verdict.append(el('p', 'about', t.verdict.nothingClose));
@@ -188,6 +249,23 @@ buttons.forEach((button, i) =>
   }),
 );
 
+function select(next: number) {
+  step = next;
+  announce(`${showIncident()}. ${t.incident.steps[step].title}`);
+}
+stepButtons.forEach((button, i) => button.addEventListener('click', () => select(i)));
+$('next').addEventListener('click', () => select((step + 1) % ways.length));
+wayInputs.forEach((input, i) =>
+  input.addEventListener('change', () => {
+    chosen[step] = i;
+    announce(showIncident());
+  }),
+);
+$('dodge').addEventListener('click', () => {
+  chosen.fill(chosen.every(Boolean) ? 0 : 1);
+  announce(showIncident());
+});
+
 $('reset').addEventListener('click', () => {
   current.fields = { ...original(current) };
   showEvent();
@@ -199,12 +277,14 @@ app.querySelectorAll<HTMLInputElement>('[name="ruleset"]').forEach((radio) =>
   radio.addEventListener('change', () => {
     corrected = radio.value === 'corrected';
     showList();
-    announce(`${showVerdict()}. ${$('count').textContent}`);
+    showVerdict();
+    announce(showIncident());
   }),
 );
 // Browsers restore the choice after a reload.
 corrected = app.querySelector<HTMLInputElement>('[name="ruleset"]:checked')?.value !== 'original';
 
+showIncident();
 showEvent();
 showList();
 showVerdict();

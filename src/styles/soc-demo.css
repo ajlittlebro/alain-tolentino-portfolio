@@ -181,31 +181,309 @@ h1 {
 }
 
 /* ---------- Console ---------- */
+html {
+  scroll-padding-top: 5rem;
+}
+
 .console {
-  display: grid;
-  grid-template-columns: 23rem minmax(0, 1fr);
   border: 1px solid var(--line);
   background: var(--panel);
 }
 
-.console h2 {
+.console h2,
+.console h3 {
   font-size: 1.25rem;
 }
 
-.bar {
+.origin {
+  padding: 0.5rem 1.25rem;
+  color: var(--muted);
+}
+
+/* ---------- The attack: what happens above, what the SOC sees below ---------- */
+.lanes {
+  display: grid;
+  grid-template-rows: auto auto;
+  grid-template-columns: 6.5rem minmax(0, 1fr);
+  border-bottom: 1px solid var(--line);
+}
+
+.lanes > p {
+  align-self: center;
+  padding-left: 1.25rem;
+  color: var(--muted);
+  font-weight: 600;
+}
+
+.lanes ol,
+.lanes li,
+.lanes button {
+  display: grid;
+  grid-row: 1 / -1;
+  grid-template-rows: subgrid;
+}
+
+.lanes ol {
+  grid-column: 2;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+}
+
+.lanes li {
+  grid-row: 1 / -1;
+}
+
+.lanes button {
+  padding: 0;
+  border: 0;
+  border-left: 1px solid var(--line);
+  background: none;
+  line-height: 1.3;
+  text-align: left;
+}
+
+.lanes button:hover {
+  background: var(--slate);
+}
+
+.lanes button[aria-pressed='true'] {
+  background: var(--well);
+  box-shadow: inset 0 0.25rem var(--text);
+}
+
+.lanes button:focus-visible {
+  outline-offset: -3px;
+}
+
+.move {
+  padding: 1.1rem 0.75rem 1rem;
+  font-weight: 600;
+  hyphens: auto;
+}
+
+.move b {
+  display: block;
+  margin-bottom: 0.15rem;
+  font-size: 1.75rem;
+  line-height: 1.1;
+}
+
+.seen {
+  margin: 0 0.5rem 0.75rem;
+  padding: 0.6rem 0.5rem;
+  border: 1px solid currentcolor;
+}
+
+.seen b,
+.seen span {
+  display: block;
+}
+
+.seen.medium {
+  background: var(--amber-well);
+}
+
+.seen.high,
+.seen.critical {
+  background: var(--red-well);
+}
+
+.seen.silent {
+  border-style: dashed;
+  color: var(--muted);
+}
+
+.step {
+  display: grid;
+  grid-template-rows: auto 1fr;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  min-height: 32rem;
+}
+
+.step > section {
+  border-left: 1px solid var(--line);
+}
+
+.entry {
+  padding: 0 1.5rem 1.5rem;
+}
+
+.entry::before {
+  display: block;
+  margin-bottom: 1.25rem;
+  border-top: 1px solid var(--line);
+  content: '';
+}
+
+.move-detail,
+.turns {
+  padding: 1.25rem 1.5rem 0;
+}
+
+.tactic {
+  color: var(--muted);
+}
+
+.console .move-detail h3 {
+  margin-top: 0.2rem;
+  font-size: 1.75rem;
+}
+
+.move-detail fieldset {
+  display: grid;
+  gap: 0.4rem;
+  margin-top: 1.25rem;
+}
+
+.move-detail legend {
+  margin-bottom: 0.5rem;
+}
+
+.move-detail label {
+  display: flex;
+  gap: 0.75rem;
+  align-items: center;
+  min-height: 2.75rem;
+  padding: 0.4rem 0.9rem;
+  border: 1px solid var(--edge);
+  font-weight: 400;
+  cursor: pointer;
+}
+
+.move-detail label:hover {
+  background: var(--slate);
+}
+
+.move-detail label:has(:checked) {
+  border-color: var(--text);
+  background: var(--well);
+  box-shadow: inset 0.25rem 0 var(--text);
+  font-weight: 600;
+}
+
+.move-detail input {
+  flex: none;
+  width: 1.1rem;
+  height: 1.1rem;
+  margin: 0;
+  accent-color: var(--text);
+}
+
+.console .entry h3 {
+  font-size: 1.0625rem;
+  line-height: 1.5;
+}
+
+.entry p,
+.entry dt {
+  color: var(--muted);
+}
+
+.entry dl {
+  display: grid;
+  gap: 0.25rem;
+  margin-top: 0.5rem;
+}
+
+.entry dl div {
+  display: grid;
+  grid-template-columns: 10.5rem minmax(0, 1fr);
+  gap: 0.75rem;
+}
+
+.entry dt {
+  font-weight: 400;
+}
+
+.entry dd {
+  font: 400 0.9375rem/1.6 var(--data);
+}
+
+.turns {
   display: flex;
   flex-wrap: wrap;
-  grid-column: 1 / -1;
+  gap: 0.75rem;
+  align-items: start;
+  padding-bottom: 1.5rem;
+}
+
+.turns button {
+  min-height: 2.75rem;
+  padding: 0.5rem 1.1rem;
+  border: 1px solid var(--edge);
+  background: none;
+  font-weight: 600;
+}
+
+.turns [data-next],
+.turns button:hover {
+  border-color: var(--text);
+  background: var(--text);
+  color: var(--slate);
+}
+
+.turns [data-next]:hover {
+  background: var(--muted);
+}
+
+.verdict .why,
+.missed {
+  margin-top: 0.6rem;
+}
+
+.missed {
+  color: var(--muted);
+}
+
+.verdict.quiet .why {
+  font-size: 1.1875rem;
+  line-height: 1.4;
+}
+
+/* ---------- Single events ---------- */
+.explorer {
+  border-top: 1px solid var(--line);
+}
+
+.explorer > summary {
+  width: auto;
+  padding: 1rem 1.25rem;
+  text-decoration: none;
+}
+
+.explorer > summary:hover {
+  background: var(--slate);
+}
+
+.explorer > summary h2 {
+  display: inline;
+  margin-right: 0.75rem;
+}
+
+.explorer > summary span {
+  color: var(--muted);
+  font-weight: 400;
+}
+
+.explorer > .bench {
+  display: grid;
+  grid-template-columns: 23rem minmax(0, 1fr);
+  gap: 0;
+  margin: 0;
+  border-top: 1px solid var(--line);
+}
+
+.bar {
+  position: sticky;
+  z-index: 1;
+  top: 0;
+  display: flex;
+  flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
   gap: 0.5rem 2rem;
   padding: 0.6rem 1.25rem;
   background: var(--text);
   color: var(--slate);
-}
-
-.bar p {
-  font-weight: 600;
 }
 
 .bar fieldset {
@@ -247,7 +525,7 @@ h1 {
   border-right: 1px solid var(--line);
 }
 
-.log h2,
+.log h3,
 .log p {
   padding-inline: 1.25rem;
 }
@@ -365,11 +643,11 @@ textarea {
   color: var(--slate);
 }
 
-.verdict h2 {
+.console .verdict h3 {
   font-size: 1.75rem;
 }
 
-.verdict.quiet h2 {
+.verdict.quiet h3 {
   color: var(--muted);
 }
 
@@ -492,7 +770,12 @@ mark {
   align-content: start;
 }
 
-.versions dd {
+.versions .why {
+  margin-bottom: 0.35rem;
+  color: var(--muted);
+}
+
+.versions .score {
   display: grid;
   grid-template-columns: 5.5rem minmax(0, 1fr);
   align-items: center;
@@ -503,7 +786,7 @@ mark {
   font-variant-numeric: tabular-nums;
 }
 
-.versions dd span {
+.versions .score span {
   display: grid;
   grid-template-columns: repeat(14, minmax(0, 1fr));
   gap: 0.35rem;
@@ -524,21 +807,22 @@ mark {
 }
 
 .rules li {
-  padding-block: 1.25rem;
+  padding-block: 0.4rem;
   border-bottom: 1px solid var(--line);
 }
 
-h3 {
-  font-size: 1.25rem;
+.rules h3 {
+  display: inline;
+  font-size: 1.1875rem;
 }
 
-h3 span {
+.rules h3 span {
   margin-right: 0.5rem;
   color: var(--muted);
   font: 400 1rem/1 var(--data);
 }
 
-.rules li > dl {
+.rules details > dl {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 0.75rem 2.5rem;
@@ -551,17 +835,19 @@ figcaption {
 }
 
 summary {
-  width: fit-content;
-  padding-block: 0.3rem;
+  padding-block: 0.6rem;
+}
+
+summary:hover h3 {
   text-decoration: underline;
   text-underline-offset: 0.2em;
 }
 
-details > div {
+.rules details > div {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 1rem 1.5rem;
-  margin-top: 0.6rem;
+  margin-block: 0.6rem 1rem;
 }
 
 pre {
@@ -624,11 +910,106 @@ footer p {
 
 @media (max-width: 60rem) {
   .intro,
-  .console,
+  .explorer > .bench,
+  .step,
   .versions,
   .rules,
   .notes {
     grid-template-columns: minmax(0, 1fr);
+  }
+
+  /* One small square per step, so that the result stays in view below it. */
+  .lanes {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto auto auto auto;
+  }
+
+  .lanes > p {
+    grid-row: 1;
+    grid-column: 1;
+    padding: 0.5rem 1rem 0;
+  }
+
+  .lanes > p + p {
+    grid-row: 3;
+  }
+
+  .lanes ol {
+    grid-row: 1 / -1;
+    grid-column: 1;
+  }
+
+  .lanes li,
+  .lanes button {
+    grid-row: 1 / -1;
+  }
+
+  .explorer > summary span {
+    display: block;
+  }
+
+  .move {
+    grid-row: 2;
+    padding: 0.25rem 0.5rem 0.4rem;
+    text-align: center;
+  }
+
+  .move b {
+    margin: 0;
+  }
+
+  .seen {
+    grid-row: 4;
+    display: grid;
+    place-items: center;
+    height: 2.25rem;
+    margin-inline: 0.35rem;
+    padding: 0;
+    font-size: 0;
+  }
+
+  .seen > * {
+    display: contents;
+  }
+
+  .seen::before {
+    content: '!' / '';
+    font-size: 1.25rem;
+    font-weight: 600;
+  }
+
+  .seen.silent::before {
+    content: '–' / '';
+  }
+
+  .move .wide {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+
+  .lanes button {
+    position: relative;
+  }
+
+  .step {
+    display: block;
+    min-height: 0;
+  }
+
+  .step > section {
+    border-left: 0;
+  }
+
+  .step > .verdict {
+    margin-top: 1.25rem;
+    border-top: 1px solid var(--line);
+  }
+
+  .turns {
+    padding-top: 0;
   }
 
   .log {
@@ -659,32 +1040,42 @@ footer p {
     border-inline: 0;
   }
 
+  .origin,
   .bar,
+  .move-detail,
+  .entry,
+  .turns,
+  .explorer > summary,
   .event,
   .verdict,
   .chain {
     padding-inline: 1rem;
   }
 
-  .log h2,
+  .log h3,
   .log p,
   .log button {
     padding-inline: 1rem;
   }
 
-  .rules li > dl,
-  details > div,
+  .rules details > dl,
+  .rules details > div,
+  .entry dl div,
   .chain li,
-  .versions dd {
+  .versions .score {
     grid-template-columns: minmax(0, 1fr);
     gap: 0.35rem;
   }
 
-  .rules li > dl {
+  .rules details > dl {
     gap: 0.75rem;
   }
 
-  .versions dd span {
+  .entry dl div {
+    gap: 0;
+  }
+
+  .versions .score span {
     gap: 0.2rem;
   }
 
