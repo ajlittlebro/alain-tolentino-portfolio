@@ -474,7 +474,7 @@ html {
 
 .bar {
   position: sticky;
-  z-index: 1;
+  z-index: 2;
   top: 0;
   display: flex;
   flex-wrap: wrap;
@@ -918,15 +918,23 @@ footer p {
     grid-template-columns: minmax(0, 1fr);
   }
 
+  html {
+    scroll-padding-top: 8.5rem;
+  }
+
   /* One small square per step, so that the result stays in view below it. */
   .lanes {
     grid-template-columns: minmax(0, 1fr);
     grid-template-rows: auto auto auto auto;
   }
 
+  /* Above the buttons, whose background would cover the text. */
   .lanes > p {
+    position: relative;
+    z-index: 1;
     grid-row: 1;
     grid-column: 1;
+    pointer-events: none;
     padding: 0.5rem 1rem 0;
   }
 
@@ -1087,5 +1095,11 @@ footer p {
 @media print {
   .console {
     display: none;
+  }
+
+  .rules details::details-content {
+    display: block;
+    height: auto;
+    content-visibility: visible;
   }
 }

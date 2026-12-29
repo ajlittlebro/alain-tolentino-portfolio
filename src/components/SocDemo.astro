@@ -65,7 +65,7 @@ const versions = (['original', 'renumbered', 'corrected'] as const).map((key) =>
         <div class="step">
           <div class="move-detail">
             <p class="tactic" data-tactic></p>
-            <h3 data-title></h3>
+            <h3 data-title tabindex="-1"></h3>
             <fieldset data-ways>
               <legend>{t.incident.way}</legend>
               {[0, 1].map((w) => <label><input type="radio" name="way" value={w} checked={w === 0} /> <span data-way></span></label>)}

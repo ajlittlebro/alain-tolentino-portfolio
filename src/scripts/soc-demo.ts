@@ -69,10 +69,10 @@ function evidence(attempt: Attempt) {
 }
 
 /** The upper part of a verdict: rule, level and what the rule is for. */
-function heading({ rule }: Attempt, tag = 'h3') {
+function heading({ rule }: Attempt) {
   const level = severity(rule.level);
   return [
-    el(tag, '', fill(t.verdict.fires, { id: rule.id })),
+    el('h3', '', fill(t.verdict.fires, { id: rule.id })),
     el('p', `severity ${level}`, fill(t.verdict.level, { level: rule.level, severity: t.verdict[level] })),
     el('p', 'about', t.names[rule.id]),
   ];
@@ -254,7 +254,14 @@ function select(next: number) {
   announce(`${showIncident()}. ${t.incident.steps[step].title}`);
 }
 stepButtons.forEach((button, i) => button.addEventListener('click', () => select(i)));
-$('next').addEventListener('click', () => select((step + 1) % ways.length));
+$('next').addEventListener('click', () => {
+  select((step + 1) % ways.length);
+  // On narrow screens the new step begins above the button.
+  if (matchMedia('(max-width: 60rem)').matches) {
+    $('title').focus({ preventScroll: true });
+    app.querySelector('.step')!.scrollIntoView({ block: 'start' });
+  }
+});
 wayInputs.forEach((input, i) =>
   input.addEventListener('change', () => {
     chosen[step] = i;
@@ -277,8 +284,9 @@ app.querySelectorAll<HTMLInputElement>('[name="ruleset"]').forEach((radio) =>
   radio.addEventListener('change', () => {
     corrected = radio.value === 'corrected';
     showList();
-    showVerdict();
-    announce(showIncident());
+    const event = showVerdict();
+    const incident = showIncident();
+    announce(app.querySelector<HTMLDetailsElement>('.explorer')!.open ? `${event}. ${$('count').textContent}` : incident);
   }),
 );
 // Browsers restore the choice after a reload.

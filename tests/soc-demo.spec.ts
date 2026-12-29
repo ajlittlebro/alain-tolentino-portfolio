@@ -71,7 +71,19 @@ for (const t of PAGES) {
         await next.press('Enter');
         await expect(page.locator('[data-step]').nth(i)).toHaveAttribute('aria-pressed', 'true');
       }
-      await expect(next).toBeFocused();
+      // Where the button stands below the result, the page goes back up to the new step.
+      const narrow = await page.evaluate(() => innerWidth <= 960);
+      await expect(narrow ? page.locator('[data-title]') : next).toBeFocused();
+      const [bar, title] = await Promise.all([page.locator('.bar').boundingBox(), page.locator('[data-title]').boundingBox()]);
+      expect(title!.y).toBeGreaterThanOrEqual(bar!.y + bar!.height);
+      await expect(page.locator('[data-title]')).toBeInViewport();
+    });
+
+    test('the printed page contains the explanation of every rule', async ({ page }) => {
+      await page.goto(t.path);
+      await expect(page.locator('.rules details > dl').first()).toBeHidden();
+      await page.emulateMedia({ media: 'print' });
+      await expect(page.locator('.rules details > dl').first()).toBeVisible();
     });
 
     test('every listed event shows the result of the real engine', async ({ page }) => {
@@ -117,7 +129,7 @@ for (const t of PAGES) {
       await expect(page.locator('[data-count]')).toContainText('0');
       await expect(page.locator('[data-tag]')).toHaveText(data.events.map(() => '–'));
       await expect(verdict(page)).toHaveText(t.none);
-      await expect(page.getByRole('status')).toContainText(t.none);
+      await expect(page.getByRole('status')).toContainText('23');
     });
 
     test('works with the keyboard and brings the result into view', async ({ page }) => {
@@ -126,6 +138,9 @@ for (const t of PAGES) {
       await page.keyboard.press('Enter');
       await expect(verdict(page)).toHaveText(t.fires(100011));
       await expect(page.locator('#event')).toBeInViewport();
+      // The sticky bar must not cover the heading.
+      const [bar, heading] = await Promise.all([page.locator('.bar').boundingBox(), page.locator('#event').boundingBox()]);
+      expect(heading!.y).toBeGreaterThanOrEqual(bar!.y + bar!.height);
       // Where the page scrolls to the result, the focus moves along.
       const focused = (await page.evaluate(() => innerWidth <= 960)) ? page.locator('#event') : page.locator('[data-event]').nth(1);
       await expect(focused).toBeFocused();
